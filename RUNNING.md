@@ -229,6 +229,7 @@ cargo build --locked --bin mapocho
 python3 tests/api_test.py
 python3 tests/routing_api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
+MAPOCHO_URL=http://127.0.0.1:4182/ node tests/fog.mjs
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/playback.mjs
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/incident.mjs
 # Uses a separate loopback fixture server, Chrome and Node 24.4+
