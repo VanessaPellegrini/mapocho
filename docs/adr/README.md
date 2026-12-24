@@ -31,6 +31,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0025 | [Route a conservative tracer through a branching network](https://github.com/VanessaPellegrini/mapocho/blob/1dd3dc3fdd5b16fa4d6bc16852d893b126433e3f/docs/adr/0025-branch-routing.md) |
 | 0026 | [Verify offline snapshots and save nearby detail](https://github.com/VanessaPellegrini/mapocho/blob/77d0c58e7db9e5dac6a253c0440ce68b05e7ff0b/docs/adr/0026-offline-snapshots.md) |
 | 0027 | [Review operating windows across a downstream selection](https://github.com/VanessaPellegrini/mapocho/blob/d4ed8450a4a053b2c52db1e465becb64a3cf3ec3/docs/adr/0027-downstream-review.md) |
+| 0028 | [Compare individual observations against five pre-event years](https://github.com/VanessaPellegrini/mapocho/blob/18adc712995fd0b92990b055084f7d7f44ec2711/docs/adr/0028-private-baselines.md) |
 
 ## Changing a decision
 
