@@ -1,2 +1,27 @@
-# mapocho
-Open-source 3D hydrological modeling and environmental monitoring platform for the Mapocho River basin.
+# Mapocho
+
+**¿Hasta dónde pudo llegar el agua y qué se midió en el camino?**
+
+Mapocho es un proyecto de código abierto para seguir el agua desde el sector de Los Bronces por el San Francisco y el Mapocho, explorar los canales de riego y continuar por el Maipo hasta el Pacífico. El objetivo es que puedas elegir una fecha, recorrer un ramal y consultar la evidencia disponible para cada punto.
+
+**Estado actual · Diseño inicial.** Todavía no hay un visor operativo ni resultados publicados. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
+
+## Start here
+
+| If you want to… | Read |
+| --- | --- |
+| Understand the difference between reachability, exposure and evidence | [Bilingual glossary](glossary.md) |
+| Trace water through a gate closure and explore the proposed architecture | [Technical design](design.md) |
+| Find the rationale and tradeoffs behind a decision | [Architecture decision records](docs/adr/README.md) |
+
+The public interface and community material will be in Spanish. Engineering documents are in English. The first study area is the Mapocho river system in Chile.
+
+## Contributing
+
+Open an issue with a specific question, data source or reproducible example. Include the source, date, units and reuse terms for data. For model changes, include references, assumptions, tests and a comparison against the previous model. Disclose relevant affiliations. Keep private addresses, landowner identities, identifiable reports and restricted files out of public issues and pull requests.
+
+Propose changes to accepted decisions in a new numbered ADR. See the [decision process](docs/adr/README.md).
+
+## License
+
+Mapocho is released under the [GNU Affero General Public License v3.0](LICENSE) (AGPLv3). Third-party datasets, maps and imagery retain their own terms. A source link does not grant redistribution rights.

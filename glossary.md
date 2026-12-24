@@ -1,0 +1,59 @@
+# Mapocho glossary · Glosario
+
+**Cómo leer el mapa.** Un canal puede conectar dos lugares y estar cerrado el día del derrame. Una muestra describe un punto y un momento. Si faltan datos, el mapa debe explicitar qué falta. El color por sí solo nunca alcanza para interpretar un resultado.
+
+The Spanish labels are intended for residents and growers. English terms define the same concepts for engineering and scientific work. The [design](design.md) uses these terms throughout.
+
+## Water routes · Recorrido del agua
+
+| Español | English | Meaning in Mapocho |
+| --- | --- | --- |
+| Cuenca | Basin | Area draining toward a common outlet. Engineered transfers can cross its boundary. |
+| Cauce | Channel bed | Physical course of a stream or river. Its geometry alone cannot establish flow on a particular date. |
+| Afluente | Tributary | Watercourse flowing into another. A downstream trace cannot turn upstream into a tributary without evidence for that direction. |
+| Confluencia | Confluence | Junction where two or more incoming flows meet. |
+| Bifurcación | Split | Junction with multiple outgoing routes. Their flow fractions may be unknown. |
+| Bocatoma | Intake | Structure that can divert water from a river or canal. An order to close it and an observed closure are separate records. |
+| Compuerta | Gate | Control that can change the flow through a route. Its operating history has time bounds and a source. |
+| Canal matriz y derivados | Main canal and branches | Managed distribution routes. Branch order describes hierarchy and does not prove that water was delivered. |
+| Tramo | Reach | Directed segment between junctions or controls in a particular network version. |
+| Nodo | Node | A junction, control or endpoint in the hydraulic graph. Crossing lines need evidence of a physical connection. |
+| Caudal | Discharge | Volume passing a section per unit time, typically m³/s. Velocity is distance per unit time. |
+| Área de riego | Irrigation service area | Land a distribution system can supply according to a cited record. Actual irrigation needs evidence of delivery. |
+| Predio | Parcel | Land unit linked to a service area or delivery point when supported by evidence. No owner identity is needed. |
+| Desembocadura | Mouth | Endpoint of a river. The Mapocho joins the Maipo. The Maipo reaches the Pacific. |
+| Acuífero | Aquifer | Subsurface formation that stores and transmits groundwater. A surface route alone cannot establish a path to a well. |
+
+## Evidence · Evidencia
+
+| Español | English | Meaning in Mapocho |
+| --- | --- | --- |
+| Conexión cartográfica | Mapped connection | Candidate link from a source map, subject to topology and field verification. |
+| Alcance hidráulico | Hydraulic reachability | A directed path allowed by the available operating evidence and assumptions. This says nothing about contaminant concentrations. |
+| Exposición potencial | Potential exposure | A plausible contact pathway for a specified event, place, receptor and time window. Its assumptions must be visible. |
+| Receptor | Receptor | A person, crop, soil, ecosystem or other target that might come into contact with a substance. |
+| Muestra | Sample | Material collected at a specified place and time from a medium such as water, sediment or soil. |
+| Medición | Measurement | Result for a parameter in a sample, including units, method, qualifier and source. One sample can yield many measurements. |
+| No detectado | Non-detect | An analytical result reported below a detection limit. Preserve the qualifier and limit. Never substitute zero. |
+| Sin datos | No data | No applicable observation is available for this selection. The absence of evidence gives no safety classification. |
+| Excedencia medida | Measured exceedance | A compatible measurement above a cited limit for one specific use. Cause and downstream extent require separate evidence. |
+| Línea de base | Baseline | Historical observations comparable in place, method, season and flow. Record gaps and changes in coverage. |
+| Afectación | Impact | A documented change to a receptor. A route, an exceedance or a modeled plume alone cannot establish harm or attribution. |
+| Fecha de observación | Observation time | When sampling or an operational event occurred. May be an interval or a date of limited precision. |
+| Fecha de publicación | Publication time | When the source made a record or revision available. |
+| Fecha de incorporación | Ingestion time | When Mapocho first recorded a specific revision. |
+| Procedencia | Provenance | Source, attribution, version, rights, transformations and review history needed to trace a claim. |
+
+## Modeling · Modelación
+
+| Español | English | Meaning in Mapocho |
+| --- | --- | --- |
+| Escenario | Scenario | Explicit assumptions, boundary conditions and inputs used in a calculation. A hypothetical gate opening stays separate from observed operations. |
+| Tiempo de tránsito | Travel time | Time required to traverse a reach under specified flow assumptions. A path without timing cannot establish arrival. |
+| Advección | Advection | Transport with the moving water. |
+| Dispersión | Dispersion | Spreading of material around its mean movement. |
+| Sedimentación y resuspensión | Settling and resuspension | Transfer of particles to the bed and back into the water. |
+| Balance de masa | Mass balance | Accounting for stored mass, inflows, outflows, sources, sinks and numerical residual over a defined interval. |
+| Validación | Validation | Evaluation against independent evidence for a declared use, place, parameter and range of conditions. |
+| Versión de datos | Data release | Identified snapshot of reviewed inputs and their processing history. An offline view must state its release date. |
+| Ejecución | Run | One calculation tied to a scenario, input release, model version and reproducibility record. |
