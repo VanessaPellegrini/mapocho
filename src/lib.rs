@@ -1,3 +1,4 @@
+pub mod paths;
 pub mod transport;
 use petgraph::graphmap::DiGraphMap;
 use serde::{Deserialize, Serialize};
@@ -103,6 +104,7 @@ pub fn pulse(cells: usize, courant: f64, steps: usize) -> Result<Vec<f64>, &'sta
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum Request {
+    Paths(paths::Query),
     Trace(Query),
     Transport(transport::Experiment),
     Gate {
@@ -121,6 +123,7 @@ enum Request {
 pub fn run(input: &str) -> Result<String, String> {
     let request = serde_json::from_str(input).map_err(|e| e.to_string())?;
     match request {
+        Request::Paths(q) => serde_json::to_string(&paths::trace(q)?),
         Request::Transport(e) => serde_json::to_string(&transport::simulate(&e)?),
         Request::Trace(query) => serde_json::to_string(&trace(query)?),
         Request::Gate {

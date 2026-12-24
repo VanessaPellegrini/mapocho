@@ -891,3 +891,11 @@ select {
     z-index: 2;
   }
 }
+.passage {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  line-height: 1.65;
+}
+.passage small {
+  color: var(--muted);
+}

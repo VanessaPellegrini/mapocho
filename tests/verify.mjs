@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { route, graph } from "../web/src/model.ts";
+import { route, graph, pathQuery } from "../web/src/model.ts";
 import init, { run } from "../web/src/wasm/mapocho.js";
 await init({ module_or_path: readFileSync("web/src/wasm/mapocho_bg.wasm") });
 const basin = JSON.parse(readFileSync("web/public/data/basin.json"));
@@ -31,6 +31,14 @@ assert.equal(downstream.maipo, undefined);
 for (const c of basin.canals) {
   assert.equal(downstream[c.id], "unknown", c.name);
   assert.equal(trace(c.id, true).sf, "unknown", c.name);
+  const query = pathQuery(basin.canals, basin.release, c.id, true);
+  const report = JSON.parse(run(JSON.stringify(query)));
+  assert.equal(report.truncated, false);
+  const source = report.steps.find((step) => step.path[0] === "sf");
+  assert.equal(source.path.at(-1), c.id);
+  assert.equal(source.path.includes("molina"), false);
+  assert.deepEqual(source.intervals, []);
+  assert.equal(report.steps[0].control, c.id);
 }
 console.log(
   "Route",

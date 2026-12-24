@@ -1,3 +1,4 @@
+import { Paths, WindowLab } from "./Paths";
 import { Branch } from "./Branch";
 import { Experiment } from "./Experiment";
 import { useEffect, useRef, useState, type ReactNode } from "react";
@@ -180,18 +181,22 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
         <FlaskConical /> Experimental · Datos sintéticos
       </strong>
       <div className="directions">
-        {["Compuerta y transporte", "Balance de masa", "Ramal de prueba"].map(
-          (label) => (
-            <button
-              key={label}
-              aria-pressed={tab === label}
-              onClick={() => show(label)}
-            >
-              {label}
-            </button>
-          ),
-        )}
+        {[
+          "Compuerta y transporte",
+          "Balance de masa",
+          "Ramal de prueba",
+          "Ventana de paso",
+        ].map((label) => (
+          <button
+            key={label}
+            aria-pressed={tab === label}
+            onClick={() => show(label)}
+          >
+            {label}
+          </button>
+        ))}
       </div>
+      {tab === "Ventana de paso" && <WindowLab />}
       {tab === "Balance de masa" && <Experiment />}
       {tab === "Ramal de prueba" && <Branch basin={basin} reach={reach} />}
       {tab === "Compuerta y transporte" && <Gate />}
@@ -480,6 +485,14 @@ export function Detail({
           />
         </details>
       )}
+      <Paths
+        matches={matches}
+        reach={reach}
+        items={items}
+        up={up}
+        date={date}
+        release={release}
+      />
       <ReachList items={matches} pick={pick} />
       {!matches.length && <p>Fin de la cobertura en esta dirección.</p>}
     </>
