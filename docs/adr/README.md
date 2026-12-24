@@ -18,6 +18,8 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0012 | [Protect address searches and moderate contributions](0012-privacy.md) |
 | 0013 | [Publish Mapocho as an independent scientific project](0013-governance.md) |
 | 0014 | [Make each exploratory view reproducible](0014-exploration.md) |
+| 0015 | [Ship a dated local basin explorer](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/docs/adr/0015-local-basin-release.md) |
+| 0016 | [Keep synthetic transport isolated from the river map](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/docs/adr/0016-experimental-transport.md) |
 
 ## Changing a decision
 

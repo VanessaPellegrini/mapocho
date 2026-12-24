@@ -1,0 +1,45 @@
+# Mapocho basin explorer · First release
+
+[Technical design](../../design.md) · [Glossary](../../glossary.md) · [Implementation and checks](https://github.com/VanessaPellegrini/mapocho/pull/3)
+
+## Problem and outcome
+
+A person looking at a field near a canal needs to distinguish the path water could take from what was actually delivered or measured. Growers need to follow possible sources. Journalists need to share a dated view. Researchers need to reproduce an analysis from inputs they can inspect.
+
+The success signal is a repeatable trace in both directions, with the source of each type of evidence and an explanation of unresolved operations. The [original repository](https://github.com/VanessaPellegrini/mapocho/blob/72f1b29ab7e8238a1b827c7d362d48a10b981d5d/README.md#L1-L2) described the idea. The local pilot in PR #3 provides the following acceptance surface.
+
+## Requirements and acceptance
+
+| ID | Behavior | Acceptance scenario |
+| --- | --- | --- |
+| R-01 | Explore the connected surface corridor. | Follow the San Francisco, Mapocho and lower Maipo to the coast. A break in the geometry disables the continuous trip. The gap to Los Bronces stays unfilled. |
+| R-02 | Follow declared irrigation origins. | Search Las Mercedes and trace upstream to the Mapocho. Trace downstream from San Francisco and confirm that the Molina does not receive flow from this query. |
+| R-03 | Keep unknown operations visible. | Run the Las Mercedes closure exercise. Compare the interrupted routes with the original trace, then close the lab and verify that the reference network is unchanged. |
+| R-04 | Find dated evidence. | Compare 3 and 10 December at San Enrique. Select 23 December and verify that the unspecified fraction cannot be compared with a dissolved result. Selecting a canal removes the river result. |
+| R-05 | Inspect original reports. | Select a cutoff and check that only documents issued by that date appear. Each link must point to a complete signed report. |
+| R-06 | Explore local context privately. | Search Avenida Andrés Bello without accents. Confirm that the search text stays local and that the map never asserts connection or exposure from proximity. |
+| R-07 | Preserve meaning in both views. | Toggle the 3D terrain and 2D map. On a device without WebGPU use the flat view. Keep the same reach and date. |
+| R-08 | Restore a public selection. | Share a link and reload. Check version, camera, selected reach, direction, date and scientific mode. Warn on a mismatched network release. |
+| R-09 | Keep cached data usable. | Visit the production build, wait for offline readiness, disconnect and reload. The base map opens with an offline notice. Missing detail and external reports remain unavailable. |
+| R-10 | Reproduce synthetic experiments. | Run the trace, gate, pulse and transport fixtures on native Rust and WASM. Compare outputs and check conservation, non-negative mass and rejection of an unstable step. |
+| R-11 | Expose a local read and compute interface. | Retrieve the release, trace, report index and API schema. An unknown reach returns 404. Simulate a bounded scenario without storing inputs. |
+
+## Release criteria
+
+Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
+
+## Scope decisions and dependencies
+
+The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. Actual gate histories and plot delivery records were unavailable. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
+
+The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
+
+## Roadmap and open evidence
+
+| Next milestone | Required evidence or decision | Acceptance boundary |
+| --- | --- | --- |
+| Field verification | Obtain surveyed headwater connections, intake operating logs, time windows and irrigation delivery records. Reconcile identifier and geometry conflicts with the source organization. | A verified service path can be followed to a parcel with dated evidence. Unresolved links stop the claim. |
+| Environmental observations | Acquire authorized, comparable time series for each parameter, source revision and intended use. Establish reference validity and baseline coverage. | Reviewers can reproduce an exceedance at the sampled point and identify incompatible methods and conflicting reports. |
+| Scientific validation | Gather discharge, withdrawals, boundary loads, channel geometry, sediment and aquifer observations. Publish calibration and independent evaluation separately. | A specialist can assess the declared domain of validity, uncertainty and residuals. No unvalidated run becomes a risk designation. |
+| Collaboration | Choose a host, retention policy, moderation workflow and privacy review for authenticated contributions. | Demonstrate private intake, redaction, versioned corrections and safe public exports before accepting reports. |
+| Further integrations | Benchmark hosted costs and agree on the tools exposed through MCP. | A read-only client reproduces the same release and trace as the browser. |

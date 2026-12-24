@@ -4,7 +4,7 @@
 
 A grower selects a field downstream of Santiago and a date. Mapocho should show which routes could have supplied that field, where the evidence stops, and what was measured along those routes. A journalist opening a shared view should be able to reconstruct the same answer using the same data release.
 
-This document describes the target system. The initial repository at `72f1b29` contained a [project description](https://github.com/VanessaPellegrini/mapocho/blob/72f1b29ab7e8238a1b827c7d362d48a10b981d5d/README.md) and a [license](LICENSE). There is no executable, data release, database or validated model yet. Interface sketches and delivery slices below are proposals. Accepted decisions are recorded in the ADRs.
+This document describes the target system. The initial repository at `72f1b29` contained a [project description](https://github.com/VanessaPellegrini/mapocho/blob/72f1b29ab7e8238a1b827c7d362d48a10b981d5d/README.md) and a [license](LICENSE). The [local pilot](https://github.com/VanessaPellegrini/mapocho/pull/3) now implements a subset of this target. See the [release criteria and remaining dependencies](docs/explorer/prd.md). No calibrated public risk model is available. Interface sketches and delivery slices below are proposals. Accepted decisions are recorded in the ADRs.
 
 ## Scope
 
@@ -147,7 +147,7 @@ When online writes are needed, describe the [Axum](https://docs.rs/axum/latest/a
 
 ## Requirements and acceptance checks
 
-All checks below describe future tests. No scientific or performance result is claimed.
+The checks below describe the target system. The pilot acceptance criteria identify the subset available today. No scientific or performance result is claimed.
 
 | Requirement | Decisions | Acceptance example |
 | --- | --- | --- |
