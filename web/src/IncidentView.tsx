@@ -24,6 +24,7 @@ import {
 } from "./incident";
 import { JourneyMap, km, type Frame } from "./JourneyMap";
 import "./incident.css";
+import { MercedesView } from "./MercedesView";
 
 type Source = typeof chronology;
 function Cite({ source }: { source: Source }) {
@@ -540,11 +541,23 @@ function Replay({ terrain, path }: { terrain: Terrain; path: Profile }) {
 export function Incident({ terrain }: { terrain: Terrain }) {
   const { basin } = terrain;
   const path = useMemo(() => profile(route(basin.rivers), basin.step), [basin]);
+  const [canals, setCanals] = useState(false);
   if (!path)
     return (
       <p role="alert">
         El trazado no coincide con los puntos de referencia de esta versión.
       </p>
     );
-  return <Replay terrain={terrain} path={path} />;
+  return (
+    <>
+      <button className="mercedesSwitch" onClick={() => setCanals(!canals)}>
+        {canals ? "Volver al río" : "Explorar Las Mercedes"}
+      </button>
+      {canals ? (
+        <MercedesView terrain={terrain} />
+      ) : (
+        <Replay terrain={terrain} path={path} />
+      )}
+    </>
+  );
 }

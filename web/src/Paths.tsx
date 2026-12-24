@@ -1,5 +1,5 @@
 import { clockLabel, template, timed } from "./logbook";
-import { useState } from "react";
+import { useLayoutEffect, useState } from "react";
 import { pathQuery, type Reach } from "./model";
 import { useRequest } from "./session";
 import fixture from "../../fixtures/paths.json";
@@ -228,6 +228,7 @@ export function WindowLab() {
 type LocalQuery = ReturnType<typeof timed>;
 type Names = Map<string, string>;
 type LogProps = {
+  onReport?: (report?: Report) => void;
   date: string;
   query: ReturnType<typeof pathQuery>;
   steps: Step[];
@@ -267,8 +268,20 @@ export function LocalStep({
     </section>
   );
 }
-function LocalReport({ query, names }: { query: LocalQuery; names: Names }) {
+function LocalReport({
+  query,
+  names,
+  onReport,
+}: {
+  query: LocalQuery;
+  names: Names;
+  onReport: LogProps["onReport"];
+}) {
   const { result, error } = useRequest<Report>(query);
+  useLayoutEffect(() => {
+    onReport?.(result);
+    return () => onReport?.(undefined);
+  }, [onReport, result]);
   if (error) return <p role="alert">No se pudo calcular la ventana local.</p>;
   if (!result) return <p role="status">Calculando…</p>;
   return (
@@ -293,7 +306,7 @@ function LocalReport({ query, names }: { query: LocalQuery; names: Names }) {
     </>
   );
 }
-function Logbook({ date, query, steps, names }: LogProps) {
+export function Logbook({ date, query, steps, names, onReport }: LogProps) {
   const [active, set] = useState<LocalQuery>();
   const [error, failed] = useState(false);
   const [busy, loading] = useState(false);
@@ -356,7 +369,7 @@ function Logbook({ date, query, steps, names }: LogProps) {
       {active && (
         <>
           <button onClick={() => set(undefined)}>Quitar bitácora</button>
-          <LocalReport query={active} names={names} />
+          <LocalReport query={active} names={names} onReport={onReport} />
         </>
       )}
     </details>

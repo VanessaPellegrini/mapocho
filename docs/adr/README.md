@@ -42,6 +42,7 @@ For the distinction between field records and optional exercises in the lab, see
 | 0034 | [Keep dated samples visible across calendar changes](https://github.com/VanessaPellegrini/mapocho/blob/0dba4d8f2c0ff003a17d829961f42316e916494d/docs/adr/0034-sample-history.md) |
 | 0035 | [Compare reported intake stops with experimental passage windows](https://github.com/VanessaPellegrini/mapocho/blob/4644ef56bf1089867d95a775922621b5d23c290f/docs/adr/0035-incident-replay.md) |
 | 0036 | [Fade terrain boundaries into stationary mist](0036-terrain-mist.md) |
+| 0038 | [Inspect possible diversions from Las Mercedes](0038-las-mercedes.md) |
 
 ## Changing a decision
 

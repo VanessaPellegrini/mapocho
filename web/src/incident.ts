@@ -135,7 +135,7 @@ export function registration(op: Operation, e: Episode, offset: number) {
 
 type Landmark = { name: string; vertex: Point; intake?: number; point?: Point };
 // Display stations on the reviewed EPSG:32719 grid. CIREN points are distinct from channel vertices.
-const landmarks: Landmark[] = [
+export const landmarks: Landmark[] = [
   { name: "Río Molina", vertex: [740.113, 307.944] },
   {
     name: "El Bollo",
