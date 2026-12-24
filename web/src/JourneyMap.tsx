@@ -19,7 +19,7 @@ export function km(m: number) {
   );
 }
 
-function Relief({ terrain }: { terrain: Terrain }) {
+export function Relief({ terrain }: { terrain: Terrain }) {
   const image = useMemo(() => {
     const canvas = document.createElement("canvas");
     flat(canvas, terrain);
@@ -33,7 +33,7 @@ function Relief({ terrain }: { terrain: Terrain }) {
     />
   );
 }
-function riverLine(points: Point[]) {
+export function riverLine(points: Point[]) {
   return points.map((p) => p.join(",")).join(" ");
 }
 function Band({ path, span }: { path: Profile; span: [number, number] }) {

@@ -1,0 +1,134 @@
+.sheet .mercedesSwitch {
+  justify-self: start;
+  background: #e4f1fa;
+  color: #094d8c;
+  min-height: 34px;
+  padding: 6px 14px;
+  font-size: 13px;
+}
+.mercedesSwitch::after {
+  content: " →";
+}
+.mercedes h3 {
+  font-size: 15px;
+  margin: 16px 0 4px;
+}
+.mercedes h3:first-child {
+  margin-top: 0;
+}
+.mercedesMap {
+  border-radius: 12px;
+  overflow: hidden;
+  background: #f1f5f5;
+}
+.mercedesMap svg {
+  height: auto;
+  width: 100%;
+  display: block;
+}
+.mercedesMap text {
+  font:
+    800 5.3px "Manrope Variable",
+    sans-serif;
+  text-anchor: middle;
+  fill: #14384f;
+  stroke: #fffd;
+  stroke-width: 1.5px;
+  paint-order: stroke;
+  pointer-events: none;
+}
+.mercedesMap .riverLabel {
+  font: italic 6px Georgia;
+  fill: #155785;
+}
+.mercedesMap [data-canal] {
+  stroke: #71848d;
+  stroke-width: 0.85;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  fill: none;
+  cursor: pointer;
+}
+.mercedesMap [data-possible="true"] {
+  stroke: #167098;
+  stroke-width: 1.1;
+}
+.mercedesMap [data-route="true"] {
+  stroke: #164cc5;
+  stroke-width: 1.8;
+}
+.mercedesMap [data-canal]:hover {
+  stroke: #113746;
+  stroke-width: 2;
+}
+.mercedesKey {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px 15px;
+  align-items: center;
+  font-size: 11px;
+  padding: 9px 10px;
+  font-weight: 700;
+}
+.mercedesKey span:before {
+  display: inline-block;
+  content: "";
+  margin-right: 4px;
+  width: 8px;
+  height: 8px;
+  background: #7334a7;
+}
+.mercedesKey span:first-child:before {
+  width: 16px;
+  height: 3px;
+  vertical-align: middle;
+  background: #164cc5;
+}
+.mercedesMap:has([data-possible="false"]):not(:has([data-route="true"]))
+  .mercedesKey
+  span:first-child:before {
+  background: #71848d;
+}
+.mercedesKey span:last-child:before {
+  background: white;
+  outline: 1.5px solid #193e51;
+  border-radius: 50%;
+}
+.mercedesDetail p {
+  margin: 4px 0;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.mercedes select,
+.mercedes input {
+  margin-top: 5px;
+  width: 100%;
+  min-width: 0;
+}
+.mercedes .journeyScroll {
+  padding-top: 0;
+}
+.mercedes .journeyEvidence {
+  margin-top: 8px;
+}
+.mercedes .logbook {
+  margin-top: 14px;
+}
+@media (max-width: 900px) {
+  .sheet .mercedesSwitch {
+    margin-bottom: 6px;
+  }
+  .mercedes .journeyStage {
+    position: static;
+  }
+  .mercedesMap text {
+    font-size: 7px;
+  }
+  .mercedesKey {
+    font-size: 10px;
+    gap: 5px 10px;
+  }
+  .mercedes .journeyStage > small {
+    font-size: 12px;
+  }
+}
