@@ -60,6 +60,10 @@ The Spanish labels are intended for residents and growers. English terms define 
 | --- | --- | --- |
 | Escenario | Scenario | Explicit assumptions, boundary conditions and inputs used in a calculation. A hypothetical gate opening stays separate from observed operations. |
 | Tiempo de tránsito | Travel time | Time required to traverse a reach under specified flow assumptions. A path without timing cannot establish arrival. |
+| Trazador conservativo | Conservative tracer | A substance whose mass is preserved during transport in the experiment. |
+| Mezcla completa | Complete mixing | All departures at a junction share the concentration of the combined arrivals and local inputs at that step. |
+| Fracción de desvío | Diversion fraction | Share of the mixture sent to a branch when open. The remainder includes the share of any closed branch. |
+| Masa en tránsito | Mass in transit | Tracer that has left a junction and has yet to arrive at the next station when the run ends. |
 | Advección | Advection | Transport with the moving water. |
 | Dispersión | Dispersion | Spreading of material around its mean movement. |
 | Sedimentación y resuspensión | Settling and resuspension | Transfer of particles to the bed and back into the water. |
