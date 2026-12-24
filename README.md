@@ -4,9 +4,9 @@
 
 Mapocho es un proyecto de código abierto para seguir el agua desde el sector de Los Bronces por el San Francisco y el Mapocho, explorar los canales de riego y continuar por el Maipo hasta el Pacífico. El objetivo es que puedas elegir una fecha, recorrer un ramal y consultar la evidencia disponible para cada punto.
 
-**Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/RUNNING.md).
+**Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md).
 
-La cartografía comienza aguas abajo del sector minero. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
+En **Recorrer la cuenca → Los Bronces · Inspección SMA** podés ubicar la planta y los puntos de muestreo del 1 de diciembre de 2026. El vuelo sigue el estero Dolores desde un vértice próximo a la muestra P2. El punto exacto de ingreso de la descarga al cauce sigue sin verificar. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
 
 ## Start here
 

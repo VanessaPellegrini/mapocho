@@ -12,7 +12,7 @@ The success signal is a repeatable trace in both directions, with the source of 
 
 | ID | Behavior | Acceptance scenario |
 | --- | --- | --- |
-| R-01 | Explore the connected surface corridor. | Follow the San Francisco, Mapocho and lower Maipo to the coast. A break in the geometry disables the continuous trip. The gap to Los Bronces stays unfilled. |
+| R-01 | Explore the connected surface corridor. | Open the SMA inspection at Los Bronces. Check the three field samples. Follow Dolores from near P2 to the San Francisco, Mapocho and lower Maipo. A gap disables the flight. The plant has no invented link to the river. |
 | R-02 | Follow declared irrigation origins. | Search Las Mercedes and trace upstream to the Mapocho. Trace downstream from San Francisco and confirm that the Molina does not receive flow from this query. |
 | R-03 | Keep unknown operations visible. | Run the Las Mercedes closure exercise. Compare the interrupted routes with the original trace, then close the lab and verify that the reference network is unchanged. |
 | R-04 | Find dated evidence. | Compare 3 and 10 December at San Enrique. Select 23 December and verify that the unspecified fraction cannot be compared with a dissolved result. Selecting a canal removes the river result. |
@@ -29,13 +29,13 @@ The success signal is a repeatable trace in both directions, with the source of 
 
 ## Release criteria
 
-Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
+Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
 
 ## Scope decisions and dependencies
 
 The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. Actual gate histories and plot delivery records were unavailable. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
 
-The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
+The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
 
 ## Roadmap and open evidence
 

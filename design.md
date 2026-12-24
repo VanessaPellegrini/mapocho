@@ -14,9 +14,9 @@ Follow irrigation intakes, main canals, smaller branches and delivery points dow
 
 ## Implemented boundaries
 
-The [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/RUNNING.md) describes the current build. The local viewer can inspect irrigation polygons and intakes. A private file can supply dated service records. The public network retains its original candidate links. A shared view restores public layers with version checks and omits local files.
+The [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md) describes the current build. The local viewer can inspect irrigation polygons and intakes. A private file can supply dated service records. The public network retains its original candidate links. A shared view restores public layers with version checks and omits local files.
 
-The path query keeps parallel gates and partitions travel windows. Public map routes remain structural without verified gate logs. The quality query reconstructs document revisions and checks method, use and limit compatibility in a fictional case. San Enrique observations retain their individual source dates and have no assigned risk class. See decisions 0015 through 0019 in the [index](docs/adr/README.md).
+The path query keeps parallel gates and partitions travel windows. Public map routes remain structural without verified gate logs. The quality query reconstructs document revisions and checks method, use and limit compatibility in a fictional case. San Enrique observations retain their individual source dates and have no assigned risk class. The flight begins near a georeferenced field sample on the Dolores branch. The inspection sites remain separate from the river geometry. See decisions 0015 through 0020 in the [index](docs/adr/README.md).
 
 ## Worked example
 
