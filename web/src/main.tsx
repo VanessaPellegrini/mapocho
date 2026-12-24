@@ -1,3 +1,5 @@
+import { inventory } from "./monitoring";
+import { MonitoringView } from "./MonitoringView";
 import { CommunityPanel } from "./CommunityPanel";
 import { Legend, IrrigationView, useIrrigation } from "./IrrigationView";
 import { Tour } from "./Tour";
@@ -19,6 +21,7 @@ import "@fontsource-variable/manrope";
 import "./style.css";
 import { BasinMap, overview } from "./Map";
 import {
+  Export,
   Dialog,
   Finder,
   Lab,
@@ -38,6 +41,7 @@ const titles = {
   share: "Compartir vista",
   community: "Aportes",
   about: "Acerca del mapa",
+  monitoring: "Muestras de canales",
   tour: "Recorrer la cuenca",
 };
 type DialogName = keyof typeof titles;
@@ -251,6 +255,8 @@ function App({ terrain }: { terrain: Terrain }) {
             />
           ) : (
             <Detail
+              record={basin.monitoring}
+              openMonitor={() => show("monitoring")}
               inspection={basin.inspection}
               locate={locateSite}
               setDate={setDate}
@@ -301,7 +307,12 @@ function App({ terrain }: { terrain: Terrain }) {
               {street} · Referencia aproximada ×
             </button>
           )}
-          <Legend enabled={layer.enabled} />
+          <Legend
+            enabled={layer.enabled}
+            coverage={options.coverage}
+            basin={basin}
+            date={date}
+          />
           <Timeline date={date} setDate={setDate} />
         </div>
       </div>
@@ -344,8 +355,34 @@ function App({ terrain }: { terrain: Terrain }) {
             />
           )}
           {panel === "about" && <About basin={basin} />}
+          {panel === "monitoring" && (
+            <MonitoringView
+              record={basin.monitoring}
+              reach={reach}
+              date={date}
+              visit={(id) => {
+                setDate(basin.monitoring.date);
+                setOptions({ ...options, channels: true, coverage: true });
+                setUp(false);
+                pick(id);
+              }}
+            >
+              <Export
+                data={{
+                  release: basin.release,
+                  date,
+                  monitoring: basin.monitoring,
+                  coverage: inventory(basin.monitoring, basin.canals, date),
+                }}
+              />
+            </MonitoringView>
+          )}
           {panel === "tour" && (
             <div className="list">
+              <button onClick={() => show("monitoring")}>
+                Muestras de canales · ACHIPIA
+                <ArrowRight />
+              </button>
               {[
                 ["inspection", "Los Bronces · Inspección SMA"],
                 ["flight", "Seguir el cauce hasta el Pacífico"],

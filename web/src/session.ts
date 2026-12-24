@@ -31,6 +31,7 @@ export function restore(basin: Basin) {
     ...initial,
     irrigation: p.get("irrigation"),
     layers: {
+      coverage: p.get("coverage") === "true" && p.get("channels") !== "false",
       channels: p.get("channels") !== "false",
       labels: p.get("labels") !== "false",
     },
@@ -46,7 +47,7 @@ export function restore(basin: Basin) {
     },
   };
 }
-export type Layers = { channels: boolean; labels: boolean };
+export type Layers = { coverage: boolean; channels: boolean; labels: boolean };
 export function share(
   release: string,
   reach: string,
@@ -65,6 +66,7 @@ export function share(
     up: String(up),
     science: String(science),
     channels: String(layers.channels),
+    coverage: String(layers.coverage),
     labels: String(layers.labels),
   });
   if (irrigation) p.set("irrigation", irrigation);

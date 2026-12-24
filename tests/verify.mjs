@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { route, graph, pathQuery } from "../web/src/model.ts";
+import { inventory, evidence } from "../web/src/monitoring.ts";
 import init, { run } from "../web/src/wasm/mapocho.js";
 await init({ module_or_path: readFileSync("web/src/wasm/mapocho_bg.wasm") });
 const basin = JSON.parse(readFileSync("web/public/data/basin.json"));
@@ -36,6 +37,25 @@ assert.ok(
 assert.equal(trace("dolores", false)["sf-upper"], undefined);
 assert.equal(trace("dolores", false).bajo, "open");
 assert.equal(trace("sf", true).dolores, "open");
+const { monitoring, canals } = basin;
+const rows = inventory(monitoring, canals, monitoring.date);
+assert.equal(rows.filter((r) => r.station).length, 3);
+assert.equal(rows.filter((r) => r.reportedStopAt).length, 20);
+assert.equal(rows.filter((r) => r.parent === "mapocho").length, 24);
+assert.equal(
+  inventory(monitoring, canals, monitoring.issued).filter((r) => r.station)
+    .length,
+  0,
+);
+const first = monitoring.cessation.canal;
+const descendants = trace(first, false);
+assert.equal(Object.keys(descendants).length, 20);
+for (const reach of canals) {
+  const value = evidence(monitoring, canals, reach.id, monitoring.date);
+  assert.equal(!!value.cessation, !!descendants[reach.id]);
+  if (descendants[reach.id] === "unknown") assert.equal(value.code, undefined);
+}
+assert.equal(Object.keys(monitoring.stations).length, 4);
 const downstream = trace("sf", false);
 assert.equal(downstream.bajo, "open");
 assert.equal(downstream.molina, undefined);

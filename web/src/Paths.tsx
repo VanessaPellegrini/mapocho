@@ -1,3 +1,4 @@
+import { clockLabel, template, timed } from "./logbook";
 import { useState } from "react";
 import { pathQuery, type Reach } from "./model";
 import { useRequest } from "./session";
@@ -11,6 +12,7 @@ const labels = {
   structural: "Conexión estructural",
 };
 type Step = {
+  link: number;
   path: string[];
   control: string | null;
   sources: string[];
@@ -97,6 +99,13 @@ function Explanation({ reach, matches, items, release, up, date }: Props) {
       {result && (
         <>
           <Warnings report={result} />
+          <Logbook
+            key={date + target}
+            date={date}
+            query={query}
+            steps={steps}
+            names={names}
+          />
           <a
             download="rutas-estructurales.json"
             href={
@@ -213,5 +222,143 @@ export function WindowLab() {
         </>
       )}
     </>
+  );
+}
+
+type LocalQuery = ReturnType<typeof timed>;
+type Names = Map<string, string>;
+type LogProps = {
+  date: string;
+  query: ReturnType<typeof pathQuery>;
+  steps: Step[];
+  names: Names;
+};
+function LocalStep({
+  step,
+  query,
+  names,
+}: {
+  step: Step;
+  query: LocalQuery;
+  names: Names;
+}) {
+  const link = query.links[step.link];
+  return (
+    <section className="passage">
+      <strong>
+        {names.get(link.from)} → {names.get(link.to)}
+      </strong>
+      {!step.intervals.length && (
+        <p>Falta tiempo de viaje para evaluar este paso.</p>
+      )}
+      {step.intervals.map(([a, b, status]) => (
+        <div key={a}>
+          {clockLabel(a)} a {clockLabel(b)} · {labels[status]}
+        </div>
+      ))}
+      {!!step.sources.length && (
+        <small>Registros · {step.sources.join(", ")}</small>
+      )}
+      {link.travel && (
+        <small>
+          Viaje de {link.travel.join(" a ")} min · {link.source}
+        </small>
+      )}
+    </section>
+  );
+}
+function LocalReport({ query, names }: { query: LocalQuery; names: Names }) {
+  const { result, error } = useRequest<Report>(query);
+  if (error) return <p role="alert">No se pudo calcular la ventana local.</p>;
+  if (!result) return <p role="status">Calculando…</p>;
+  return (
+    <>
+      <p>
+        Versión local · {query.revision}
+        <br />
+        {query.upstream ? "Llegada" : "Salida"} ·{" "}
+        {query.window.map(clockLabel).join(" a ")}
+      </p>
+      <Warnings report={result} />
+      {result.steps.map((step) => (
+        <LocalStep step={step} key={step.link} query={query} names={names} />
+      ))}
+      {result.steps.length < query.links.length && (
+        <p>El cálculo se detuvo antes del extremo elegido.</p>
+      )}
+      <p>
+        Cada estado describe el control indicado. Un paso abierto no demuestra
+        entrega de agua.
+      </p>
+    </>
+  );
+}
+function Logbook({ date, query, steps, names }: LogProps) {
+  const [active, set] = useState<LocalQuery>();
+  const [error, failed] = useState(false);
+  const [busy, loading] = useState(false);
+  if (steps.length !== 1) return null;
+  const blank = template(query, steps[0].path, date);
+  async function read(file: File) {
+    set(undefined);
+    failed(false);
+    loading(true);
+    try {
+      if (file.size > 524288) throw Error("Too large");
+      set(timed(JSON.parse(await file.text()), blank, query));
+    } catch {
+      failed(true);
+    } finally {
+      loading(false);
+    }
+  }
+  return (
+    <details className="logbook">
+      <summary>Bitácora local de la ruta</summary>
+      <p>
+        {date} · Santiago. Cargá los intervalos de operación y los tiempos de
+        viaje con sus fuentes. La bitácora queda en esta vista. Los enlaces y
+        las descargas públicas la omiten.
+      </p>
+      <a
+        download="bitacora.json"
+        href={
+          "data:application/json;charset=utf-8," +
+          encodeURIComponent(JSON.stringify(blank, null, 2))
+        }
+      >
+        Descargar plantilla
+      </a>
+      <p>
+        Usá minutos desde las 00:00. En <code>window</code> indicá el primer y
+        último minuto de {query.upstream ? "llegada" : "salida"}. En{" "}
+        <code>records</code> el fin de cada registro queda excluido.
+      </p>
+      <label>
+        Abrir bitácora
+        <input
+          type="file"
+          accept="application/json,.json"
+          disabled={busy}
+          onChange={(event) => {
+            const file = event.target.files?.[0];
+            event.target.value = "";
+            if (file) void read(file);
+          }}
+        />
+      </label>
+      {error && (
+        <p role="alert">
+          Bitácora incompatible. Revisá ruta, fecha, versión, registros y tamaño
+          máximo de 512 KiB.
+        </p>
+      )}
+      {active && (
+        <>
+          <button onClick={() => set(undefined)}>Quitar bitácora</button>
+          <LocalReport query={active} names={names} />
+        </>
+      )}
+    </details>
   );
 }

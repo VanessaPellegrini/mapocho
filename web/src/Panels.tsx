@@ -1,3 +1,5 @@
+import { CanalEvidence } from "./MonitoringView";
+import { selection, type Monitoring } from "./monitoring";
 import { Inspection, type InspectionProps } from "./Inspection";
 import { Quality, DocumentHistory } from "./Quality";
 import { Paths, WindowLab } from "./Paths";
@@ -341,7 +343,15 @@ export function Sharing({ url }: { url: string }) {
     </>
   );
 }
-function Observation({ reach, date }: { reach: Reach; date: string }) {
+function Observation(props: {
+  reach: Reach;
+  date: string;
+  record: Monitoring;
+  items: Reach[];
+  openMonitor: () => void;
+}) {
+  const { reach, date } = props;
+  if (reach.parent !== undefined) return <CanalEvidence {...props} />;
   const m = measurement(reach.id, date);
   if (!m)
     return (
@@ -423,6 +433,8 @@ function History({
   );
 }
 export function Detail({
+  record,
+  openMonitor,
   inspection,
   locate,
   reach,
@@ -436,6 +448,8 @@ export function Detail({
   release,
   setDate,
 }: InspectionProps & {
+  record: Monitoring;
+  openMonitor: () => void;
   setDate: (date: string) => void;
   reach: Reach;
   date: string;
@@ -471,7 +485,13 @@ export function Detail({
           setDate={setDate}
         />
       ) : (
-        <Observation reach={reach} date={date} />
+        <Observation
+          reach={reach}
+          date={date}
+          record={record}
+          items={items}
+          openMonitor={openMonitor}
+        />
       )}
       {reach.id === "mapocho" && <History date={date} setDate={setDate} />}
       <div className="line">
@@ -500,6 +520,7 @@ export function Detail({
               upstream: up,
               trace,
               observation: measurement(reach.id, date),
+              canalEvidence: selection(record, items, reach.id, date),
               regionalInspection: fieldReport(inspection, reach.id, date),
               scope: "structural connectivity only",
             }}

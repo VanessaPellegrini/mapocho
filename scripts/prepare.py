@@ -1,6 +1,6 @@
 # /// script
 # requires-python = ">=3.11"
-# dependencies = ["numpy>=2.2,<3", "pillow>=11,<14", "pyproj>=3.7,<4", "osmium>=4,<5"]
+# dependencies = ["numpy>=2.2,<3", "pillow>=11,<14", "pyproj>=3.7,<4", "osmium>=4,<5", "pypdf==6.21.4"]
 # ///
 """Prepare a local, attributed snapshot from the original public providers."""
 from datetime import datetime
@@ -15,6 +15,7 @@ import osmium
 import context
 import irrigation
 import headwaters
+import monitoring
 from PIL import Image
 from pyproj import Transformer
 
@@ -24,6 +25,7 @@ WEST, NORTH, STEP = 222000, 6368000, 200
 PROJECT = Transformer.from_crs(4326, 32719, always_xy=True)
 BASE = "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2/query"
 SOURCES = {
+    "achipia-12.pdf": monitoring.URL,
     "canals.json": BASE + "?" + urlencode(dict(
         where="fuentehid='rio mapocho'", outFields="codcan,nomcan,origen,fuentehid,tipo_canal",
         returnGeometry="true", outSR=4326, geometryPrecision=5, f="geojson")),
@@ -167,6 +169,7 @@ def main(root):
                 inspection=headwaters.inspection(WEST,NORTH,STEP),
                 generated=dga["generado"], reports=list(reports(dga)),
                 rivers=rivers(root/"chile.pbf"),canals=canals(root/"canals.json"))
+    data["monitoring"] = monitoring.snapshot((root/"achipia-12.pdf").read_bytes(), data["canals"])
     data["release"] = sha256(json.dumps(data).encode()+elevation).hexdigest()[:16]
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/"height.bin").write_bytes(elevation)
