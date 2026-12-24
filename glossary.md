@@ -70,4 +70,5 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Balance de masa | Mass balance | Accounting for stored mass, inflows, outflows, sources, sinks and numerical residual over a defined interval. |
 | Validación | Validation | Evaluation against independent evidence for a declared use, place, parameter and range of conditions. |
 | Versión de datos | Data release | Identified snapshot of reviewed inputs and their processing history. An offline view must state its release date. |
+| Manifiesto de archivos | File manifest | List of assets in one build, with their sizes, checksums and the versions of the underlying datasets. |
 | Ejecución | Run | One calculation tied to a scenario, input release, model version and reproducibility record. |
