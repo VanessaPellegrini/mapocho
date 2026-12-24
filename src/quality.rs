@@ -1,4 +1,5 @@
 //! Compare concentrations only against a matching, dated upper limit.
+pub mod baseline;
 use serde::{Deserialize, Serialize};
 use std::collections::BTreeMap;
 
@@ -31,7 +32,7 @@ struct Reference {
     version: String,
     source: String,
 }
-#[derive(Deserialize)]
+#[derive(Deserialize, Serialize)]
 #[serde(rename_all = "lowercase")]
 enum ResultValue {
     Value(f64),

@@ -1353,3 +1353,55 @@ select {
   border-top: 3px solid;
   margin: 0 5px 2px 0;
 }
+.baseline {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
+.baseline summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.seriesInput,
+.historyReport,
+.historicRow {
+  display: grid;
+  gap: 9px;
+  min-width: 0;
+}
+.seriesInput {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.seriesInput small {
+  display: block;
+  color: var(--muted);
+  font-size: 12px;
+}
+.seriesInput input {
+  width: 100%;
+  padding: 9px 0;
+}
+.seriesInput h3 {
+  font-size: 15px;
+  margin: 8px 0 0;
+}
+.historicRow {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+  gap: 4px;
+}
+.historyReport > .historicRow:first-of-type {
+  background: #edf5f8;
+  border: 0;
+  padding: 12px;
+  border-radius: 10px;
+}
+.historyReport .measurements {
+  font-size: 12px;
+  width: 100%;
+}
+.historyReport .measurements caption {
+  text-align: left;
+}

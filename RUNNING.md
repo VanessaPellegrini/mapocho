@@ -38,6 +38,7 @@ cargo run --locked --quiet < fixtures/trace.json
 cargo run --locked --quiet < fixtures/gate.json
 cargo run --locked --quiet < fixtures/paths.json
 cargo run --locked --quiet < fixtures/quality.json
+cargo run --locked --quiet < fixtures/baseline.json
 cargo run --locked --quiet < fixtures/pulse.json
 cargo run --locked --quiet < fixtures/transport.json
 cargo run --locked --quiet < fixtures/routing.json
@@ -88,6 +89,18 @@ Open **Recorrer la cuenca → Muestras de canales · ACHIPIA**. Choose an ANAM s
 **Laboratorio → Calidad por uso** uses fictional records with a common integer day origin. Choose the intended use and move the cutoff from day 5 through day 9. Day 7 includes results from two labs. A subsequent revision supersedes one result and the other lab withdraws its result. Download or run [the query](fixtures/quality.json) through the CLI.
 
 For a custom `quality` query, assign a stable ID to each independent result and append its revisions in ascending order. Keep site and sample day stable. Use `{"value": 0.8}`, `{"below": 0.2}`, `"missing"` or `"withdrawn"`. A nondetection above the comparison limit is indeterminate. A quantified result equal to the maximum is within that limit. Reference validity includes both endpoints. The method fields must use reviewed identifiers. Omit the reference if applicability is unknown. External identifiers and source quality require independent review. This tool has no regulatory catalog or health classifications. See [ADR 0019](docs/adr/0019-document-clock-and-comparisons.md).
+
+## Compare a local history
+
+Open **Modo científico → Ficha técnica → Línea de base local** on a reach. Download **Plantilla de mediciones**. Retain its `reach`, `release` and `kind`. Use only authorized, non-personal records. This panel accepts a JSON file up to 2 MiB and 4,096 rows. It runs in memory and clears the file on removal, replacement, closing the local series or leaving the reach. The shared view and public JSON omit the series. The CLI prints private results to standard output.
+
+Use [the fictional example](fixtures/baseline.json) to inspect the schema or exercise the CLI. Its reach and release are deliberately fictional. Supply ISO calendar dates (YYYY-MM-DD) in the same civil clock. The CLI uses `as_of` for document eligibility. In the browser the map date overrides that field. Set the CLI cutoff to the same date for replay.
+
+* Set `event` to the first excluded baseline date and `target` to an observation ID sampled on or after that date. Give `flow_range` as a positive inclusive pair in m³/s and `flow_basis` as the source of the choice.
+* Each row needs an ID, a positive integer revision, `source`, `site`, `sampled`, `issued`, `medium`, `parameter`, `unit`, `method`, `fraction`, `flow` and `result`. Treat each independent sample or analysis as a separate ID. Use increasing revisions and nondecreasing issue dates within an ID. A revision preserves site, sampled date and parameter. Keep identifiers and citations within 256 UTF-8 bytes each.
+* Use `{"m3_s":12,"source":"gauge-record"}` for a documented flow. Use null for unknown flow, method or fraction. Report a nonnegative concentration as `{"value":1.25}`, a positive upper bound as `{"below":0.05}` or the literal string `"missing"` or `"withdrawn"`. Preserve the reported unit.
+
+The example yields three differences at the 22 December cutoff. A withdrawal on 23 December leaves two differences and one upper bound. On 21 December the target is still unavailable. Each difference is the target minus one earlier measurement. Coverage counts rows in the same month with matching analytical details and comparable flows for each of five years before the event. No counts establish exposure or representative sampling. See [ADR 0028](docs/adr/0028-private-baselines.md).
 
 ## Explain a route
 

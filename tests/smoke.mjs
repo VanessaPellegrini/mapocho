@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { chromium } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({ channel: "chrome", headless: true });
@@ -209,6 +210,7 @@ try {
     await page.keyboard.press("Escape");
     await monitor(page, width);
     await inspectRouting(page, width);
+    await baselineEvidence(page, width);
     await networkEvidence(page, width);
     await inspectBranch(page, width);
     await inspectIrrigation(page, width);
@@ -772,4 +774,74 @@ async function visibleCanals(page) {
     null,
     { timeout: 3200 },
   );
+}
+
+async function baselineEvidence(page, width) {
+  const date = page.getByLabel("Fecha de consulta");
+  await date.fill("30");
+  await page.getByText("Línea de base local", { exact: true }).click();
+  const panel = page.getByRole("region", { name: "Serie histórica" });
+  const link = panel.getByRole("link", { name: "Plantilla de mediciones" });
+  const blank = await link.evaluate(async (a) => (await fetch(a.href)).json());
+  assert.equal(blank.kind, "baseline");
+  assert.equal(blank.as_of, "2026-12-23");
+  assert.equal(blank.records[0].result, "missing");
+  const series = JSON.parse(readFileSync("fixtures/baseline.json"));
+  const data = { ...series, release: blank.release, reach: blank.reach };
+  const upload = (source) =>
+    panel.getByLabel("Abrir serie local").setInputFiles({
+      name: "private-history.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(source)),
+    });
+  await upload({ ...data, release: "stale" });
+  await panel.getByRole("alert").waitFor();
+  await upload({ ...data, reach: "elsewhere" });
+  await panel.getByRole("alert").waitFor();
+  await upload(data);
+  await panel.getByText("2 diferencias · 1 bajo límite").waitFor();
+  await panel.getByText("fictional-lab-revised-2", { exact: false }).waitFor();
+  await panel.getByText(/\+0,25 mg\/L/).waitFor();
+  await panel.getByText(/<0,05 mg\/L/).waitFor();
+  await panel
+    .getByText("Fuera del intervalo de caudal", { exact: true })
+    .waitFor();
+  await panel.getByText("Cobertura previa").scrollIntoViewIfNeeded();
+  assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/baseline" + width + ".png",
+    });
+  const raw = await page
+    .locator('aside a[download="mapocho.json"]')
+    .getAttribute("href");
+  assert.doesNotMatch(raw, /fictional-|test-station/);
+  await page.getByRole("button", { name: "Compartir" }).click();
+  assert.doesNotMatch(
+    await page.getByLabel("Enlace a esta vista").inputValue(),
+    /fictional-|test-station/,
+  );
+  await page.keyboard.press("Escape");
+  await date.fill("29");
+  await panel.getByText("3 diferencias · 1 bajo límite").waitFor();
+  assert.doesNotMatch(await panel.innerText(), /fictional-lab-revised-2/);
+  await date.fill("28");
+  await panel
+    .getByText("Sin resultado objetivo al corte", { exact: true })
+    .waitFor();
+  assert.doesNotMatch(
+    await panel.innerText(),
+    /fictional-lab-current|Cobertura previa/,
+  );
+  await date.fill("30");
+  await panel.getByText("2 diferencias · 1 bajo límite").waitFor();
+  await upload({ ...data, flow_range: [20, 1] });
+  await panel.getByRole("alert").waitFor();
+  assert.doesNotMatch(await panel.innerText(), /fictional-/);
+  await upload(data);
+  await panel.getByText("2 diferencias · 1 bajo límite").waitFor();
+  await page.getByText("Línea de base local", { exact: true }).click();
+  await page.getByText("Línea de base local", { exact: true }).click();
+  assert.doesNotMatch(await panel.innerText(), /fictional-/);
+  await page.getByText("Línea de base local", { exact: true }).click();
 }

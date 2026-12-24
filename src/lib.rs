@@ -108,6 +108,7 @@ pub fn pulse(cells: usize, courant: f64, steps: usize) -> Result<Vec<f64>, &'sta
 enum Request {
     Routing(routing::Scenario),
     Quality(Box<quality::Query>),
+    Baseline(Box<quality::baseline::Query>),
     Paths(paths::Query),
     Trace(Query),
     Transport(transport::Experiment),
@@ -128,6 +129,7 @@ pub fn run(input: &str) -> Result<String, String> {
     let request = serde_json::from_str(input).map_err(|e| e.to_string())?;
     match request {
         Request::Routing(s) => serde_json::to_string(&routing::route(&s)?),
+        Request::Baseline(q) => serde_json::to_string(&quality::baseline::review(&q)?),
         Request::Quality(q) => serde_json::to_string(&quality::evaluate(&q)?),
         Request::Paths(q) => serde_json::to_string(&paths::trace(q)?),
         Request::Transport(e) => serde_json::to_string(&transport::simulate(&e)?),

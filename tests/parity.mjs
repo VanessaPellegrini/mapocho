@@ -11,6 +11,7 @@ for (const input of [
   "routing",
   "paths",
   "quality",
+  "baseline",
 ]) {
   const request = readFileSync("fixtures/" + input + ".json", "utf8");
   const native = execFileSync("target/debug/mapocho", {
