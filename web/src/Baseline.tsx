@@ -209,7 +209,7 @@ function Calculation({ series, date }: { series: object; date: string }) {
   if (error)
     return (
       <p role="alert">
-        Serie incompatible. Revisá fechas, valores, fuentes y orden de las
+        Serie incompatible. Revisa fechas, valores, fuentes y orden de las
         revisiones.
       </p>
     );
@@ -250,7 +250,7 @@ function Input(scope: Scope) {
   return (
     <section aria-label="Serie histórica" className="seriesInput">
       <p>
-        Usá una serie propia de hasta 2 MiB. La fecha del mapa fija el corte de
+        Usa una serie propia de hasta 2 MiB. La fecha del mapa fija el corte de
         documentos. El cálculo queda en este navegador y se descarta al cerrar
         esta consulta. No clasifica la calidad del agua.
       </p>
@@ -258,8 +258,8 @@ function Input(scope: Scope) {
         Plantilla de mediciones
       </a>
       <small>
-        Indicá la fecha del evento, la medición objetivo y el intervalo de
-        caudal con su fuente. Usá null si desconocés el método o la fracción.
+        Indica la fecha del evento, la medición objetivo y el intervalo de
+        caudal con su fuente. Usa null si desconoces el método o la fracción.
       </small>
       <label>
         Abrir serie local
@@ -276,7 +276,7 @@ function Input(scope: Scope) {
       </label>
       {error && (
         <p role="alert">
-          Revisá el tramo, versión, formato y tamaño de la serie.
+          Revisa el tramo, versión, formato y tamaño de la serie.
         </p>
       )}
       {series && (

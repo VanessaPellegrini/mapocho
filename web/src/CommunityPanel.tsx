@@ -199,7 +199,7 @@ function Moderate({ row, secret, refresh }: ReviewProps & { row: Pending }) {
     <>
       <p className="privateNote">{row.note}</p>
       <small>
-        Nota privada. Revisá que el tramo y el día no identifiquen a una
+        Nota privada. Revisa que el tramo y el día no identifiquen a una
         persona.
       </small>
       <button
@@ -431,7 +431,7 @@ export function CommunityPanel(context: Context) {
     return (
       <p>
         Aportes no habilitados para esta versión o sin conexión al servidor.
-        Podés seguir recorriendo el mapa y consultar las fuentes.
+        Puedes seguir recorriendo el mapa y consultar las fuentes.
       </p>
     );
   return <Enabled {...initial} />;

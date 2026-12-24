@@ -264,7 +264,7 @@ function Browse({
             <Access row={row} query={query} names={props.names} />
           ) : (
             <small>
-              Operación sin evaluar. Cargá una bitácora para consultar los
+              Operación sin evaluar. Carga una bitácora para consultar los
               controles.
             </small>
           )}
@@ -377,7 +377,7 @@ function Sheet(props: Network) {
             Plantilla de los ramales
           </a>
           <small>
-            Completá la revisión, la ventana de salida y los registros con sus
+            Completa la revisión, la ventana de salida y los registros con sus
             fuentes. Minutos desde las 00:00. JSON hasta 1 MiB, solo en memoria.
           </small>
           <label>
@@ -397,7 +397,7 @@ function Sheet(props: Network) {
       )}
       {error && (
         <p role="alert">
-          Bitácora incompatible. Revisá la fecha, la versión y los registros.
+          Bitácora incompatible. Revisa la fecha, la versión y los registros.
         </p>
       )}
       {query ? (
@@ -422,7 +422,7 @@ export function NetworkView(props: Props) {
   } catch {
     return (
       <p>
-        La red no admite una ruta única por ramal. Usá la explicación de
+        La red no admite una ruta única por ramal. Usa la explicación de
         recorridos.
       </p>
     );

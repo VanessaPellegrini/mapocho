@@ -316,7 +316,7 @@ function Logbook({ date, query, steps, names }: LogProps) {
     <details className="logbook">
       <summary>Bitácora local de la ruta</summary>
       <p>
-        {date} · Santiago. Cargá los intervalos de operación y los tiempos de
+        {date} · Santiago. Carga los intervalos de operación y los tiempos de
         viaje con sus fuentes. La bitácora queda en esta vista. Los enlaces y
         las descargas públicas la omiten.
       </p>
@@ -330,7 +330,7 @@ function Logbook({ date, query, steps, names }: LogProps) {
         Descargar plantilla
       </a>
       <p>
-        Usá minutos desde las 00:00. En <code>window</code> indicá el primer y
+        Usa minutos desde las 00:00. En <code>window</code> indica el primer y
         último minuto de {query.upstream ? "llegada" : "salida"}. En{" "}
         <code>records</code> el fin de cada registro queda excluido.
       </p>
@@ -349,7 +349,7 @@ function Logbook({ date, query, steps, names }: LogProps) {
       </label>
       {error && (
         <p role="alert">
-          Bitácora incompatible. Revisá ruta, fecha, versión, registros y tamaño
+          Bitácora incompatible. Revisa ruta, fecha, versión, registros y tamaño
           máximo de 512 KiB.
         </p>
       )}

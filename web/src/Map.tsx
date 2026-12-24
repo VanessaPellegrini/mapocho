@@ -272,7 +272,7 @@ export function BasinMap({
       />
       <canvas
         ref={canvas}
-        aria-label="Mapa interactivo. También podés elegir un tramo desde el buscador."
+        aria-label="Mapa interactivo. También puedes elegir un tramo desde el buscador."
         onPointerDown={(e) => {
           e.currentTarget.setPointerCapture(e.pointerId);
           drag.current = { x: e.clientX, y: e.clientY, cam };

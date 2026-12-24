@@ -64,7 +64,7 @@ function Parameters({ path, settings, update }: Editor) {
   return (
     <div className="journeySettings">
       <p>
-        El recorrido parte en la unión del Dolores y el San Francisco. Ajustá la
+        El recorrido parte en la unión del Dolores y el San Francisco. Ajusta la
         demora desde la descarga hasta ese punto.
       </p>
       <label>
@@ -79,8 +79,8 @@ function Parameters({ path, settings, update }: Editor) {
       </label>
       <p>
         El ejemplo usa 0,8 a 1 m/s en todos los tramos. Son supuestos sin
-        calibrar. Con aforos, elegí Q/A e ingresá caudal del río en m³/s y área
-        mojada en m². La velocidad media es Q/A.
+        calibrar. Si tienes aforos, elige Q/A e ingresa el caudal del río en
+        m³/s y el área mojada en m². La velocidad media es Q/A.
       </p>
       {path.stops.map((s, i) => {
         const r = rates[i];
@@ -192,7 +192,7 @@ function Closures({
   return (
     <div className="journeyLog">
       <p>
-        La SMA registró cuatro ceses de captación el <b>25 nov 2026</b>. Tocá
+        La SMA registró cuatro ceses de captación el <b>25 nov 2026</b>. Toca
         una hora en el mapa para ir a ese momento.{" "}
         <Cite source={inspection(91)} />
       </p>
@@ -252,7 +252,7 @@ function Windows({ path, frame, episode, at, focus, selected }: TableProps) {
   return (
     <>
       <p>
-        Hora de paso por el río con las velocidades elegidas. Tocá un destino
+        Hora de paso por el río con las velocidades elegidas. Toca un destino
         para ir al inicio de su ventana.
       </p>
       {path.stops.map((s, i) => {
@@ -486,7 +486,7 @@ function Replay({ terrain, path }: { terrain: Terrain; path: Profile }) {
         </div>
         {error && (
           <p role="alert">
-            Revisá los parámetros. Velocidades entre 0,05 y 10 m/s, mínimo ≤
+            Revisa los parámetros. Velocidades entre 0,05 y 10 m/s, mínimo ≤
             máximo, área positiva y demora entera de 0 a 10.080 minutos.
           </p>
         )}
