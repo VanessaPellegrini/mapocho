@@ -42,8 +42,9 @@ function About({ basin }: { basin: Basin }) {
   return (
     <>
       <p>
-        La red muestra cómo se conectan los cauces desde el San Francisco hasta
-        el Pacífico. La selección azul indica el tramo que estás explorando.
+        La red muestra cómo se conectan los cauces desde el estero Dolores y el
+        San Francisco hasta el Pacífico. La selección azul indica el tramo que
+        estás explorando.
       </p>
       <p>
         Los canales se relacionan por el origen declarado en el inventario de la
@@ -55,7 +56,8 @@ function About({ basin }: { basin: Basin }) {
       <p>
         La serie temporal permite consultar documentos por fecha de emisión y
         mediciones puntuales. El recorrido de los ríos es estático. No
-        representa una pluma de contaminación.
+        representa una pluma de contaminación. El vuelo arranca en el vértice
+        del Dolores cercano a P2, una de las muestras del 1 de diciembre.
       </p>
       <p>
         El relieve usa una cuadrícula de 200 m, con exageración vertical en 3D.
@@ -134,10 +136,24 @@ function App({ terrain }: { terrain: Terrain }) {
     expand(true);
     document.querySelector("aside")?.scrollTo(0, 0);
   }
+  function locateSite([x, y]: [number, number]) {
+    const offset = matchMedia("(max-width:780px)").matches ? 0.55 : 0;
+    setCam({ ...overview, x, y: y - offset, k: 80, tilt: 0 });
+    fly(false);
+    mark("");
+  }
+  function inspectSites() {
+    pick("dolores");
+    setUp(false);
+    setDate(basin.inspection.date);
+    locateSite(basin.inspection.sites[2].point);
+  }
   function go(stop: string) {
+    layer.toggle(false);
+    if (stop === "inspection") return inspectSites();
     if (stop === "flight") {
       show(undefined);
-      select("sf");
+      select("dolores");
       setUp(false);
       fly(true);
     } else if (stop === "all") {
@@ -225,6 +241,8 @@ function App({ terrain }: { terrain: Terrain }) {
             />
           ) : (
             <Detail
+              inspection={basin.inspection}
+              locate={locateSite}
               setDate={setDate}
               reach={reach}
               items={items}
@@ -241,6 +259,7 @@ function App({ terrain }: { terrain: Terrain }) {
         <div className="scene">
           <Offline />
           <BasinMap
+            date={date}
             options={options}
             setOptions={setOptions}
             layer={layer}
@@ -254,6 +273,7 @@ function App({ terrain }: { terrain: Terrain }) {
           {tour ? (
             <Tour
               rivers={basin.rivers}
+              reference={basin.inspection.sites[2].point}
               setCam={setCam}
               finish={() => {
                 fly(false);
@@ -311,6 +331,7 @@ function App({ terrain }: { terrain: Terrain }) {
           {panel === "tour" && (
             <div className="list">
               {[
+                ["inspection", "Los Bronces · Inspección SMA"],
                 ["flight", "Seguir el cauce hasta el Pacífico"],
                 ["all", "Cuenca completa"],
                 ["sf", "Cordillera · San Francisco"],

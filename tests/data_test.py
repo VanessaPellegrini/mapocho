@@ -1,18 +1,37 @@
 from pathlib import Path
 import json, unittest
 
+import sys
+sys.path.insert(0,str(Path("scripts").resolve()))
+import headwaters
+
 DATA = Path("web/public/data")
 
 class BasinTest(unittest.TestCase):
+    def test_disconnected_branches_are_rejected(self):
+        main=[[(1,2),(2,2)],[(2,2),(3,2)]]
+        for branch in [[[(1,1),(2,1)]],[[(2,2),(1,1)]],[[(1,1),(2,2)],[(3,1),(4,1)]]]:
+            with self.assertRaises(ValueError):
+                headwaters.split(main,branch,lambda line,_:[line])
+
     def test_corridor(self):
         data = json.loads((DATA / "basin.json").read_text())
         self.assertTrue(data["release"])
-        self.assertEqual([r["id"] for r in data["rivers"]], ["sf", "molina", "mapocho", "maipo", "bajo"])
+        self.assertEqual([r["id"] for r in data["rivers"]], ["sf", "molina", "mapocho", "maipo", "bajo", "sf-upper", "dolores"])
         for river in data["rivers"]:
             self.assertGreater(len(river["lines"]), 0)
         def vertices(reach):
             return {tuple(p) for line in reach["lines"] for p in line}
-        sf, molina, mapocho, upper, lower = map(vertices, data["rivers"])
+        sf, molina, mapocho, upper, lower, headwater, dolores = map(vertices, data["rivers"])
+        self.assertEqual(len(sf & headwater & dolores),1)
+        self.assertEqual(sf & dolores, headwater & dolores)
+        points = data["inspection"]["sites"]
+        self.assertEqual([s["ph"] for s in points[1:]], [6.5,6.34,6.3])
+        for site in points:
+            x,y=site["point"]
+            self.assertEqual(data["west"]+x*data["step"],site["east"])
+            self.assertEqual(data["north"]-y*data["step"],site["north"])
+        self.assertNotIn(tuple(points[2]["point"]),dolores)
         self.assertTrue(sf & molina & mapocho)
         self.assertTrue(mapocho & upper & lower)
         self.assertGreater(len(data["canals"]), 50)

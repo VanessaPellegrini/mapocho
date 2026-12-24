@@ -14,6 +14,7 @@ import numpy as np
 import osmium
 import context
 import irrigation
+import headwaters
 from PIL import Image
 from pyproj import Transformer
 
@@ -29,7 +30,7 @@ SOURCES = {
     "dga.json": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
     "chile.pbf": "https://download.geofabrik.de/south-america/chile-latest.osm.pbf",
 }
-RIVERS = {"Río San Francisco", "Río Mapocho", "Río Molina", "Río Maipo"}
+RIVERS = {"Río San Francisco", "Río Mapocho", "Río Molina", "Río Maipo", "Estero Dolores"}
 
 
 def fetch(root, key, url):
@@ -112,12 +113,16 @@ def maipo_side(part, junction):
 
 def rivers(path):
     raw = corridor(path)
+    branch = raw["Estero Dolores"]
+    upper, raw["Río San Francisco"] = headwaters.split(raw["Río San Francisco"], branch, cut)
     reaches = []
     for key, name in [("sf","Río San Francisco"), ("molina","Río Molina"), ("mapocho","Río Mapocho")]:
         reaches.append(dict(id=key,name=name,lines=raw[name]))
     sides = split_maipo(raw)
     reaches.append(dict(id="maipo",name="Río Maipo · aporte",lines=sides["maipo"]))
     reaches.append(dict(id="bajo",name="Río Maipo · tramo bajo",lines=sides["bajo"]))
+    reaches.append(dict(id="sf-upper",name="San Francisco · cabecera oriental",lines=upper))
+    reaches.append(dict(id="dolores",name="Estero Dolores",lines=branch))
     for reach in reaches:
         reach["lines"] = [[point(*p) for p in line] for line in reach["lines"]]
     return reaches
@@ -159,6 +164,7 @@ def main(root):
     dga = json.loads((root/"dga.json").read_text())
     elevation = terrain(root)
     data = dict(width=WIDTH,height=HEIGHT,step=STEP,west=WEST,north=NORTH,
+                inspection=headwaters.inspection(WEST,NORTH,STEP),
                 generated=dga["generado"], reports=list(reports(dga)),
                 rivers=rivers(root/"chile.pbf"),canals=canals(root/"canals.json"))
     data["release"] = sha256(json.dumps(data).encode()+elevation).hexdigest()[:16]

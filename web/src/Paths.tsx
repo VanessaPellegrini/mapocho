@@ -58,7 +58,7 @@ function RouteList({
             <p key={target}>
               {name(path[i])} → {name(target)}
               <br />
-              {target === "mapocho" || target === "bajo"
+              {["mapocho", "bajo", "sf"].includes(target)
                 ? "Cauce cartografiado · OpenStreetMap"
                 : "Origen declarado · CNR. Entrada sin verificar."}
             </p>

@@ -40,7 +40,7 @@ export function restore(basin: Basin) {
     cam: {
       x: param(p, "x", 0, 1024),
       y: param(p, "y", 0, 714),
-      k: param(p, "k", 0.85, 48),
+      k: param(p, "k", 0.85, 80),
       angle: param(p, "angle", -10000, 10000),
       tilt: param(p, "tilt", 0, 0.95),
     },

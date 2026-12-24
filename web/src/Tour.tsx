@@ -1,18 +1,20 @@
 import { useEffect, useMemo, useState } from "react";
 import { Pause, Play, X } from "lucide-react";
-import { route, follow, type Reach } from "./model";
+import { route, follow, type Point, type Reach } from "./model";
 import { overview } from "./Map";
 import type { Camera } from "./terrain";
 export function Tour({
   rivers,
+  reference,
   setCam,
   finish,
 }: {
   rivers: Reach[];
+  reference: Point;
   setCam: (cam: Camera) => void;
   finish: () => void;
 }) {
-  const points = useMemo(() => route(rivers), [rivers]);
+  const points = useMemo(() => route(rivers, reference), [rivers, reference]);
   const [step, setStep] = useState(0),
     [speed, setSpeed] = useState(1);
   const [paused, stop] = useState(

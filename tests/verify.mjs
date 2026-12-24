@@ -6,11 +6,12 @@ await init({ module_or_path: readFileSync("web/src/wasm/mapocho_bg.wasm") });
 const basin = JSON.parse(readFileSync("web/public/data/basin.json"));
 const corridor = route(basin.rivers);
 assert.ok(corridor.length > 500);
-const distance = corridor
+const flight = route(basin.rivers, basin.inspection.sites[2].point);
+const distance = flight
   .slice(1)
   .reduce(
     (length, [x, y], i) =>
-      length + Math.hypot(x - corridor[i][0], y - corridor[i][1]),
+      length + Math.hypot(x - flight[i][0], y - flight[i][1]),
     0,
   );
 const trace = (start, upstream) =>
@@ -24,6 +25,17 @@ const trace = (start, upstream) =>
       }),
     ),
   );
+
+assert.ok(flight.length > corridor.length);
+assert.deepEqual(flight.at(-1), corridor.at(-1));
+assert.ok(
+  Math.hypot(
+    ...flight[0].map((x, i) => x - basin.inspection.sites[2].point[i]),
+  ) < 1,
+);
+assert.equal(trace("dolores", false)["sf-upper"], undefined);
+assert.equal(trace("dolores", false).bajo, "open");
+assert.equal(trace("sf", true).dolores, "open");
 const downstream = trace("sf", false);
 assert.equal(downstream.bajo, "open");
 assert.equal(downstream.molina, undefined);
@@ -42,7 +54,7 @@ for (const c of basin.canals) {
 }
 console.log(
   "Route",
-  corridor.length,
+  flight.length,
   "vertices,",
   Math.round((distance * basin.step) / 1000),
   "km,",

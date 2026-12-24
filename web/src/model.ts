@@ -10,7 +10,21 @@ export interface Report {
   issued: string;
   url: string;
 }
+export type Inspection = {
+  date: string;
+  source: string;
+  document: string;
+  sites: {
+    id: string;
+    name: string;
+    point: Point;
+    east: number;
+    north: number;
+    ph: number | null;
+  }[];
+};
 export interface Basin {
+  inspection: Inspection;
   width: number;
   height: number;
   west: number;
@@ -29,6 +43,8 @@ export type Trace = Record<string, State>;
 export type Scenario = "unknown" | "closure" | "open";
 export function graph(canals: Pick<Reach, "id" | "parent">[]): Edge[] {
   const origin: Edge[] = [
+    { from: "dolores", to: "sf", state: "open" },
+    { from: "sf-upper", to: "sf", state: "open" },
     { from: "sf", to: "mapocho", state: "open" },
     { from: "molina", to: "mapocho", state: "open" },
     { from: "mapocho", to: "bajo", state: "open" },
@@ -164,11 +180,32 @@ function directed(rivers: Reach[]) {
       }
   return edges;
 }
-export function route(rivers: Reach[]) {
-  const named = rivers.filter((r) => ["sf", "mapocho", "bajo"].includes(r.id));
+function departure(rivers: Reach[], reference?: Point) {
+  if (!reference)
+    return rivers
+      .find((r) => r.id === "sf")
+      ?.lines.flat()
+      .reduce((a, b) => (a[1] < b[1] ? a : b));
+  const distance = ([x, y]: Point) =>
+    Math.hypot(x - reference[0], y - reference[1]);
+  const site = rivers
+    .find((r) => r.id === "dolores")
+    ?.lines.flat()
+    .reduce((a, b) => (distance(a) < distance(b) ? a : b));
+  // Camera anchor only. No sample coordinate becomes a hydraulic edge.
+  if (site && distance(site) < 1) return site;
+}
+export function route(rivers: Reach[], reference?: Point) {
+  const named = rivers.filter((r) =>
+    ["sf", "mapocho", "bajo", "dolores"].includes(r.id),
+  );
   const edges = directed(named);
-  const start = named[0].lines.flat().reduce((a, b) => (a[1] < b[1] ? a : b));
-  const end = named[2].lines.flat().reduce((a, b) => (a[0] < b[0] ? a : b));
+  const start = departure(named, reference);
+  if (!start) return [];
+  const end = named
+    .find((r) => r.id === "bajo")!
+    .lines.flat()
+    .reduce((a, b) => (a[0] < b[0] ? a : b));
   const prev = new Map<string, Point>(),
     queue = [start];
   for (const p of queue) {
@@ -243,4 +280,7 @@ export function pathQuery(
     revision: "structural-v1",
     links,
   };
+}
+export function fieldReport(data: Inspection, id: string, date: string) {
+  if (data.date === date && ["dolores", "sf"].includes(id)) return data;
 }

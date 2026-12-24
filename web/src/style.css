@@ -899,3 +899,31 @@ select {
 .passage small {
   color: var(--muted);
 }
+.survey {
+  display: grid;
+  gap: 8px;
+  margin: 15px 0;
+}
+.survey p,
+.survey h3 {
+  margin: 0;
+}
+.survey button:not(.primary) {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  text-align: left;
+  white-space: normal;
+  gap: 4px;
+  padding: 10px;
+  background: #eff5f8;
+}
+.survey button small {
+  grid-column: 1/-1;
+  font-weight: 500;
+}
+.survey span {
+  color: #084dcc;
+}
+.survey a {
+  font-size: 12px;
+}

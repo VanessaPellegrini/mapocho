@@ -1,3 +1,4 @@
+import { fieldReport } from "./model";
 import { elevation, project, type Terrain, type View } from "./terrain";
 import type { Reach, Point, Trace } from "./model";
 export const places: [string, number, number][] = [
@@ -11,11 +12,13 @@ export const places: [string, number, number][] = [
   ["Pudahuel", 572, 353],
 ];
 const rivers = [
-  ["Río San Francisco", 777, 271],
+  ["Río San Francisco", 755, 272],
+  ["Estero Dolores", 766, 209],
   ["Río Mapocho", 570, 321],
   ["Río Maipo", 318, 555],
 ] as const;
 export interface Overlay {
+  date: string;
   view: View;
   terrain: Terrain;
   trace: Trace;
@@ -100,10 +103,37 @@ export function overlay(ctx: Context, state: Overlay) {
   );
   for (const r of visible) hits.set(r.id, renderReach(ctx, state, r));
   if (state.labels) labels(ctx, state);
+  markSites(ctx, state);
   return hits;
 }
 
 function suppress(name: string, scale: number) {
   if (scale < 0.9 && name === "El Monte") return true;
   return scale < 1.3 && ["Peñaflor", "Pudahuel", "Lo Barnechea"].includes(name);
+}
+
+function markSites(ctx: Context, state: Overlay) {
+  const report = fieldReport(
+    state.terrain.basin.inspection,
+    state.selected,
+    state.date,
+  );
+  if (!report || state.view.scale < 10) return;
+  ctx.save();
+  ctx.font = "bold 11px Manrope Variable";
+  ctx.textAlign = "center";
+  ctx.lineWidth = 2;
+  const compact = state.view.scale * Math.cos(state.view.cam.tilt) < 37;
+  for (const site of report.sites) {
+    const [x, y] = locate(state, site.point);
+    ctx.beginPath();
+    ctx.arc(x, y, compact ? 3 : 10, 0, 2 * Math.PI);
+    ctx.fillStyle = site.ph === null ? "#4c344b" : "#18334a";
+    ctx.fill();
+    ctx.strokeStyle = "white";
+    ctx.stroke();
+    ctx.fillStyle = "white";
+    if (!compact) ctx.fillText(site.id, x, y + 4);
+  }
+  ctx.restore();
 }
