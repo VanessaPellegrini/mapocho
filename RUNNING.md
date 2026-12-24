@@ -15,7 +15,7 @@ pnpm build
 cargo run --locked --features server --bin explorer
 ```
 
-Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. It has no authentication or public traffic controls.
+Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. The default build serves anonymous snapshot reads and local calculations. Follow the [optional review setup](COMMUNITY.md) for authenticated submissions, private moderation and a public revision log. External hosting requires separate access and traffic controls.
 
 The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in the tested snapshot), elevation tiles, the irrigation inventory and a DGA report index. Allow several GB of free space for dependencies and working files. Downloaded inputs stay in `target/sources`. To create a new snapshot without deleting the previous inputs, run `pnpm data --cache target/sources-next`. Verify it before rebuilding. Archive the previous build separately if you need to replay its links. Local caches are not a long-term archive.
 
@@ -120,4 +120,4 @@ python3 tests/api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
 ```
 
-[OpenAPI](server/openapi.json) describes the read endpoints and the experimental POST. Omit the CLI's `kind` discriminator from the HTTP experiment body. [Release decision](docs/adr/0015-local-basin-release.md) · [Scientific boundary](docs/adr/0016-experimental-transport.md) · [Product scope](PRODUCT.md).
+[OpenAPI](server/openapi.json) describes the snapshot, experimental POST and optional review endpoints. Omit the CLI's `kind` discriminator from the HTTP experiment body. [Release decision](docs/adr/0015-local-basin-release.md) · [Scientific boundary](docs/adr/0016-experimental-transport.md) · [Product scope](PRODUCT.md).

@@ -1,0 +1,23 @@
+name: mapocho-review
+services:
+  database:
+    image: postgis/postgis:17-3.5
+    platform: linux/amd64
+    environment:
+      POSTGRES_PASSWORD_FILE: /run/secrets/admin
+    secrets:
+      - admin
+    ports:
+      - "127.0.0.1:4184:5432"
+    volumes:
+      - observations:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+secrets:
+  admin:
+    file: ${MAPOCHO_HOME:?Run scripts/review.py configure}/db-admin
+volumes:
+  observations:

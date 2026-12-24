@@ -1,3 +1,4 @@
+import { CommunityPanel } from "./CommunityPanel";
 import { Legend, IrrigationView, useIrrigation } from "./IrrigationView";
 import { Tour } from "./Tour";
 import { createRoot } from "react-dom/client";
@@ -7,6 +8,7 @@ import {
   FlaskConical,
   FileText,
   Share2,
+  MessageSquarePlus,
   ChevronDown,
   Microscope,
   ArrowRight,
@@ -34,6 +36,7 @@ const titles = {
   lab: "Laboratorio",
   reports: "Informes DGA",
   share: "Compartir vista",
+  community: "Aportes",
   about: "Acerca del mapa",
   tour: "Recorrer la cuenca",
 };
@@ -194,6 +197,13 @@ function App({ terrain }: { terrain: Terrain }) {
             <FlaskConical />
             <span>Laboratorio</span>
           </button>
+          <button
+            aria-label="Aportes"
+            title="Aportes"
+            onClick={() => show("community")}
+          >
+            <MessageSquarePlus />
+          </button>
           <button onClick={() => show("about")} aria-label="Acerca del mapa">
             <Info />
           </button>
@@ -309,6 +319,12 @@ function App({ terrain }: { terrain: Terrain }) {
                 show(undefined);
                 expand(false);
               }}
+            />
+          )}
+          {panel === "community" && (
+            <CommunityPanel
+              scope={{ reach: reach.id, date, release: basin.release }}
+              items={items}
             />
           )}
           {panel === "lab" && <Lab basin={basin} reach={reach} />}

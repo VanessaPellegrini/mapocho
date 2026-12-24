@@ -927,3 +927,54 @@ select {
 .survey a {
   font-size: 12px;
 }
+.community,
+.community form,
+.community article {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.community article {
+  border-top: 1px solid var(--line);
+  padding-top: 14px;
+}
+.community :is(input, textarea) {
+  font: inherit;
+  display: block;
+  border: 1px solid #91a6b1;
+  border-radius: 7px;
+  padding: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+.community small {
+  color: var(--muted);
+  line-height: 1.55;
+}
+.community button {
+  white-space: normal;
+  padding: 6px 9px;
+}
+.community .privateNote {
+  white-space: pre-wrap;
+  background: #fff5e5;
+  padding: 10px;
+}
+.community [role="alert"] {
+  color: #923011;
+}
+@media (max-width: 405px) {
+  .brand {
+    font-size: 0;
+    gap: 0;
+  }
+}
+.community .directions button {
+  flex: 1 0 auto;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+.community article b {
+  color: #763d1b;
+}
