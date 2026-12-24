@@ -5,6 +5,7 @@
   color: #153542;
   background: #f9fbfc;
   font-variant-numeric: tabular-nums;
+  --mist: #c4d4df url("./mist.svg") repeat;
   --blue: #084dcc;
   --line: #dde5e9;
   --muted: #4d6471;
@@ -289,7 +290,7 @@ details p {
 .map {
   position: absolute;
   inset: 0;
-  background: #e3e6df;
+  background: var(--mist);
 }
 canvas {
   position: absolute;

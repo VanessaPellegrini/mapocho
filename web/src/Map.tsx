@@ -119,10 +119,10 @@ function useTerrain(terrain: Terrain) {
   const [gpu, setGpu] = useState<Gpu>();
   const [base] = useState(() => document.createElement("canvas"));
   useEffect(() => {
-    flat(base, terrain);
+    const mask = flat(base, terrain);
     let stopped = false,
       resource: Gpu | undefined;
-    createGpu(surface.current!, terrain, () => setGpu(undefined))
+    createGpu(surface.current!, terrain, mask, () => setGpu(undefined))
       .then((r) => {
         if (stopped) r.dispose();
         else {

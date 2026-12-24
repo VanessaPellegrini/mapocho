@@ -1,3 +1,4 @@
+import { visibility } from "./fog";
 import shader from "./terrain.wgsl?raw";
 import type { Basin, Point } from "./model";
 export interface Camera {
@@ -34,6 +35,7 @@ export function elevation({ basin, grid }: Terrain, [x, y]: Point) {
 }
 export function flat(canvas: HTMLCanvasElement, { basin, grid }: Terrain) {
   const ctx = canvas.getContext("2d")!;
+  const mask = new Float32Array(grid.length / 4);
   const image = ctx.createImageData(basin.width, basin.height);
   for (let i = 0; i < grid.length; i += 4) {
     const shade = grid[i + 3] - 0.54;
@@ -41,11 +43,19 @@ export function flat(canvas: HTMLCanvasElement, { basin, grid }: Terrain) {
       grid[i + 2] <= 0
         ? [167, 207, 228]
         : [226 + shade * 54, 228 + shade * 48, 223 + shade * 43];
-    image.data.set([...rgb, 255], i);
+    const v = visibility(grid[i], grid[i + 1], basin.width, basin.height);
+    mask[i / 4] = v;
+    const mist = (1 - v) * 0.68;
+    for (let channel = 0; channel < 3; channel++) {
+      const value = rgb[channel];
+      image.data[i + channel] = value + (255 - value) * mist;
+    }
+    image.data[i + 3] = 255 * v;
   }
   canvas.width = basin.width;
   canvas.height = basin.height;
   ctx.putImageData(image, 0, 0);
+  return mask;
 }
 function indices(width: number, height: number) {
   const buffer = new Uint32Array((width - 1) * (height - 1) * 6);
@@ -70,6 +80,10 @@ function pipeline(device: GPUDevice, format: GPUTextureFormat) {
           arrayStride: 16,
           attributes: [{ shaderLocation: 0, offset: 0, format: "float32x4" }],
         },
+        {
+          arrayStride: 4,
+          attributes: [{ shaderLocation: 1, offset: 0, format: "float32" }],
+        },
       ],
     },
     fragment: { module, entryPoint: "fragment", targets: [{ format }] },
@@ -83,6 +97,7 @@ function pipeline(device: GPUDevice, format: GPUTextureFormat) {
 export async function createGpu(
   canvas: HTMLCanvasElement,
   { basin, grid }: Terrain,
+  mask: Float32Array<ArrayBuffer>,
   lost: () => void,
 ) {
   const adapter = await navigator.gpu?.requestAdapter();
@@ -90,7 +105,7 @@ export async function createGpu(
   const device = await adapter.requestDevice();
   const ctx = canvas.getContext("webgpu")!;
   const format = navigator.gpu.getPreferredCanvasFormat();
-  ctx.configure({ device, format, alphaMode: "opaque" });
+  ctx.configure({ device, format, alphaMode: "premultiplied" });
   const pipe = await pipeline(device, format);
   const uniform = device.createBuffer({
     size: 32,
@@ -104,6 +119,11 @@ export async function createGpu(
     size: grid.byteLength,
     usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
   });
+  const fog = device.createBuffer({
+    size: mask.byteLength,
+    usage: GPUBufferUsage.VERTEX | GPUBufferUsage.COPY_DST,
+  });
+  device.queue.writeBuffer(fog, 0, mask);
   const order = indices(basin.width, basin.height);
   const faces = device.createBuffer({
     size: order.byteLength,
@@ -149,7 +169,7 @@ export async function createGpu(
           view: ctx.getCurrentTexture().createView(),
           loadOp: "clear",
           storeOp: "store",
-          clearValue: [0.89, 0.9, 0.88, 1],
+          clearValue: [0, 0, 0, 0],
         },
       ],
       depthStencilAttachment: {
@@ -162,6 +182,7 @@ export async function createGpu(
     pass.setPipeline(pipe);
     pass.setBindGroup(0, group);
     pass.setVertexBuffer(0, verts);
+    pass.setVertexBuffer(1, fog);
     pass.setIndexBuffer(faces, "uint32");
     pass.drawIndexed(order.length);
     pass.end();
