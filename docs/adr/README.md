@@ -20,6 +20,9 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0014 | [Make each exploratory view reproducible](0014-exploration.md) |
 | 0015 | [Ship a dated local basin explorer](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/docs/adr/0015-local-basin-release.md) |
 | 0016 | [Keep synthetic transport isolated from the river map](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/docs/adr/0016-experimental-transport.md) |
+| 0017 | [Inspect irrigation areas with dated service evidence](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/docs/adr/0017-irrigation-evidence.md) |
+| 0018 | [Preserve each route and evaluate passage windows at controls](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/docs/adr/0018-timed-paths.md) |
+| 0019 | [Retain document dates and evaluate use-specific limits](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/docs/adr/0019-document-clock-and-comparisons.md) |
 
 ## Changing a decision
 
