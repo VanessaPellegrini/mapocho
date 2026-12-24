@@ -54,7 +54,7 @@ dialog:has(.incident) .sheet {
 }
 .journeyMap {
   position: relative;
-  background: #e4e9e5;
+  background: var(--mist);
   border-radius: 13px;
   overflow: hidden;
 }
