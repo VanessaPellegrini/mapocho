@@ -9,6 +9,12 @@ try {
     });
     page.setDefaultTimeout(6500);
     const errors = [];
+    let offline = false;
+    page.on("requestfailed", (request) => {
+      if (offline && request.url().includes("/data/tiles/")) return;
+      if (request.failure()?.errorText === "net::ERR_ABORTED") return;
+      errors.push(request.url());
+    });
     page.on("pageerror", (e) => errors.push(e.message));
     page.on("console", (m) => {
       if (m.type() === "error") console.error(m.text());
@@ -87,6 +93,13 @@ try {
       .filter({ hasText: "Control G" })
       .getByText("09:50 a 10:10 · Sin registro")
       .waitFor();
+    await page.getByRole("button", { name: "Calidad por uso" }).click();
+    await page.getByText("Supera el límite del ejemplo").waitFor();
+    await page.getByText("Bajo detección", { exact: true }).waitFor();
+    await page.getByLabel("Uso del agua").selectOption("drinking");
+    await page.getByText("Referencia incompatible").first().waitFor();
+    await page.getByLabel("Día de corte").fill("9");
+    await page.getByText("Retirado").waitFor();
     await page.getByRole("button", { name: "Balance de masa" }).click();
     await page.getByText("Masa en el lecho").waitFor();
     await page.getByRole("button", { name: "Compuerta y transporte" }).click();
@@ -95,6 +108,18 @@ try {
     await page.getByText("Abierta", { exact: true }).waitFor();
     await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Informes DGA" }).click();
+    await page.getByText("Historial documental de San Enrique").click();
+    assert.equal(
+      await page
+        .locator("dialog")
+        .getByText(/Municipalidad de Pudahuel/)
+        .count(),
+      3,
+    );
+    await page
+      .locator("dialog")
+      .getByText(/Gobierno de Chile/)
+      .waitFor();
     assert.ok(
       (await page.locator('a[href^="https://firmador.mop.gob.cl/"]').count()) >
         0,
@@ -108,11 +133,13 @@ try {
     await page.waitForFunction(
       () => navigator.serviceWorker.controller?.state === "activated",
     );
+    offline = true;
     await page.context().setOffline(true);
     await page.reload();
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
     await inspectIrrigation(page, width);
+    assert.deepEqual(errors, []);
     await page.context().setOffline(false);
     console.log("Passed including offline reload", width);
     await page.close();
