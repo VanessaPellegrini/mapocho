@@ -58,6 +58,7 @@ The Spanish labels are intended for residents and growers. English terms define 
 
 | Español | English | Meaning in Mapocho |
 | --- | --- | --- |
+| Recorrido interrumpido | Interrupted route | An observed closure in a supplied log excludes every remaining passage time at one control. Downstream controls on that route remain unevaluated. |
 | Escenario | Scenario | Explicit assumptions, boundary conditions and inputs used in a calculation. A hypothetical gate opening stays separate from observed operations. |
 | Tiempo de tránsito | Travel time | Time required to traverse a reach under specified flow assumptions. A path without timing cannot establish arrival. |
 | Trazador conservativo | Conservative tracer | A substance whose mass is preserved during transport in the experiment. |
