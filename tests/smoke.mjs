@@ -25,6 +25,28 @@ try {
       .waitFor({ timeout: 12000 });
     await page.waitForSelector("[data-ready=true]");
     await page.waitForFunction(() => document.fonts.status === "loaded");
+    await page.getByRole("button", { name: "Acerca del mapa" }).click();
+    await page.getByText("Mapa base guardado", { exact: false }).waitFor();
+    await page.evaluate(async () => {
+      const res = await fetch("./data/tiles/19-15.json");
+      if (!res.ok) throw Error("Missing fixture tile");
+    });
+    offline = true;
+    await page.context().setOffline(true);
+    await page.getByRole("button", { name: "Guardar sector" }).click();
+    await page.getByText("Descarga incompleta", { exact: false }).waitFor();
+    await page.getByText(/faltan 11 de 12 archivos/).waitFor();
+    assert.equal(
+      await page.getByText("Sector guardado", { exact: false }).count(),
+      0,
+    );
+    await page.context().setOffline(false);
+    offline = false;
+    await page.getByRole("button", { name: "Guardar sector" }).click();
+    await page
+      .getByText("Sector guardado", { exact: false })
+      .waitFor({ timeout: 12000 });
+    await page.keyboard.press("Escape");
     if (process.env.GPU) {
       await page.getByText("3D", { exact: true }).waitFor();
       await page.getByTitle("Cambiar relieve").click();
@@ -181,6 +203,10 @@ try {
     await page.reload();
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
+    await page.getByRole("button", { name: "Acerca del mapa" }).click();
+    await page.getByText("Mapa base guardado", { exact: false }).waitFor();
+    await page.getByRole("link", { name: "Inventario de archivos" }).waitFor();
+    await page.keyboard.press("Escape");
     await monitor(page, width);
     await inspectRouting(page, width);
     await inspectBranch(page, width);

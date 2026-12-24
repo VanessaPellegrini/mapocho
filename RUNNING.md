@@ -21,6 +21,14 @@ The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in t
 
 For web development, run `pnpm dev` after data preparation. For static hosting on your own computer, use `docker compose up` after building and open [port 4183](http://127.0.0.1:4183/). Static mode uses the browser worker and omits the HTTP API. Offline mode requires a production build, a secure context such as localhost and a successful initial visit. Visited tiles can be evicted by the browser. External reports need network access.
 
+## Save a sector offline
+
+On the production build, center the area of interest. Open **Acerca del mapa** and wait for **Mapa base guardado**. Choose **Guardar sector** to save nearby streets, fields, parks and buildings. The selection uses the tile grid around the map center, independent of zoom. The count reflects the available coverage. It does not guarantee detail at every location. Move the center and repeat for another sector. Retry after an interruption to request only missing files.
+
+**Inventario de archivos** downloads `snapshot.json`. In the reviewed build, the 16 base assets total about 7.16 MiB before compression. Another 175 indexed detail files total about 22.62 MiB. The displayed sizes exclude cache overhead and the manifest itself. The inventory includes the EPSG 32719 sample grid, the DGA catalog date, credits and file integrity values. Consult [sources and limits](#sources-and-limits) before distributing inputs.
+
+Publish a complete build as one unit. An installed browser checks each base file before activating a new snapshot. Close all tabs for that installation to let a successful update activate. Save detail again after the change. An interrupted update leaves the installed version active. Browser eviction and first visits still require a network connection. See [ADR 0026](docs/adr/0026-offline-snapshots.md).
+
 ## Reproduce a calculation without map downloads
 
 After fetching Rust dependencies, run any fixture through standard input. The CLI does not need a browser, an account or geographic files.
@@ -165,6 +173,8 @@ cargo build --locked --bin mapocho
 python3 tests/api_test.py
 python3 tests/routing_api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
+# Uses a separate loopback fixture server, Chrome and Node 24.4+
+node tests/recovery.mjs
 ```
 
 [OpenAPI](server/openapi.json) describes the snapshot, experimental POST and optional review endpoints. Omit the CLI's `kind` discriminator from the HTTP experiment body. [Release decision](docs/adr/0015-local-basin-release.md) · [Scientific boundary](docs/adr/0016-experimental-transport.md) · [Product scope](PRODUCT.md).

@@ -1,3 +1,4 @@
+import { OfflineSector } from "./OfflineSector";
 import { inventory } from "./monitoring";
 import { MonitoringView } from "./MonitoringView";
 import { CommunityPanel } from "./CommunityPanel";
@@ -50,9 +51,10 @@ const titles = {
   tour: "Recorrer la cuenca",
 };
 type DialogName = keyof typeof titles;
-function About({ basin }: { basin: Basin }) {
+function About({ basin, center }: { basin: Basin; center: [number, number] }) {
   return (
     <>
+      <OfflineSector basin={basin} center={center} />
       <p>
         La red muestra cómo se conectan los cauces desde el estero Dolores y el
         San Francisco hasta el Pacífico. La selección azul indica el tramo que
@@ -362,7 +364,7 @@ function App({ terrain }: { terrain: Terrain }) {
               )}
             />
           )}
-          {panel === "about" && <About basin={basin} />}
+          {panel === "about" && <About basin={basin} center={[cam.x, cam.y]} />}
           {panel === "monitoring" && (
             <MonitoringView
               record={basin.monitoring}
