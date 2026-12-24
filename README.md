@@ -6,7 +6,9 @@ Mapocho es un proyecto de código abierto para seguir el agua desde el sector de
 
 **Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/caf0ebeeece149404e3274ee60c261e4f777f44c/RUNNING.md).
 
-Al tocar [**Reproducir** junto a la fecha](https://github.com/VanessaPellegrini/mapocho/blob/8065d1d415cc835a1cc24f35beb79057a3aab19d/RUNNING.md#play-the-calendar), el calendario avanza y muestra las mediciones disponibles para cada día. El mapa mantiene los cauces quietos. Para mover la cámara, elegí **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**.
+Al tocar [**Reproducir** junto a la fecha](https://github.com/VanessaPellegrini/mapocho/blob/0dba4d8f2c0ff003a17d829961f42316e916494d/RUNNING.md#play-the-calendar), el calendario avanza y los cauces quedan quietos. En **Muestras**, el modo **Acumulado** conserva las mediciones hasta el día elegido. Si retrocedés, desaparecen las posteriores. Elegí **Diario** para ver solo las de esa fecha u **Oculto** para quitar las marcas y el resumen. Tocá una marca o el resumen para pausar y consultar los valores, la fecha de toma y la fuente.
+
+Para mover la cámara, elegí **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**.
 
 En **Recorrer la cuenca → Los Bronces · Inspección SMA** podés ubicar la planta y los puntos de muestreo del 1 de diciembre de 2026. El vuelo sigue el estero Dolores desde un vértice próximo a la muestra P2. El punto exacto de ingreso de la descarga al cauce sigue sin verificar. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
 
