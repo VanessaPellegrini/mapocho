@@ -1,0 +1,218 @@
+export type Point = [number, number];
+export interface Reach {
+  id: string;
+  name: string;
+  lines: Point[][];
+  parent?: string | null;
+}
+export interface Report {
+  number: string;
+  issued: string;
+  url: string;
+}
+export interface Basin {
+  width: number;
+  height: number;
+  west: number;
+  north: number;
+  step: number;
+  release: string;
+  generated: string;
+  canals: Reach[];
+  rivers: Reach[];
+  reports: Report[];
+  context?: ContextIndex;
+}
+export type State = "open" | "closed" | "unknown";
+type Edge = { from: string; to: string; state: State };
+export type Trace = Record<string, State>;
+export type Scenario = "unknown" | "closure" | "open";
+export function graph(canals: Pick<Reach, "id" | "parent">[]): Edge[] {
+  const origin: Edge[] = [
+    { from: "sf", to: "mapocho", state: "open" },
+    { from: "molina", to: "mapocho", state: "open" },
+    { from: "mapocho", to: "bajo", state: "open" },
+    { from: "maipo", to: "bajo", state: "open" },
+  ];
+  for (const c of canals)
+    if (c.parent) origin.push({ from: c.parent, to: c.id, state: "unknown" });
+  return origin;
+}
+export function permitted(r: Pick<Report, "issued" | "url">, date: string) {
+  return r.issued <= date && r.url.startsWith("https://firmador.mop.gob.cl/");
+}
+export function activity(condition: Scenario) {
+  if (condition === "closure")
+    return [
+      [480, 600, true],
+      [600, 720, false],
+    ];
+  if (condition === "open") return [[480, 720, true]];
+  return [];
+}
+export function readView(hash: string, release: string) {
+  const p = new URLSearchParams(hash.slice(1));
+  const stale = p.has("release") && p.get("release") !== release;
+  return { stale, reach: stale ? "mapocho" : p.get("reach") || "mapocho" };
+}
+export function bounds(list: Reach[]) {
+  const xy = list.flatMap((r) => r.lines.flat());
+  const x = xy.map((p) => p[0]),
+    y = xy.map((p) => p[1]);
+  const left = Math.min(...x),
+    top = Math.min(...y);
+  const width = Math.max(...x) - left,
+    height = Math.max(...y) - top;
+  return { x: left + width / 2, y: top + height / 2, width, height };
+}
+export const normalize = (text: string) =>
+  text
+    .toLocaleLowerCase("es")
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+const record =
+  "https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4";
+const report =
+  "https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/";
+const series = [
+  {
+    date: "2026-11-23",
+    value: 0.114,
+    time: "Hora sin precisar",
+    url: record,
+    fraction: "disuelto",
+  },
+  {
+    date: "2026-12-03",
+    value: 20.1,
+    time: "18:00",
+    url: record,
+    fraction: "disuelto",
+  },
+  {
+    date: "2026-12-10",
+    value: 1.15,
+    time: "13:00",
+    url: record,
+    fraction: "disuelto",
+  },
+  {
+    date: "2026-12-23",
+    value: 0.95,
+    time: "07:00",
+    url: report,
+    fraction: "sin especificar",
+  },
+];
+export const readings = series.map((row) => ({
+  ...row,
+  parameter: "Manganeso",
+  site: "Bocatoma San Enrique",
+  unit: "mg/L",
+}));
+export function measurement(id: string, date: string) {
+  if (id === "mapocho") return readings.find((m) => m.date === date);
+}
+type Reading = (typeof readings)[number];
+export function difference(a?: Reading, b?: Reading) {
+  if (!a || !b || a.fraction === "sin especificar") return null;
+  const key = (m: Reading) =>
+    [m.parameter, m.fraction, m.unit, m.site].join("/");
+  return key(a) === key(b) ? a.value - b.value : null;
+}
+export function scenarioGraph(
+  canals: Pick<Reach, "id" | "parent">[],
+  id: string,
+  state: State,
+): Edge[] {
+  return graph(canals).map((edge) =>
+    edge.to === id ? { ...edge, state } : edge,
+  );
+}
+export function follow(line: Point[], progress: number): Point {
+  const lengths = line.map(([x, y], i) =>
+    i ? Math.hypot(x - line[i - 1][0], y - line[i - 1][1]) : 0,
+  );
+  let remaining = lengths.reduce((a, b) => a + b, 0) * progress;
+  for (let i = 1; i < line.length; i++) {
+    const a = line[i - 1],
+      b = line[i];
+    if (remaining <= lengths[i] && lengths[i] > 0) {
+      const f = remaining / lengths[i];
+      return [a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f];
+    }
+    remaining -= lengths[i];
+  }
+  return line[line.length - 1];
+}
+function directed(rivers: Reach[]) {
+  const edges = new Map<string, Point[]>();
+  for (const r of rivers)
+    for (const line of r.lines)
+      for (let i = 1; i < line.length; i++) {
+        const from = line[i - 1].join();
+        const next = edges.get(from) ?? [];
+        next.push(line[i]);
+        edges.set(from, next);
+      }
+  return edges;
+}
+export function route(rivers: Reach[]) {
+  const named = rivers.filter((r) => ["sf", "mapocho", "bajo"].includes(r.id));
+  const edges = directed(named);
+  const start = named[0].lines.flat().reduce((a, b) => (a[1] < b[1] ? a : b));
+  const end = named[2].lines.flat().reduce((a, b) => (a[0] < b[0] ? a : b));
+  const prev = new Map<string, Point>(),
+    queue = [start];
+  for (const p of queue) {
+    for (const next of edges.get(p.join()) ?? []) {
+      if (!prev.has(next.join())) {
+        prev.set(next.join(), p);
+        queue.push(next);
+      }
+    }
+  }
+  return reconstruct(start, end, prev);
+}
+function reconstruct(start: Point, end: Point, prev: Map<string, Point>) {
+  const points = [end];
+  let p = end;
+  while (p.join() !== start.join()) {
+    const q = prev.get(p.join());
+    if (!q) return [];
+    points.push(q);
+    p = q;
+  }
+  return points.reverse();
+}
+export type Streets = Record<string, Point>;
+export type ContextIndex = {
+  size: number;
+  tiles: string[];
+  release: string;
+  streets: Streets;
+};
+export function findStreets(streets: Streets, search: string) {
+  const query = normalize(search.trim());
+  if (query.length < 3) return [];
+  return Object.entries(streets)
+    .filter(([name]) => normalize(name).includes(query))
+    .slice(0, 15);
+}
+export function visibleTiles(
+  index: Pick<ContextIndex, "size" | "tiles">,
+  center: Point,
+  radius: number,
+) {
+  const distance = (tile: string) => {
+    const [x, y] = tile.split("-").map(Number);
+    return Math.hypot(
+      (x + 0.5) * index.size - center[0],
+      (y + 0.5) * index.size - center[1],
+    );
+  };
+  return index.tiles
+    .filter((tile) => distance(tile) < radius + index.size)
+    .sort((a, b) => distance(a) - distance(b))
+    .slice(0, 25);
+}

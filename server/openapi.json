@@ -1,0 +1,176 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mapocho local API",
+    "version": "0.1.0",
+    "description": "Snapshot and experimental transport. Connectivity does not establish exposure."
+  },
+  "paths": {
+    "/api/release": {
+      "get": {
+        "summary": "Identify the current release",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "summary": "List complete incident report links",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trace/{start}": {
+      "get": {
+        "summary": "Follow a reach or canal code",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown starting reach"
+          }
+        },
+        "parameters": [
+          {
+            "name": "start",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "name": "upstream",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/experiment": {
+      "post": {
+        "summary": "Run an unvalidated synthetic experiment without persistence",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or unstable step"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "cells",
+                  "steps",
+                  "cell_metres",
+                  "seconds",
+                  "velocity",
+                  "dispersion",
+                  "load_kg",
+                  "diversion",
+                  "settling",
+                  "resuspension",
+                  "infiltration",
+                  "uptake",
+                  "release"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cells": {
+                    "type": "integer"
+                  },
+                  "steps": {
+                    "type": "integer"
+                  },
+                  "cell_metres": {
+                    "type": "number"
+                  },
+                  "seconds": {
+                    "type": "number"
+                  },
+                  "velocity": {
+                    "type": "number"
+                  },
+                  "dispersion": {
+                    "type": "number"
+                  },
+                  "load_kg": {
+                    "type": "number"
+                  },
+                  "diversion": {
+                    "type": "number"
+                  },
+                  "settling": {
+                    "type": "number"
+                  },
+                  "resuspension": {
+                    "type": "number"
+                  },
+                  "infiltration": {
+                    "type": "number"
+                  },
+                  "uptake": {
+                    "type": "number"
+                  },
+                  "release": {
+                    "type": "number"
+                  }
+                }
+              },
+              "example": {
+                "cells": 12,
+                "steps": 30,
+                "cell_metres": 100,
+                "seconds": 30,
+                "velocity": 1,
+                "dispersion": 3,
+                "load_kg": 10,
+                "diversion": 0.25,
+                "settling": 0.001,
+                "resuspension": 0.0001,
+                "infiltration": 0.0001,
+                "uptake": 0.0002,
+                "release": 1e-05
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

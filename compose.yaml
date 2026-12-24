@@ -1,0 +1,7 @@
+services:
+  mapocho:
+    image: nginx:alpine
+    volumes:
+      - ./web/dist:/usr/share/nginx/html:ro
+    ports:
+      - "127.0.0.1:4183:80"
