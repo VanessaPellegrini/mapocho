@@ -286,3 +286,76 @@ export function pathQuery(
 export function fieldReport(data: Inspection, id: string, date: string) {
   if (data.date === date && ["dolores", "sf"].includes(id)) return data;
 }
+
+export function routingPlan(basin: Basin, start: string, trace: Trace) {
+  const network = graph(basin.canals);
+  const inside = (id: string) =>
+    trace[id] === "open" || trace[id] === "unknown";
+  const internal = network.filter((e) => inside(e.from) && inside(e.to));
+  const inflows = network
+    .filter((e) => inside(e.to) && e.to !== start && !inside(e.from))
+    .map(({ from, to }) => ({ from, to }));
+  const reaches = [...basin.rivers, ...basin.canals]
+    .filter((r) => inside(r.id))
+    .map(({ id, name }) => ({ id, name }));
+  return {
+    format: "mapocho-routing-v1",
+    release: basin.release,
+    start,
+    inflows,
+    reaches,
+    query: {
+      kind: "routing",
+      solver: "mix-delay-v1",
+      seconds: null,
+      steps: null,
+      sources: [start, ...inflows.map((e) => e.to)].map((node) => ({
+        node,
+        m3_s: null,
+        kg_s: null,
+        pulse: null,
+      })),
+      links: internal.map(({ from, to }) => ({
+        from,
+        to,
+        lag: null,
+        allocation: null,
+        closed: null,
+      })),
+    },
+  };
+}
+export type RoutingPlan = ReturnType<typeof routingPlan>;
+function objectFields(value: unknown): Record<string, unknown> {
+  if (typeof value !== "object" || value === null || Array.isArray(value))
+    throw Error("Expected object");
+  return Object.fromEntries(Object.entries(value));
+}
+function checkRows(
+  rows: unknown,
+  expected: Record<string, unknown>[],
+  keys: string[],
+) {
+  if (!Array.isArray(rows) || rows.length !== expected.length)
+    throw Error("Incomplete worksheet");
+  for (const [i, expectedRow] of expected.entries()) {
+    const row = objectFields(rows[i]);
+    if (keys.some((k) => row[k] !== expectedRow[k]))
+      throw Error("Changed network");
+  }
+}
+export function planQuery(value: unknown, plan: RoutingPlan) {
+  const file = objectFields(value);
+  if (
+    (["format", "release", "start"] as const).some((k) => file[k] !== plan[k])
+  )
+    throw Error("Wrong context");
+  const scenario = objectFields(file.query);
+  if (scenario.kind !== "routing" || scenario.solver !== plan.query.solver)
+    throw Error("Wrong model");
+  checkRows(file.inflows, plan.inflows, ["from", "to"]);
+  checkRows(file.reaches, plan.reaches, ["id", "name"]);
+  checkRows(scenario.links, plan.query.links, ["from", "to"]);
+  checkRows(scenario.sources, plan.query.sources, ["node"]);
+  return scenario;
+}

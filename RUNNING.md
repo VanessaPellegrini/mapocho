@@ -32,11 +32,31 @@ cargo run --locked --quiet < fixtures/paths.json
 cargo run --locked --quiet < fixtures/quality.json
 cargo run --locked --quiet < fixtures/pulse.json
 cargo run --locked --quiet < fixtures/transport.json
+cargo run --locked --quiet < fixtures/routing.json
 ```
 
 The trace starts at A and reaches B via J. The route to F through G is uncertain. The tributary T and the unrelated pipe P are absent. The gate example spans a closure and returns `unknown`. Operating intervals exclude their end, while a passage window includes both endpoints.
 
 The pulse uses equal cells with an outflow collector. In the transport experiment, distance is in metres, time in seconds, mass in kilograms, dispersion in m²/s and transfer rates in inverse seconds. The explicit step requires the Courant number plus twice the diffusive number plus the outgoing storage fractions to be at most one. Bed and biota return fractions must also be at most one. The mass residual includes both collectors and all stores. A stable calculation can still be scientifically inappropriate.
+
+## Route a synthetic pulse
+
+Open **Laboratorio → Mezcla y desvíos**. In [the six-node example](fixtures/routing.json), the upper source releases 0.006 kg/s for four minutes. At the junction, 4 m³/s of clean water joins 6 m³/s from upstream. A quarter of the mixture can enter the canal. It closes at minute 5 and reopens at minute 7. Water that entered before the closure continues downstream.
+
+| Outlet | Tracer after 16 minutes |
+| --- | ---: |
+| North | 0.072 kg |
+| South | 0.108 kg |
+| River | 1.260 kg |
+
+Of 9,600 m³ supplied, 6,540 m³ exit and 3,060 m³ remain in transit. Summing all stations would count the same water repeatedly. Changing the first travel time illustrates sensitivity. These runs give neither a probability nor an estimate for the real river.
+
+Select a reach and open **Probar otra red sintética**. Download its worksheet, fill in the null fields in `query` and reopen the file on the same reach and release. Keep the order and endpoints. The worksheet identifies outside inflows separately. Supply their rates at the receiving nodes. Use a bare CLI input for a different network. Browser files and HTTP requests have a 64 KiB limit. The browser computes locally. Experiment downloads include private input values, so inspect them before sharing.
+
+* Use `mix-delay-v1`, 1–720 steps of 1–3,600 whole seconds each, up to 96 nodes, 1–128 links and 1–32 sources. Use 1–64 ASCII letters, digits, underscores or hyphens per ID. Avoid cycles. Supply every root.
+* Each source supplies `m3_s` throughout (0.000001–1,000,000). Apply `kg_s` (0–1,000,000) only over `pulse`. All intervals use zero-based step indices and exclude their end.
+* Set `lag` to 1–720 steps. At each split use exactly one `"allocation":"remainder"` with `"closed":[]`. Set the other allocations to `{"share":0.25}` or another explicit fraction. Their sum cannot exceed one. Supply up to 32 closure intervals per branch. A closed share goes to the remainder.
+* For CLI replay pass the complete `query`, including `kind`. For `POST /api/routing` remove `kind`. Each station reports m³/s, kg per step and mg/L (null when dry). SHA-256 covers compact Rust serde_json encodings of the typed scenario without `kind` and the pair `[balance,nodes]` in sorted node order. See [ADR 0025](docs/adr/0025-branch-routing.md) for conservation checks.
 
 ## Try the map
 
@@ -141,7 +161,9 @@ node --experimental-strip-types tests/verify.mjs
 With the built server running, use the following checks. The smoke suite expects a local Chrome installation. Set `GPU=1` to require a WebGPU adapter and exercise switching between views.
 
 ```sh
+cargo build --locked --bin mapocho
 python3 tests/api_test.py
+python3 tests/routing_api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
 ```
 

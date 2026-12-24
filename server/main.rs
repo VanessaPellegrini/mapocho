@@ -7,7 +7,7 @@ use axum::{
     routing::{get, post},
 };
 use mapocho::{
-    Link, State as Flow, trace,
+    Link, State as Flow, routing, trace,
     transport::{Balance, Experiment, simulate},
 };
 use serde::Deserialize;
@@ -86,6 +86,15 @@ async fn experiment(Json(input): Json<Experiment>) -> Result<Json<Balance>, Stat
         .map(Json)
         .map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)
 }
+async fn routing_experiment(
+    Json(input): Json<routing::Scenario>,
+) -> Result<Json<routing::Run>, StatusCode> {
+    tokio::task::spawn_blocking(move || routing::route(&input))
+        .await
+        .map_err(|_| StatusCode::INTERNAL_SERVER_ERROR)?
+        .map(Json)
+        .map_err(|_| StatusCode::UNPROCESSABLE_ENTITY)
+}
 async fn release(State(s): State<Arc<Snapshot>>) -> Json<Value> {
     Json(
         json!({"release":s.release,"community":std::env::var("MAPOCHO_REVIEW_DB").is_ok(),"catalog_generated":s.generated,"canals":s.canals.len(),"inventory":"/data/basin.json"}),
@@ -108,6 +117,10 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         .route("/api/reports", get(reports))
         .route("/api/trace/{start}", get(route))
         .route("/api/experiment", post(experiment))
+        .route(
+            "/api/routing",
+            post(routing_experiment).layer(DefaultBodyLimit::max(65536)),
+        )
         .route("/api/openapi.json", get(|| async move { Json(spec) }))
         .layer(DefaultBodyLimit::max(4096))
         .with_state(Arc::new(snapshot))

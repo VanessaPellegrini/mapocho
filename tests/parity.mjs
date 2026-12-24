@@ -8,6 +8,7 @@ for (const input of [
   "gate",
   "pulse",
   "transport",
+  "routing",
   "paths",
   "quality",
 ]) {

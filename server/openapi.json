@@ -2,7 +2,7 @@
   "openapi": "3.1.0",
   "info": {
     "title": "Mapocho local API",
-    "version": "0.2.0",
+    "version": "0.3.0",
     "description": "The optional community service requires a local PostGIS database. Reviewed observations do not establish chemical exposure."
   },
   "paths": {
@@ -496,6 +496,113 @@
           "required": true
         }
       }
+    },
+    "/api/routing": {
+      "post": {
+        "summary": "Route synthetic water and tracer pulses through delayed branches",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingScenario"
+              },
+              "example": {
+                "solver": "mix-delay-v1",
+                "seconds": 60,
+                "steps": 16,
+                "sources": [
+                  {
+                    "node": "upper",
+                    "m3_s": 6,
+                    "kg_s": 0.006,
+                    "pulse": [
+                      1,
+                      5
+                    ]
+                  },
+                  {
+                    "node": "junction",
+                    "m3_s": 4,
+                    "kg_s": 0,
+                    "pulse": [
+                      0,
+                      16
+                    ]
+                  }
+                ],
+                "links": [
+                  {
+                    "from": "upper",
+                    "to": "junction",
+                    "lag": 2,
+                    "allocation": "remainder",
+                    "closed": []
+                  },
+                  {
+                    "from": "junction",
+                    "to": "divider",
+                    "lag": 2,
+                    "allocation": {
+                      "share": 0.25
+                    },
+                    "closed": [
+                      [
+                        5,
+                        7
+                      ]
+                    ]
+                  },
+                  {
+                    "from": "junction",
+                    "to": "river",
+                    "lag": 4,
+                    "allocation": "remainder",
+                    "closed": []
+                  },
+                  {
+                    "from": "divider",
+                    "to": "north",
+                    "lag": 1,
+                    "allocation": {
+                      "share": 0.4
+                    },
+                    "closed": []
+                  },
+                  {
+                    "from": "divider",
+                    "to": "south",
+                    "lag": 2,
+                    "allocation": "remainder",
+                    "closed": []
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complete synthetic run. Null concentration means no water. No inputs are stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON"
+          },
+          "413": {
+            "description": "Request exceeds 65536 bytes"
+          },
+          "422": {
+            "description": "Invalid grid, network, budget or parameters"
+          }
+        }
+      }
     }
   },
   "components": {
@@ -847,6 +954,312 @@
               "misclassified",
               "unreliable"
             ]
+          }
+        }
+      },
+      "RoutingScenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "solver",
+          "seconds",
+          "steps",
+          "sources",
+          "links"
+        ],
+        "properties": {
+          "solver": {
+            "const": "mix-delay-v1"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node",
+                "m3_s",
+                "kg_s",
+                "pulse"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "m3_s": {
+                  "type": "number",
+                  "minimum": 1e-06,
+                  "maximum": 1000000
+                },
+                "kg_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "pulse": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 720
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "First step included, last excluded. Start must precede end and end cannot exceed steps."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "lag",
+                "allocation",
+                "closed"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "lag": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 720
+                },
+                "allocation": {
+                  "oneOf": [
+                    {
+                      "const": "remainder"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "share"
+                      ],
+                      "properties": {
+                        "share": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "closed": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 720
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "First step included, last excluded. Start must precede end and end cannot exceed steps."
+                  },
+                  "minItems": 0,
+                  "maxItems": 32
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 128
+          }
+        },
+        "description": "Acyclic network of up to 96 nodes. Supply every root. Provide exactly one always-open remainder link at each split. Sum of shares at a node must not exceed one. Lag and gate schedules use step indices."
+      },
+      "RoutingRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "solver",
+          "version",
+          "input_sha256",
+          "output_sha256",
+          "tolerance",
+          "balance",
+          "nodes"
+        ],
+        "properties": {
+          "solver": {
+            "const": "mix-delay-v1"
+          },
+          "version": {
+            "type": "string"
+          },
+          "input_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "output_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "tolerance": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "input",
+              "out",
+              "transit",
+              "error"
+            ],
+            "properties": {
+              "input": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "out": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "transit": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "error": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outlet",
+                "total",
+                "series"
+              ],
+              "properties": {
+                "outlet": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "m3",
+                    "kg"
+                  ],
+                  "properties": {
+                    "m3": {
+                      "type": "number"
+                    },
+                    "kg": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "m3_s",
+                      "kg",
+                      "mg_l"
+                    ],
+                    "properties": {
+                      "m3_s": {
+                        "type": "number"
+                      },
+                      "kg": {
+                        "type": "number"
+                      },
+                      "mg_l": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 720
+                }
+              }
+            }
           }
         }
       }

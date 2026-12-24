@@ -182,6 +182,7 @@ try {
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
     await monitor(page, width);
+    await inspectRouting(page, width);
     await inspectBranch(page, width);
     await inspectIrrigation(page, width);
     assert.deepEqual(errors, []);
@@ -501,4 +502,98 @@ async function inspectBranch(page, width) {
     .locator('button[aria-pressed="true"]')
     .filter({ hasText: "Aguas arriba" })
     .waitFor();
+}
+async function inspectRouting(page, width) {
+  await page.getByRole("button", { name: "Laboratorio" }).click();
+  await page.getByRole("button", { name: "Mezcla y desvíos" }).click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("0,18 kg", { exact: true }).first().waitFor();
+  await dialog.getByText("0,6 mg/L", { exact: true }).first().waitFor();
+  const read = async (name) =>
+    dialog
+      .getByRole("link", { name })
+      .evaluate(async (el) => (await fetch(el.href)).json());
+  await dialog.getByRole("button", { name: "Ver Norte" }).click();
+  assert.equal(await dialog.getByLabel("Consultar nodo").inputValue(), "north");
+  await dialog.getByRole("button", { name: "Ver Canal" }).click();
+  const original = await read("Descargar cálculo");
+  assert.equal(original.query.solver, "mix-delay-v1");
+  assert.equal(original.result.output_sha256.length, 64);
+  assert.equal(original.variants.length, 2);
+  assert.equal(original.result.nodes.divider.series[7].mg_l, null);
+  assert.ok(
+    original.variants[0].result.nodes.divider.total.kg >
+      original.variants[1].result.nodes.divider.total.kg,
+  );
+  await dialog.getByLabel("Minuto de consulta").fill("7");
+  await dialog.getByText("Sin agua", { exact: true }).first().waitFor();
+  await dialog.getByLabel("Inicio del cierre").fill("7");
+  await dialog.getByText("0,36 kg", { exact: true }).first().waitFor();
+  assert.equal(await dialog.getByLabel("Minuto de consulta").inputValue(), "7");
+  await dialog.getByLabel("Desvío hacia el canal").fill("50");
+  await dialog.getByText("0,72 kg", { exact: true }).first().waitFor();
+  await dialog.getByLabel("Aporte limpio").fill("6");
+  await dialog.getByText("0,5 mg/L", { exact: true }).first().waitFor();
+  assert.ok(
+    await dialog
+      .locator(".sheet")
+      .evaluate((el) => el.scrollWidth <= el.clientWidth),
+  );
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/routing" + width + ".png",
+    });
+  await dialog.getByRole("button", { name: "Ver Sur" }).click();
+  await dialog.getByText("Probar otra red sintética").click();
+  const upload = async (data) =>
+    dialog.getByLabel("Archivo de escenario").setInputFiles({
+      name: "basin.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  const plan = await read("Plantilla desde Lo Aguirre");
+  assert.equal(plan.query.links.length, 1);
+  assert.equal(plan.query.sources[0].m3_s, null);
+  await upload(plan);
+  await dialog.getByText(/El motor rechazó/).waitFor();
+  Object.assign(plan.query, { seconds: 60, steps: 3 });
+  Object.assign(plan.query.sources[0], { m3_s: 1, kg_s: 0.01, pulse: [0, 1] });
+  Object.assign(plan.query.links[0], {
+    allocation: "remainder",
+    lag: 1,
+    closed: [],
+  });
+  await upload({ ...plan, release: "stale" });
+  await dialog.getByText(/Archivo incompatible/).waitFor();
+  await upload(plan);
+  await dialog.getByText("Red local · 2 nodos").waitFor();
+  await dialog
+    .getByRole("option", { name: /D Santa Adriana/ })
+    .waitFor({ state: "attached" });
+  const linked = await read("Descargar cálculo");
+  assert.equal(linked.context.release, plan.release);
+  assert.equal(linked.result.balance.out.kg, 0.6);
+  await upload({ ...original.query, kind: "trace" });
+  await dialog
+    .getByText("Archivo incompatible. Usá un escenario de mezcla y desvíos.")
+    .waitFor();
+  await upload({ ...original.query, steps: 999999 });
+  await dialog
+    .getByText(
+      "El motor rechazó el escenario. Revisá los tiempos, caudales y desvíos.",
+    )
+    .waitFor();
+  const failed = await read("Descargar entrada rechazada");
+  assert.equal(failed.query.steps, 999999);
+  assert.equal(failed.status, "rejected");
+  await upload(original.query);
+  await dialog.getByText("Red local · 6 nodos").waitFor();
+  assert.deepEqual((await read("Descargar cálculo")).result, original.result);
+  await dialog.getByRole("button", { name: "Volver al ejemplo" }).click();
+  await dialog
+    .getByRole("button", { name: "Ver Sur", pressed: true })
+    .waitFor();
+  assert.equal(await dialog.getByLabel("Minuto de consulta").inputValue(), "7");
+  await dialog.getByText("0,72 kg", { exact: true }).first().waitFor();
+  await page.keyboard.press("Escape");
 }
