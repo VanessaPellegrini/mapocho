@@ -37,6 +37,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0031 | [Hide community controls by default](https://github.com/VanessaPellegrini/mapocho/blob/caf0ebeeece149404e3274ee60c261e4f777f44c/docs/adr/0031-community-visibility.md) |
 | 0032 | [Pause river arrows independently of the calendar](https://github.com/VanessaPellegrini/mapocho/blob/3a419bfccee54953bb6b53a73b4e605a7f80d8c0/docs/adr/0032-pause-river-direction.md) |
 | 0033 | [Make the river direction illustration optional](https://github.com/VanessaPellegrini/mapocho/blob/8065d1d415cc835a1cc24f35beb79057a3aab19d/docs/adr/0033-opt-in-river-flow.md) |
+| 0034 | [Keep dated samples visible across calendar changes](https://github.com/VanessaPellegrini/mapocho/blob/0dba4d8f2c0ff003a17d829961f42316e916494d/docs/adr/0034-sample-history.md) |
 
 ## Changing a decision
 
