@@ -12,6 +12,9 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Cauce | Channel bed | Physical course of a stream or river. Its geometry alone cannot establish flow on a particular date. |
 | Afluente | Tributary | Watercourse flowing into another. A downstream trace cannot turn upstream into a tributary without evidence for that direction. |
 | Confluencia | Confluence | Junction where two or more incoming flows meet. |
+| Sección de río | River section | Part of a river used to group diversions. The third Maipo section begins where the Mapocho joins it. |
+| Fuente de agua | Supply source | River or section identified by the canal inventory. A branch can share its source with an upstream canal. |
+| Origen declarado | Declared origin | Immediate parent named in the canal record. A match within the section supports a candidate connection. |
 | Bifurcación | Split | Junction with multiple outgoing routes. Their flow fractions may be unknown. |
 | Bocatoma | Intake | Structure that can divert water from a river or canal. An order to close it and an observed closure are separate records. |
 | Obra de riego | Irrigation structure | An inventory feature such as a gate, tunnel or intake. The coordinate record can be disputed. Its presence alone gives no operating interval. |
