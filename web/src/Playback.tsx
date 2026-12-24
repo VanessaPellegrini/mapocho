@@ -4,6 +4,8 @@ import { measurement, route, type Basin, type Point } from "./model";
 import { sampled } from "./monitoring";
 import { elevation, project, type Terrain, type View } from "./terrain";
 
+export const showRiverFlow = import.meta.env.VITE_SHOW_RIVER_FLOW === "true";
+
 export function dayNote(basin: Basin, date: string) {
   const reading = measurement("mapocho", date);
   if (reading) {
@@ -85,6 +87,7 @@ export function FlowButton({
   paused: boolean;
   toggle: () => void;
 }) {
+  if (!showRiverFlow) return null;
   const label = paused ? "Reanudar flujo" : "Pausar flujo";
   return (
     <button
@@ -114,7 +117,10 @@ export function Playback({
   const canvas = useRef<HTMLCanvasElement>(null);
   const elapsed = useRef(0);
   const { basin } = terrain;
-  const course = useMemo(() => route(basin.rivers), [basin]);
+  const course = useMemo(
+    () => (showRiverFlow ? route(basin.rivers) : []),
+    [basin],
+  );
   useEffect(() => {
     const el = canvas.current!;
     const ctx = el.getContext("2d")!;
@@ -143,6 +149,7 @@ export function Playback({
       ctx.lineWidth = 5;
       ctx.stroke(measured);
       observations(ctx, terrain, view, date);
+      if (!showRiverFlow) return;
       elapsed.current += Math.max(0, now - previous);
       previous = now;
       directions(ctx, points, (elapsed.current * 0.038) % 52);
