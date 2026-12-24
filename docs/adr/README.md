@@ -27,6 +27,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0021 | [Separate private intake from reviewed public observations](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/docs/adr/0021-local-community-review.md) |
 | 0022 | [Associate dated monitoring with named canals](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/docs/adr/0022-channel-monitoring.md) |
 | 0023 | [Evaluate a private logbook on one selected route](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/docs/adr/0023-private-route-logbooks.md) |
+| 0024 | [Inspect downstream irrigation links and disputed work locations](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/docs/adr/0024-downstream-irrigation-and-works.md) |
 
 ## Changing a decision
 
