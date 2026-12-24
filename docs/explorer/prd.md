@@ -26,16 +26,17 @@ The success signal is a repeatable trace in both directions, with the source of 
 | R-12 | Inspect irrigation evidence without identifying owners. | Open a CIREN area offline. Without service evidence the supply is unresolved. Load a local connection and check its date bounds, conflicts and upstream trace. Sharing excludes file contents and feature IDs. |
 | R-13 | Explain individual routes. | Trace Las Mercedes back to the San Francisco. Preserve physical direction. In the synthetic window example, compare a partial closure with the order alone. Replay the JSON in the CLI. |
 | R-14 | Reconstruct source dates and compatible limits. | Select 17 and 18 December in the document history. Inspect the earlier sample dates. Compare synthetic revisions on days 7 and 9. Changing the intended use prevents an incompatible comparison. |
+| R-15 | Review observations without publishing notes or contributor identities. | Submit a report to the local PostGIS service. Reject self-approval. Approve from another account, correct and withdraw. Check anonymous history and retry after a restart. Verify the static explorer works independently. |
 
 ## Release criteria
 
-Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
+Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
 
 ## Scope decisions and dependencies
 
 The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. Actual gate histories and plot delivery records were unavailable. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
 
-The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
+The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
 
 ## Roadmap and open evidence
 
@@ -44,5 +45,5 @@ The upstream sources, extraction steps, runtime requirements and retention limit
 | Field verification | Obtain surveyed headwater connections, intake operating logs, time windows and irrigation delivery records. Reconcile identifier and geometry conflicts with the source organization. | A verified service path can be followed to a parcel with dated evidence. Unresolved links stop the claim. |
 | Environmental observations | Acquire authorized, comparable time series for each parameter, source revision and intended use. Establish reference validity and baseline coverage. | Reviewers can reproduce an exceedance at the sampled point and identify incompatible methods and conflicting reports. |
 | Scientific validation | Gather discharge, withdrawals, boundary loads, channel geometry, sediment and aquifer observations. Publish calibration and independent evaluation separately. | A specialist can assess the declared domain of validity, uncertainty and residuals. No unvalidated run becomes a risk designation. |
-| Collaboration | Choose a host, retention policy, moderation workflow and privacy review for authenticated contributions. | Demonstrate private intake, redaction, versioned corrections and safe public exports before accepting reports. |
+| Public collaboration | Decide hosting, authentication for remote clients, attachment safeguards and a time-based retention policy. | Review the hosted privacy boundary before accepting remote reports or files. |
 | Further integrations | Benchmark hosted costs and agree on the tools exposed through MCP. | A read-only client reproduces the same release and trace as the browser. |

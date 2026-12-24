@@ -34,6 +34,8 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Alcance hidráulico | Hydraulic reachability | A directed path allowed by the available operating evidence and assumptions. This says nothing about contaminant concentrations. |
 | Exposición potencial | Potential exposure | A plausible contact pathway for a specified event, place, receptor and time window. Its assumptions must be visible. |
 | Receptor | Receptor | A person, crop, soil, ecosystem or other target that might come into contact with a substance. |
+| Aporte comunitario | Community submission | A private note and category for one reach and day. A reviewer from another account decides whether to publish the structured fields. |
+| Ficha pública | Public observation | Reviewed category, source type, reach, date and decision history. It provides no chemical result or gate status. |
 | Muestra | Sample | Material collected at a specified place and time from a medium such as water, sediment or soil. |
 | Medición | Measurement | Result for a parameter in a sample, including units, method, qualifier and source. One sample can yield many measurements. |
 | No detectado | Non-detect | An analytical result reported below a detection limit. Preserve the qualifier and limit. Never substitute zero. |

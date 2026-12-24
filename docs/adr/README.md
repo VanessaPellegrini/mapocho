@@ -24,6 +24,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0018 | [Preserve each route and evaluate passage windows at controls](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/docs/adr/0018-timed-paths.md) |
 | 0019 | [Retain document dates and evaluate use-specific limits](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/docs/adr/0019-document-clock-and-comparisons.md) |
 | 0020 | [Anchor the flight near the inspected headwaters](https://github.com/VanessaPellegrini/mapocho/blob/ac371f25c190cab740db52bab398b1d8ba2cb79c/docs/adr/0020-inspection-and-headwaters.md) |
+| 0021 | [Separate private intake from reviewed public observations](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/docs/adr/0021-local-community-review.md) |
 
 ## Changing a decision
 
