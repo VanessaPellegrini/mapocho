@@ -582,28 +582,42 @@ export function Detail({
   );
 }
 export function Timeline({
+  play,
+  playing,
+  note,
   date,
   setDate,
 }: {
   date: string;
   setDate: (date: string) => void;
+  play: boolean;
+  playing: (value: boolean) => void;
+  note?: string;
 }) {
-  const [play, playing] = useState(false);
   const index = dates.indexOf(date);
   useEffect(() => {
     if (!play) return;
-    const id = setTimeout(() => {
-      if (index === dates.length - 1) playing(false);
-      else setDate(dates[index + 1]);
-    }, 850);
+    const id = setTimeout(
+      () => {
+        if (index === dates.length - 1) playing(false);
+        else setDate(dates[index + 1]);
+      },
+      note ? 2100 : 850,
+    );
     return () => clearTimeout(id);
-  }, [play, index, setDate]);
+  }, [play, index, setDate, note]);
   return (
     <div className="timeline">
+      {play && (
+        <div className="dayNote">
+          <strong>{note ?? "Sin muestras en la cronología"}</strong>
+          <span>Sentido ilustrativo del río · Sin tiempos de viaje</span>
+        </div>
+      )}
       <button
         aria-label={play ? "Pausar" : "Reproducir"}
         onClick={() => {
-          if (index === dates.length - 1) setDate(dates[0]);
+          if (!play && index === dates.length - 1) setDate(dates[0]);
           playing(!play);
         }}
       >

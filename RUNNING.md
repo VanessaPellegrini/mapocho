@@ -48,6 +48,12 @@ The trace starts at A and reaches B via J. The route to F through G is uncertain
 
 The pulse uses equal cells with an outflow collector. In the transport experiment, distance is in metres, time in seconds, mass in kilograms, dispersion in m²/s and transfer rates in inverse seconds. The explicit step requires the Courant number plus twice the diffusive number plus the outgoing storage fractions to be at most one. Bed and biota return fractions must also be at most one. The mass residual includes both collectors and all stores. A stable calculation can still be scientifically inappropriate.
 
+## Play the calendar
+
+Use **Reproducir** beside the date. Animated arrows illustrate river direction independently of dates. With reduced motion they stay fixed. A note shows the available samples for each day across the basin. Purple marks identify field observations on 1 December and name-matched canals on 21 December when the canal layer is visible. Gaps carry no inference about water quality. **Pausar** holds the date. Dragging the slider stops playback. At the last date, play starts again from 23 November.
+
+For camera movement choose **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**. Use **Repetir vuelo** at the coast. See [ADR 0030](docs/adr/0030-calendar-playback.md).
+
 ## Route a synthetic pulse
 
 Open **Laboratorio → Mezcla y desvíos**. In [the six-node example](fixtures/routing.json), the upper source releases 0.006 kg/s for four minutes. At the junction, 4 m³/s of clean water joins 6 m³/s from upstream. A quarter of the mixture can enter the canal. It closes at minute 5 and reopens at minute 7. Water that entered before the closure continues downstream.
@@ -205,6 +211,7 @@ cargo build --locked --bin mapocho
 python3 tests/api_test.py
 python3 tests/routing_api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
+MAPOCHO_URL=http://127.0.0.1:4182/ node tests/playback.mjs
 # Uses a separate loopback fixture server, Chrome and Node 24.4+
 node tests/recovery.mjs
 ```

@@ -1,3 +1,4 @@
+import { Playback } from "./Playback";
 import type { Layers as LayerOptions } from "./session";
 import { fields, intakes, inspect } from "./fields";
 import type { Irrigation } from "./IrrigationView";
@@ -24,6 +25,7 @@ import { overlay, type Overlay } from "./overlay";
 import type { Trace } from "./model";
 export const overview: Camera = { x: 500, y: 386, k: 1, angle: 0, tilt: 0.53 };
 type Props = {
+  play: boolean;
   date: string;
   options: LayerOptions;
   setOptions: (value: LayerOptions) => void;
@@ -143,6 +145,7 @@ function zoom(k: number) {
   return Math.min(80, Math.max(0.85, k));
 }
 export function BasinMap({
+  play,
   date,
   options,
   setOptions,
@@ -272,6 +275,14 @@ export function BasinMap({
         onPointerUp={choose}
         onWheel={(e) => resize(Math.exp(-e.deltaY * 0.0015))}
       />
+      {play && (
+        <Playback
+          terrain={terrain}
+          view={{ w, h, scale, cam: effective }}
+          date={date}
+          channels={channels}
+        />
+      )}
       <div className="maptools">
         <button title="Ver toda la cuenca" onClick={() => setCam(overview)}>
           <LocateFixed />

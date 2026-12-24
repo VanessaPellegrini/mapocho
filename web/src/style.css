@@ -1405,3 +1405,43 @@ select {
 .historyReport .measurements caption {
   text-align: left;
 }
+.flowArrows {
+  inset: 0;
+  pointer-events: none;
+}
+.dayNote {
+  display: grid;
+  gap: 3px;
+  position: absolute;
+  left: 0;
+  bottom: calc(100% + 74px);
+  max-width: 100%;
+  padding: 9px 13px;
+  background: #103949f5;
+  color: white;
+  box-shadow: var(--shadow);
+  border-radius: 10px;
+  font-size: 13px;
+  pointer-events: none;
+}
+.dayNote span {
+  font-size: 11px;
+  color: #b8f8eb;
+}
+@media (min-width: 781px) {
+  .dayNote {
+    left: auto;
+    right: 0;
+  }
+}
+@media (max-width: 1050px) {
+  .dayNote { bottom: calc(100% + 106px); }
+}
+@media (max-width: 780px) {
+  .dayNote {
+    font-size: 11px;
+    bottom: calc(100% + 78px);
+    padding: 6px 9px;
+  }
+  .dayNote span { font-size: 10px; }
+}
