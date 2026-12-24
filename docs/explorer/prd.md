@@ -27,16 +27,18 @@ The success signal is a repeatable trace in both directions, with the source of 
 | R-13 | Explain individual routes. | Trace Las Mercedes back to the San Francisco. Preserve physical direction. In the synthetic window example, compare a partial closure with the order alone. Replay the JSON in the CLI. |
 | R-14 | Reconstruct source dates and compatible limits. | Select 17 and 18 December in the document history. Inspect the earlier sample dates. Compare synthetic revisions on days 7 and 9. Changing the intended use prevents an incompatible comparison. |
 | R-15 | Review observations without publishing notes or contributor identities. | Submit a report to the local PostGIS service. Reject self-approval. Approve from another account, correct and withdraw. Check anonymous history and retry after a restart. Verify the static explorer works independently. |
+| R-16 | Inspect canal observations and gaps. | Open ACHIPIA and compare both rounds on 21 December. Preserve the upper bound for cadmium at MAL. Leave it unmapped. Open Lo Aguirre and restore the coverage link offline. A later date must clear the matches. |
+| R-17 | Evaluate a private operating log. | Select Las Mercedes upstream to the San Francisco. Reject a stale template. Test a partial closure with travel times. Verify the public trace, download and shared URL omit the private inputs. |
 
 ## Release criteria
 
-Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
+Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
 
 ## Scope decisions and dependencies
 
-The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. Actual gate histories and plot delivery records were unavailable. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
+The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. A press report describes a stop at Las Mercedes on 19 December. Verified gate intervals and plot delivery records remain unavailable in the public snapshot. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
 
-The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/b08edf067f4b40976e3c7cda64c5b470d8c3bd6a/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
+The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
 
 ## Roadmap and open evidence
 

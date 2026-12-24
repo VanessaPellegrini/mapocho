@@ -14,6 +14,7 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Confluencia | Confluence | Junction where two or more incoming flows meet. |
 | Bifurcación | Split | Junction with multiple outgoing routes. Their flow fractions may be unknown. |
 | Bocatoma | Intake | Structure that can divert water from a river or canal. An order to close it and an observed closure are separate records. |
+| Bitácora de operación | Operating log | Dated observations of controls with start and end times, actions and source identifiers. An order alone cannot establish a gate state. |
 | Compuerta | Gate | Control that can change the flow through a route. Its operating history has time bounds and a source. |
 | Canal matriz y derivados | Main canal and branches | Managed distribution routes. Branch order describes hierarchy and does not prove that water was delivered. |
 | Tramo | Reach | Directed segment between junctions or controls in a particular network version. |
@@ -37,6 +38,8 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Aporte comunitario | Community submission | A private note and category for one reach and day. A reviewer from another account decides whether to publish the structured fields. |
 | Ficha pública | Public observation | Reviewed category, source type, reach, date and decision history. It provides no chemical result or gate status. |
 | Muestra | Sample | Material collected at a specified place and time from a medium such as water, sediment or soil. |
+| Cobertura de muestreo | Sampling coverage | The sites with observations associated with a named reach on the selected day. A name match leaves the exact location unresolved. |
+| Residuo de predicción | Prediction residual | Observed value minus the corresponding prediction in the same units. The channel comparison uses the published median. |
 | Medición | Measurement | Result for a parameter in a sample, including units, method, qualifier and source. One sample can yield many measurements. |
 | No detectado | Non-detect | An analytical result reported below a detection limit. Preserve the qualifier and limit. Never substitute zero. |
 | Sin datos | No data | No applicable observation is available for this selection. The absence of evidence gives no safety classification. |
