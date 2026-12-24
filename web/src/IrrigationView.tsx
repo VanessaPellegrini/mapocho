@@ -242,7 +242,7 @@ function Records({ layer, basin }: Pick<Props, "layer" | "basin">) {
       />
       {error && (
         <p role="alert">
-          Archivo incompatible. Revisá las versiones, fechas, fuentes e
+          Archivo incompatible. Revisa las versiones, fechas, fuentes e
           identificadores.
         </p>
       )}
@@ -260,14 +260,14 @@ function Inspection(props: Props) {
   if (layer.stale)
     return (
       <p role="alert">
-        Versión de riego no disponible. Volvé a los tramos y activá la capa para
-        ver la versión actual.
+        Versión de riego no disponible. Vuelve a los tramos y activa la capa
+        para ver la versión actual.
       </p>
     );
   if (layer.error)
     return (
       <p role="alert">
-        No se pudo abrir el inventario. Desactivá la capa y volvé a intentarlo.
+        No se pudo abrir el inventario. Desactiva la capa y vuelve a intentarlo.
       </p>
     );
   if (!inventory) return <p role="status">Cargando inventario…</p>;
@@ -284,7 +284,7 @@ function Inspection(props: Props) {
         <Selection {...props} feature={feature} />
       ) : (
         <p>
-          Tocá una de las {inventory.zones.length.toLocaleString("es-CL")} áreas
+          Toca una de las {inventory.zones.length.toLocaleString("es-CL")} áreas
           verdes o una de las {inventory.intakes.length} bocatomas cuadradas. La
           capa cubre parte de la Región Metropolitana.
         </p>

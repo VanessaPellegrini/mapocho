@@ -61,11 +61,11 @@ export type Review = {
   category: string;
 };
 const errors: Record<number, string> = {
-  400: "Revisá la fecha, la categoría y el texto.",
+  400: "Revisa la fecha, la categoría y el texto.",
   401: "Código inválido o revocado.",
   403: "Tu cuenta no tiene permiso para esta acción.",
   404: "El servicio de aportes no está habilitado en esta instalación.",
-  409: "La versión cambió. Actualizá la lista antes de continuar.",
+  409: "La versión cambió. Actualiza la lista antes de continuar.",
   429: "Llegaste al límite de 50 aportes en 24 horas.",
 };
 const offline =

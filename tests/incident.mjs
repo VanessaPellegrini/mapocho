@@ -93,7 +93,10 @@ try {
       .click();
     const low = panel.getByLabel("Mínimo 1", { exact: true });
     await low.fill("2");
-    await panel.getByRole("alert").waitFor();
+    assert.match(
+      await panel.getByRole("alert").innerText(),
+      /Revisa los parámetros/,
+    );
     assert.equal(await path.count(), 0);
     await low.fill("0.5");
     await panel.getByLabel("Demora inicial en minutos").fill("60");

@@ -270,7 +270,7 @@ function App({ terrain }: { terrain: Terrain }) {
           )}
           {error && (
             <p role="alert">
-              No se pudo calcular el recorrido. Recargá la página para
+              No se pudo calcular el recorrido. Recarga la página para
               reintentar.
             </p>
           )}
@@ -523,7 +523,7 @@ function failure() {
   root.render(
     <div className="status">
       <h1>No se pudo abrir la cuenca</h1>
-      <p>Verificá que la instantánea de datos y el motor estén disponibles.</p>
+      <p>Verifica que la instantánea de datos y el motor estén disponibles.</p>
       <button className="primary" onClick={() => location.reload()}>
         Reintentar
       </button>
