@@ -34,9 +34,49 @@ try {
     if (process.env.SHOTS)
       await page.screenshot({ path: process.env.SHOTS + "/" + width + ".png" });
     await page.getByRole("button", { name: "Recorrer la cuenca" }).click();
+    await page
+      .getByRole("button", { name: "Los Bronces · Inspección SMA" })
+      .click();
+    await page
+      .getByRole("heading", { name: "Estero Dolores", exact: true })
+      .waitFor();
+    await page.getByRole("button", { name: /P2 · San Francisco/ }).click();
+    await page.getByText("pH 6,34", { exact: true }).waitFor();
+    if (width === 390) {
+      const scene = await page.locator(".map").boundingBox();
+      const controls = await page.locator(".maptools").boundingBox();
+      await page.getByRole("button", { name: "Compartir" }).click();
+      const url = await page.getByLabel("Enlace a esta vista").inputValue();
+      const params = new URLSearchParams(new URL(url).hash.slice(1));
+      await page.keyboard.press("Escape");
+      const y = await page.evaluate(async () => {
+        const { inspection } = await (await fetch("./data/basin.json")).json();
+        return inspection.sites[0].point[1];
+      });
+      const radius = 10;
+      const space =
+        scene.y +
+        scene.height / 2 +
+        (y - Number(params.get("y"))) *
+          Math.min(scene.width / 780, scene.height / 570) *
+          Number(params.get("k"));
+      assert.ok(space - radius > controls.y + controls.height);
+    }
+    if (process.env.SHOTS)
+      await page.screenshot({
+        path: process.env.SHOTS + "/headwater" + width + ".png",
+      });
+    await page.getByRole("button", { name: "Recorrer la cuenca" }).click();
     await page.getByText("Seguir el cauce hasta el Pacífico").click();
     await page.getByLabel("Recorrido cordillera a costa").fill("550");
     await page.getByRole("button", { name: "Salir del recorrido" }).click();
+    assert.equal(await page.getByLabel("Fecha de consulta").inputValue(), "8");
+    await page.getByLabel("Fecha de consulta").fill("30");
+    await page
+      .getByRole("button", { name: "Ver la fecha de inspección" })
+      .click();
+    assert.equal(await page.getByLabel("Fecha de consulta").inputValue(), "8");
+    await page.getByLabel("Fecha de consulta").fill("30");
     await page.getByRole("button", { name: "Modo científico" }).click();
     await page.getByText("Ficha técnica").waitFor();
     await page.getByRole("button", { name: "Buscar tramo" }).click();

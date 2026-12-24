@@ -138,3 +138,55 @@ test("the document clock preserves earlier sample dates", () => {
   assert.equal(later[3].author, "Gobierno de Chile");
   assert.equal(later[3].fraction, "sin especificar");
 });
+test("A flight cannot cross an inventory gap or move a sample onto a river", () => {
+  const rivers = [
+    {
+      id: "dolores",
+      lines: [
+        [
+          [1, 1],
+          [2, 2],
+        ],
+      ],
+    },
+    {
+      id: "sf",
+      lines: [
+        [
+          [2, 2],
+          [3, 3],
+        ],
+      ],
+    },
+    {
+      id: "mapocho",
+      lines: [
+        [
+          [3, 3],
+          [4, 4],
+        ],
+      ],
+    },
+    {
+      id: "bajo",
+      lines: [
+        [
+          [4, 4],
+          [0, 4],
+        ],
+      ],
+    },
+  ];
+  const marker = [1, 1.2];
+  assert.deepEqual(observations.route(rivers, marker)[0], [1, 1]);
+  assert.deepEqual(marker, [1, 1.2]);
+  assert.deepEqual(observations.route(rivers, [15, 15]), []);
+  rivers[0].lines[0][1] = [2, 2.1];
+  assert.deepEqual(observations.route(rivers, marker), []);
+});
+test("Field data stay tied to the inspection date and headwaters", () => {
+  const data = { date: "2026-12-01", sites: [] };
+  assert.equal(observations.fieldReport(data, "dolores", data.date), data);
+  assert.equal(observations.fieldReport(data, "sf", "2026-12-02"), undefined);
+  assert.equal(observations.fieldReport(data, "mapocho", data.date), undefined);
+});

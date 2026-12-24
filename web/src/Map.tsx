@@ -24,6 +24,7 @@ import { overlay, type Overlay } from "./overlay";
 import type { Trace } from "./model";
 export const overview: Camera = { x: 500, y: 386, k: 1, angle: 0, tilt: 0.53 };
 type Props = {
+  date: string;
   options: LayerOptions;
   setOptions: (value: LayerOptions) => void;
   layer: Irrigation;
@@ -139,9 +140,10 @@ function useSize(ref: React.RefObject<HTMLCanvasElement | null>) {
   return size;
 }
 function zoom(k: number) {
-  return Math.min(48, Math.max(0.85, k));
+  return Math.min(80, Math.max(0.85, k));
 }
 export function BasinMap({
+  date,
   options,
   setOptions,
   layer,
@@ -173,13 +175,14 @@ export function BasinMap({
         canvas.current!,
         mode,
         base,
-        { view, terrain, selected, trace, channels, labels },
+        { date, view, terrain, selected, trace, channels, labels },
         tiles.wanted,
         layer,
       );
     });
     return () => cancelAnimationFrame(frame);
   }, [
+    date,
     cam,
     w,
     h,

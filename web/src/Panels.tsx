@@ -1,3 +1,4 @@
+import { Inspection, type InspectionProps } from "./Inspection";
 import { Quality, DocumentHistory } from "./Quality";
 import { Paths, WindowLab } from "./Paths";
 import { Branch } from "./Branch";
@@ -17,6 +18,7 @@ import {
   Pause,
 } from "lucide-react";
 import {
+  fieldReport,
   findStreets,
   type Streets,
   type Point,
@@ -421,6 +423,8 @@ function History({
   );
 }
 export function Detail({
+  inspection,
+  locate,
   reach,
   date,
   items,
@@ -431,7 +435,7 @@ export function Detail({
   scientific,
   release,
   setDate,
-}: {
+}: InspectionProps & {
   setDate: (date: string) => void;
   reach: Reach;
   date: string;
@@ -459,7 +463,16 @@ export function Detail({
           Aguas arriba
         </button>
       </div>
-      <Observation reach={reach} date={date} />
+      {["sf", "dolores"].includes(reach.id) ? (
+        <Inspection
+          inspection={inspection}
+          locate={locate}
+          date={date}
+          setDate={setDate}
+        />
+      ) : (
+        <Observation reach={reach} date={date} />
+      )}
       {reach.id === "mapocho" && <History date={date} setDate={setDate} />}
       <div className="line">
         <h3>Tramos conectados</h3>
@@ -487,6 +500,7 @@ export function Detail({
               upstream: up,
               trace,
               observation: measurement(reach.id, date),
+              regionalInspection: fieldReport(inspection, reach.id, date),
               scope: "structural connectivity only",
             }}
           />

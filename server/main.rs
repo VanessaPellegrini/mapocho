@@ -34,6 +34,8 @@ struct Options {
 
 fn links(snapshot: &Snapshot) -> Vec<Link> {
     let mut links: Vec<_> = [
+        ("dolores", "sf"),
+        ("sf-upper", "sf"),
         ("sf", "mapocho"),
         ("molina", "mapocho"),
         ("mapocho", "bajo"),

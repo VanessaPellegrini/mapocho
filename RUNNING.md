@@ -44,7 +44,8 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 2. Choose **Laboratorio → Ramal de prueba** and inspect which branches lose a route when that intake is closed hypothetically. This never edits the observed network.
 3. Choose the Mapocho and compare the dissolved manganese observations from 3 and 10 December. The 23 December report omits the analytical fraction, so comparison is unavailable. The timeline uses sample dates for measurements and issuance dates for document links.
 4. Search **Avenida Andrés Bello**. Street matching uses the first indexed segment of a name inside the local corridor. Verify the location visually. The selected water reach is unchanged. A shared camera can disclose a location even though query text is omitted.
-5. Choose **Recorrer la cuenca** to follow the mapped watercourse. The flight speed is illustrative. The initial San Francisco point falls downstream of the mine. No missing reach has been interpolated.
+5. Choose **Recorrer la cuenca → Los Bronces · Inspección SMA** to inspect the plant and the three field samples from 1 December. The marker codes are local to the map. P2 is a downstream sample. Its original name in the inspection report differs from the nearby OpenStreetMap label.
+6. Choose **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**. The camera starts at the mapped Dolores vertex nearest P2. The flight follows shared vertices through the San Francisco, Mapocho and lower Maipo. Its speed is illustrative. The exact entry point remains unresolved. See [ADR 0020](docs/adr/0020-inspection-and-headwaters.md).
 
 ## Review dated observations
 
@@ -93,6 +94,7 @@ Connection dates include both endpoints. Use equal dates for a daily delivery st
 | [CNR / IDE Minagri](https://ide.minagri.gob.cl/descarga-de-capas-shp/aguas-continentales/) | [Canal inventory](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2). Match the declared source to a unique canal name. No inferred parcel deliveries or gate histories. |
 | [CIREN 2025](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_DE_RIEGO_CIREN/MapServer) | Layers 4 and 12. Features intersecting the WGS84 envelope from 71.35° W, 33.76° S to 70.38° W, 33.29° S. Projected to EPSG 32719. Verify usage terms before redistributing. |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
+| [SMA field inspection DFZ-2026-3207-XIII-RCA](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=26) | Plant and sample locations, DGA field pH measurements. Visit date on PDF page 25, observation details on page 26. Coordinates preserved in WGS84 UTM 19S. |
 | [DGA laboratory](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | Index of complete signed incident reports. Preserve their original scope. The panel lists reports for the incident across the basin. |
 | [Pudahuel filing hosted by SMA, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
 

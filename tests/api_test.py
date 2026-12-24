@@ -22,6 +22,11 @@ class API(unittest.TestCase):
     def test_trace(self):
         trace=load("api/trace/sf?upstream=false")
         self.assertNotIn("molina",trace["reachable"])
+        branch=load("api/trace/dolores?upstream=false")["reachable"]
+        self.assertNotIn("sf-upper",branch)
+        self.assertEqual(branch["bajo"],"open")
+        above=load("api/trace/sf?upstream=true")["reachable"]
+        self.assertEqual(set(above),{"sf","sf-upper","dolores"})
         self.assertEqual(trace["reachable"]["bajo"],"open")
         with self.assertRaises(HTTPError) as err:
             load("api/trace/no-such-reach?upstream=true")
