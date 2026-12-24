@@ -1,0 +1,9 @@
+{"kind":"trace","start":"A","upstream":false,"links":[
+ {"from":"A","to":"J","state":"open"},
+ {"from":"T","to":"J","state":"open"},
+ {"from":"J","to":"B","state":"open"},
+ {"from":"J","to":"G","state":"unknown"},
+ {"from":"G","to":"C","state":"open"},
+ {"from":"C","to":"F","state":"open"},
+ {"from":"pipe","to":"P","state":"open"}
+]}

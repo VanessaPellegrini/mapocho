@@ -1,0 +1,85 @@
+{
+  "kind": "quality",
+  "as_of": 7,
+  "usage": "irrigation",
+  "reference": {
+    "parameter": "X",
+    "fraction": "dissolved",
+    "medium": "surface-water",
+    "unit": "mg/L",
+    "method": "lab-X",
+    "usage": "irrigation",
+    "source": "example:standard",
+    "version": "R1",
+    "valid": [
+      0,
+      100
+    ],
+    "issued": 0,
+    "limit": 1.0
+  },
+  "records": [
+    {
+      "id": "lab-a",
+      "revision": 1,
+      "site": "S",
+      "sampled": 5,
+      "issued": 6,
+      "source": "example:lab-a1",
+      "result": {
+        "value": 1.5
+      },
+      "parameter": "X",
+      "fraction": "dissolved",
+      "medium": "surface-water",
+      "unit": "mg/L",
+      "method": "lab-X"
+    },
+    {
+      "id": "lab-b",
+      "revision": 1,
+      "site": "S",
+      "sampled": 5,
+      "issued": 7,
+      "source": "example:lab-b1",
+      "result": {
+        "below": 0.2
+      },
+      "parameter": "X",
+      "fraction": "dissolved",
+      "medium": "surface-water",
+      "unit": "mg/L",
+      "method": "lab-X"
+    },
+    {
+      "id": "lab-a",
+      "revision": 2,
+      "site": "S",
+      "sampled": 5,
+      "issued": 8,
+      "source": "example:lab-a2",
+      "result": {
+        "value": 0.8
+      },
+      "parameter": "X",
+      "fraction": "dissolved",
+      "medium": "surface-water",
+      "unit": "mg/L",
+      "method": "lab-X"
+    },
+    {
+      "id": "lab-b",
+      "revision": 2,
+      "site": "S",
+      "sampled": 5,
+      "issued": 9,
+      "source": "example:lab-b2",
+      "result": "withdrawn",
+      "parameter": "X",
+      "fraction": "dissolved",
+      "medium": "surface-water",
+      "unit": "mg/L",
+      "method": "lab-X"
+    }
+  ]
+}
