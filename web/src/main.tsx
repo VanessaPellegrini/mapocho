@@ -1,3 +1,4 @@
+import { dayNote } from "./Playback";
 import { OfflineSector } from "./OfflineSector";
 import { inventory } from "./monitoring";
 import { MonitoringView } from "./MonitoringView";
@@ -114,6 +115,7 @@ function App({ terrain }: { terrain: Terrain }) {
   const { basin } = terrain;
   const [initial] = useState(() => restore(basin));
   const items = useMemo(() => [...basin.rivers, ...basin.canals], [basin]);
+  const [play, playing] = useState(false);
   const [tour, fly] = useState(false),
     [street, mark] = useState("");
   const [id, select] = useState(initial.reach);
@@ -170,6 +172,7 @@ function App({ terrain }: { terrain: Terrain }) {
       show(undefined);
       select("dolores");
       setUp(false);
+      playing(false);
       fly(true);
     } else if (stop === "all") {
       setCam(overview);
@@ -285,6 +288,7 @@ function App({ terrain }: { terrain: Terrain }) {
         <div className="scene">
           <Offline />
           <BasinMap
+            play={play}
             date={date}
             options={options}
             setOptions={setOptions}
@@ -324,7 +328,13 @@ function App({ terrain }: { terrain: Terrain }) {
             basin={basin}
             date={date}
           />
-          <Timeline date={date} setDate={setDate} />
+          <Timeline
+            date={date}
+            setDate={setDate}
+            play={play}
+            playing={playing}
+            note={dayNote(basin, date)}
+          />
         </div>
       </div>
       {panel && (
