@@ -35,6 +35,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0029 | [Distinguish canal sources at the Maipo confluence](https://github.com/VanessaPellegrini/mapocho/blob/3611bbb602c735bd66552ff5ccda7d6e5abe53ca/docs/adr/0029-maipo-sections.md) |
 | 0030 | [Show river direction and dated observations during playback](https://github.com/VanessaPellegrini/mapocho/blob/8aa53ce8cb8df450f0d6ac774ff644c987f33626/docs/adr/0030-calendar-playback.md) |
 | 0031 | [Hide community controls by default](https://github.com/VanessaPellegrini/mapocho/blob/caf0ebeeece149404e3274ee60c261e4f777f44c/docs/adr/0031-community-visibility.md) |
+| 0032 | [Pause river arrows independently of the calendar](https://github.com/VanessaPellegrini/mapocho/blob/3a419bfccee54953bb6b53a73b4e605a7f80d8c0/docs/adr/0032-pause-river-direction.md) |
 
 ## Changing a decision
 
