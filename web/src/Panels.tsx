@@ -1,3 +1,4 @@
+import { Supply, waterSource } from "./Supply";
 import { Baseline } from "./Baseline";
 import { Routing } from "./Routing";
 import { CanalEvidence } from "./MonitoringView";
@@ -74,11 +75,19 @@ export function Dialog({
   );
 }
 function ReachList({ items, pick }: { items: Reach[]; pick: PickReach }) {
+  const ambiguous = new Set(
+    items
+      .filter((r, i) => items.findIndex((v) => v.name === r.name) !== i)
+      .map((r) => r.name),
+  );
   return (
     <div className="list">
       {items.map((r) => (
         <button key={r.id} onClick={() => pick(r.id)}>
-          <span>{r.name}</span>
+          <span>
+            {r.name}
+            {r.source && ambiguous.has(r.name) && " · " + waterSource(r.source)}
+          </span>
           <ChevronRight />
         </button>
       ))}
@@ -87,19 +96,23 @@ function ReachList({ items, pick }: { items: Reach[]; pick: PickReach }) {
 }
 export function Finder({
   items,
+  unresolved,
   pick,
   streets,
   locate,
 }: {
   items: Reach[];
+  unresolved: Reach[];
   pick: PickReach;
   streets: Streets;
   locate: (p: Point, name: string) => void;
 }) {
   const [text, setText] = useState("");
   const roads = findStreets(streets, text);
-  const list = items.filter((r) =>
-    normalize(r.name).includes(normalize(text.trim())),
+  const list = items.filter(
+    (r) =>
+      normalize(r.name).includes(normalize(text.trim())) ||
+      r.id.includes(text.trim()),
   );
   return (
     <>
@@ -114,6 +127,18 @@ export function Finder({
         />
       </label>
       <p>{list.length} tramos en el inventario local</p>
+      {unresolved
+        .filter(
+          (r) =>
+            normalize(r.name).includes(normalize(text.trim())) ||
+            r.id.includes(text.trim()),
+        )
+        .map((r) => (
+          <p key={r.id}>
+            {r.name} · sin conexión verificada. Origen declarado «{r.origin}»
+            sin coincidencia única. Fuera del cálculo.
+          </p>
+        ))}
       <ReachList items={list} pick={pick} />
       {roads.length > 0 && (
         <>
@@ -473,6 +498,7 @@ export function Detail({
     <>
       <h1>{reach.name}</h1>
       <p>{canal ? "Canal de riego · CNR" : "Cauce natural · OpenStreetMap"}</p>
+      <Supply canal={reach} />
       <div className="directions">
         <button aria-pressed={!up} onClick={() => setUp(false)}>
           <ArrowDown />

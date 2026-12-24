@@ -445,7 +445,13 @@ function Worksheet({ plan, reach }: { plan: RoutingPlan; reach: Reach }) {
       <p>
         Red seleccionada · {links} conexiones. Fuentes requeridas ·{" "}
         {plan.query.sources.length}. Faltan caudales, cargas, tiempos de viaje,
-        fracciones de desvío y períodos de cierre.
+        fracciones de desvío y períodos de cierre. Para esta red usá hasta{" "}
+        {Math.min(
+          720,
+          Math.floor(69120 / plan.reaches.length),
+          Math.floor(92160 / links),
+        )}{" "}
+        pasos.
       </p>
       <Download
         title={"Plantilla desde " + reach.name}
@@ -487,7 +493,7 @@ function Playground({ plan, reach }: { plan: RoutingPlan; reach: Reach }) {
     load(undefined);
     fail(false);
     try {
-      if (input.size > 65536) throw Error("Too large");
+      if (input.size > 262144) throw Error("Too large");
       const value: unknown = JSON.parse(await input.text());
       load(readScenario(value, plan));
     } catch {
@@ -502,7 +508,7 @@ function Playground({ plan, reach }: { plan: RoutingPlan; reach: Reach }) {
         <summary>Probar otra red sintética</summary>
         <Worksheet plan={plan} reach={reach} />
         <p>
-          Abrí una entrada para el CLI de hasta 64 KiB. Se calcula localmente.
+          Abrí una entrada para el CLI de hasta 256 KiB. Se calcula localmente.
           El archivo de cálculo incluye el escenario completo.
         </p>
         <input

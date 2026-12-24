@@ -64,16 +64,17 @@ export function CanalEvidence({
       <button className="compare" onClick={openMonitor}>
         Comparar muestras de canales
       </button>
-      {date >= "2026-12-19" && (
-        <p>
-          <a href={order} target="_blank" rel="noreferrer">
-            Orden preventiva de la DGA · 19 dic
-          </a>
-          <br />
-          San Francisco y sistemas que reciben sus aguas. La orden por sí sola
-          no acredita el cierre.
-        </p>
-      )}
+      {date >= "2026-12-19" &&
+        ["sf", "mapocho", "bajo"].includes(reach.supply ?? "") && (
+          <p>
+            <a href={order} target="_blank" rel="noreferrer">
+              Orden preventiva de la DGA · 19 dic
+            </a>
+            <br />
+            San Francisco y sistemas que reciben sus aguas. La orden por sí sola
+            no acredita el cierre.
+          </p>
+        )}
       {cessation && (
         <ReportedStop event={cessation} direct={cessation.canal === reach.id} />
       )}

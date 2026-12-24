@@ -1,5 +1,6 @@
 import { useState } from "react";
 import type { Basin, Reach, Trace } from "./model";
+import { waterSource } from "./Supply";
 import { useRequest } from "./session";
 
 export function Branch({ basin, reach }: { basin: Basin; reach: Reach }) {
@@ -9,6 +10,7 @@ export function Branch({ basin, reach }: { basin: Basin; reach: Reach }) {
   const selected = basin.canals.find((c) => c.id === id)!;
   const { result, error } = useRequest<{ before: Trace; after: Trace }>({
     kind: "closure",
+    start: selected.supply,
     id,
   });
   const interrupted = basin.canals.filter(
@@ -16,7 +18,7 @@ export function Branch({ basin, reach }: { basin: Basin; reach: Reach }) {
   );
   const data = {
     scenario: "hypothetical complete closure",
-    origin: "mapocho",
+    origin: selected.supply,
     release: basin.release,
     closed: id,
     removed: interrupted.map((c) => ({ id: c.id, name: c.name })),
@@ -24,20 +26,23 @@ export function Branch({ basin, reach }: { basin: Basin; reach: Reach }) {
   return (
     <>
       <p>
-        ¿Qué rutas desde el Mapocho se perderían si se cerrara completamente la
-        entrada de un canal? El cálculo usa los orígenes declarados por la CNR.
+        ¿Qué rutas desde la fuente de agua se perderían si se cerrara
+        completamente la entrada de un canal? El cálculo usa los orígenes
+        declarados por la CNR.
       </p>
       <label>
         Canal de entrada
         <select value={id} onChange={(e) => choose(e.target.value)}>
           {basin.canals.map((c) => (
             <option key={c.id} value={c.id}>
-              {c.name}
+              {c.name} · {waterSource(c.source)}
             </option>
           ))}
         </select>
       </label>
-      <strong>{selected.name}</strong>
+      <strong>
+        {waterSource(selected.source)} → {selected.name}
+      </strong>
       <p>
         La red de referencia incluye todas las conexiones posibles. No hay
         registro de apertura ni de entregas efectivas en este ejercicio.

@@ -5,6 +5,10 @@ export interface Reach {
   name: string;
   lines: Point[][];
   parent?: string | null;
+  source?: string;
+  origin?: string;
+  supply?: string;
+  gapMeters?: number;
 }
 export interface Report {
   number: string;
@@ -34,7 +38,8 @@ export interface Basin {
   step: number;
   release: string;
   generated: string;
-  canals: Reach[];
+  canals: (Reach & { supply: string; source: string; parent: string })[];
+  unresolved: Reach[];
   rivers: Reach[];
   reports: Report[];
   context?: ContextIndex;

@@ -38,10 +38,18 @@ class Works(unittest.TestCase):
         with self.assertRaises(ValueError):
             works.canal_id("0"*26, {"0"*23:"test"})
 
+    def test_all_sources_and_pages(self):
+        inv = json.loads(Path("web/public/data/irrigation.json").read_text())
+        rows = inv["works"]
+        self.assertEqual(len(rows),3449)
+        self.assertEqual(len({(w["layer"],w["code"]) for w in rows}),3449)
+        self.assertEqual(sum(r["layer"]==0 for r in rows),61)
+        self.assertEqual(sum(r["canal"].startswith("05700010011") for r in rows),2032)
+
     def test_inventory(self):
         inv = json.loads(Path("web/public/data/irrigation.json").read_text())
         basin = json.loads(Path("web/public/data/basin.json").read_text())
-        rows = inv["works"]
+        rows = [r for r in inv["works"] if r["code"].startswith("05753010001")]
         self.assertEqual(len(rows),923)
         self.assertEqual(len(set((r["layer"],r["code"]) for r in rows)),len(rows))
         self.assertEqual(sum(row["kind"]=="Compuerta" for row in rows),372)

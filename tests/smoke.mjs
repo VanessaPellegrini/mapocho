@@ -149,6 +149,20 @@ try {
     await page.getByRole("button", { name: "Ramal de prueba" }).click();
     await page.getByText("Las Mercedes", { exact: true }).last().waitFor();
     await page.getByText("Rutas interrumpidas", { exact: true }).waitFor();
+    const entry = "05753020001010000000000";
+    await page.getByLabel("Canal de entrada").selectOption(entry);
+    await page
+      .locator(".affected")
+      .getByText("La Palomera", { exact: true })
+      .waitFor();
+    const scenario = await page
+      .getByRole("link", { name: "Exportar escenario sintético" })
+      .evaluate(async (a) => (await fetch(a.href)).json());
+    assert.equal(scenario.origin, "sf");
+    assert.deepEqual(
+      scenario.removed.map((row) => row.id),
+      [entry],
+    );
     await page.getByRole("button", { name: "Ventana de paso" }).click();
     await page.getByText("09:50 a 09:59 · Abierta").waitFor();
     await page.getByText("10:00 a 10:10 · Cerrada").waitFor();
@@ -347,7 +361,7 @@ async function monitor(page, width) {
     .waitFor();
   await page.getByText(/LAG · 06:35/).waitFor();
   await page.getByText("3 con muestra").waitFor();
-  await page.getByText("84 sin muestra").waitFor();
+  await page.getByText("392 sin muestra").waitFor();
   await page.getByRole("button", { name: "Compartir" }).click();
   const url = await page.getByLabel("Enlace a esta vista").inputValue();
   assert.equal(
@@ -359,7 +373,7 @@ async function monitor(page, width) {
   await page.reload();
   await page.getByText("3 con muestra").waitFor();
   await date.fill("29");
-  await page.getByText("87 sin muestra").waitFor();
+  await page.getByText("395 sin muestra").waitFor();
   await page.getByTitle("Capas", { exact: true }).click();
   await page.getByLabel("Muestras por canal").uncheck();
   await page.getByTitle("Capas", { exact: true }).click();
@@ -631,22 +645,39 @@ async function networkEvidence(page, width) {
   const date = page.getByLabel("Fecha de consulta");
   await date.fill("28");
   await page.getByRole("button", { name: "Buscar tramo" }).click();
+  await page.getByRole("searchbox").fill("paine");
+  await page.getByText(/Paine · sin conexión verificada/).waitFor();
+  await page.getByRole("searchbox").fill("santa cruz");
+  await page
+    .getByRole("button", { name: "Santa Cruz · Río Maipo · 1ª sección" })
+    .waitFor();
+  await page
+    .getByRole("button", { name: "Santa Cruz · Río Mapocho" })
+    .waitFor();
   await page.getByRole("searchbox").fill("rio san francisco");
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Río San Francisco", exact: true })
     .click();
   await page.getByRole("button", { name: "Ver riego aguas abajo" }).click();
-  await page.getByText("87 canales en la ruta").waitFor();
+  await page.getByText("142 canales en la ruta").waitFor();
   await page.getByText("Revisar ramales").click();
   const panel = page.getByRole("region", { name: "Evidencia por ramal" });
   const selection = panel.getByLabel("Canal de la consulta");
   const group = panel.getByLabel("Filtrar ramales");
+  const source = panel.getByLabel("Fuente de agua");
+  await source.selectOption("rio san francisco");
+  await panel.getByText("6 de 142 canales").waitFor();
+  await source.selectOption("rio maipo 3a seccion");
+  await panel.getByText("49 de 142 canales").waitFor();
+  await selection.selectOption("05700010031010300000000");
+  await panel.getByText(/Revisar trazado.*40,2 km/).waitFor();
+  await source.selectOption("");
   await group.selectOption("samples");
-  await panel.getByText("3 de 87 canales").waitFor();
+  await panel.getByText("3 de 142 canales").waitFor();
   const blank = panel.getByRole("link", { name: "Plantilla de los ramales" });
   const log = await blank.evaluate(async (a) => (await fetch(a.href)).json());
-  assert.equal(log.edges.length, 89);
+  assert.equal(log.edges.length, 144);
   assert.equal(log.date, "2026-12-21");
   assert.equal(log.start, "sf");
   const gate = log.edges.find((e) => e.toName === "Las Mercedes");
@@ -673,7 +704,7 @@ async function networkEvidence(page, width) {
   await load(log);
   await panel.getByText(/private-shift/).waitFor();
   await group.selectOption("closed");
-  await panel.getByText("20 de 87 canales").waitFor();
+  await panel.getByText("20 de 142 canales").waitFor();
   await panel.getByRole("button", { name: "Ver grupo en el mapa" }).click();
   await page.getByText("Filtro local · 20 canales · 0 áreas").waitFor();
   await visibleCanals(page);

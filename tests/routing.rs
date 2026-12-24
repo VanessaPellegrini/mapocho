@@ -175,3 +175,22 @@ fn a_full_closure_sends_the_entire_pulse_to_the_bypass() {
     near(&result["nodes"]["divider"]["total"]["kg"], 0.);
     near(&result["nodes"]["river"]["total"]["kg"], 1.44);
 }
+#[test]
+fn larger_trees_keep_the_previous_space_time_budget() {
+    let mut input = sample();
+    input["sources"].as_array_mut().unwrap().truncate(1);
+    let mut from = "upper".to_owned();
+    let mut edges = vec![];
+    for i in 1..=144 {
+        let to = format!("r{i}");
+        edges.push(json!({"from":from,"to":to,"lag":1,"allocation":"remainder","closed":[]}));
+        from = to;
+    }
+    input["links"] = json!(edges);
+    assert_eq!(run(&input)["nodes"].as_object().unwrap().len(), 145);
+    input["steps"] = json!(477);
+    assert!(mapocho::run(&input.to_string()).is_err());
+    input["steps"] = json!(1);
+    input["links"] = json!(vec![input["links"][0].clone(); 513]);
+    assert!(mapocho::run(&input.to_string()).is_err());
+}

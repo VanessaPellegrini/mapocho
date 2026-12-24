@@ -6,7 +6,7 @@
 from datetime import datetime
 from hashlib import sha256
 from pathlib import Path
-from urllib.parse import urlencode
+import sections
 import subprocess
 import argparse
 import json
@@ -23,12 +23,8 @@ OUT = Path("web/public/data")
 WIDTH, HEIGHT = 1024, 714
 WEST, NORTH, STEP = 222000, 6368000, 200
 PROJECT = Transformer.from_crs(4326, 32719, always_xy=True)
-BASE = "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2/query"
 SOURCES = {
     "achipia-12.pdf": monitoring.URL,
-    "canals.json": BASE + "?" + urlencode(dict(
-        where="fuentehid='rio mapocho'", outFields="codcan,nomcan,origen,fuentehid,tipo_canal",
-        returnGeometry="true", outSR=4326, geometryPrecision=5, f="geojson")),
     "dga.json": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
     "chile.pbf": "https://download.geofabrik.de/south-america/chile-latest.osm.pbf",
 }
@@ -46,9 +42,9 @@ def fetch(root, key, url):
     return path
 
 
-def point(lon, lat):
+def point(lon, lat, digits=3):
     x, y = PROJECT.transform(lon, lat)
-    return [round((x-WEST)/STEP, 3), round((NORTH-y)/STEP, 3)]
+    return [round((x-WEST)/STEP, digits), round((NORTH-y)/STEP, digits)]
 
 
 def terrain(root):
@@ -130,24 +126,24 @@ def rivers(path):
     return reaches
 
 
-def canals(path):
-    source = json.loads(path.read_text())
+def canals(source):
     features = source["features"]
     if source.get("exceededTransferLimit"):
         raise ValueError("Incomplete canal inventory")
-    ids = {"rio mapocho":"mapocho"}
+    ids = {(name,name):key for name,key in sections.SECTIONS.values()}
     for item in features:
         row = item["properties"]
-        key = row["nomcan"]
+        key = row["fuentehid"], row["nomcan"]
         ids[key] = None if key in ids else row["codcan"]
     result = []
     for item in features:
         row, geo = item["properties"], item["geometry"]
         coords = geo["coordinates"]
         parts = [coords] if geo["type"] == "LineString" else coords
-        lines = [[point(*p) for p in line] for line in parts]
+        lines = [[point(*p,digits=6) for p in line] for line in parts]
         result.append(dict(id=row["codcan"],name=row["nomcan"].title(),
-                           parent=ids.get(row["origen"]),lines=lines))
+                           source=row["fuentehid"],origin=row["origen"],supply=sections.supply(row),
+                           parent=ids.get((row["fuentehid"],row["origen"])),lines=lines))
     return sorted(result, key=lambda item:item["name"])
 
 
@@ -168,7 +164,9 @@ def main(root):
     data = dict(width=WIDTH,height=HEIGHT,step=STEP,west=WEST,north=NORTH,
                 inspection=headwaters.inspection(WEST,NORTH,STEP),
                 generated=dga["generado"], reports=list(reports(dga)),
-                rivers=rivers(root/"chile.pbf"),canals=canals(root/"canals.json"))
+                rivers=rivers(root/"chile.pbf"))
+    channels = canals(sections.inventory(lambda key,url:fetch(root,key,url)))
+    data.update(sections.partition(channels,data["rivers"],STEP))
     data["monitoring"] = monitoring.snapshot((root/"achipia-12.pdf").read_bytes(), data["canals"])
     data["release"] = sha256(json.dumps(data).encode()+elevation).hexdigest()[:16]
     OUT.mkdir(parents=True,exist_ok=True)

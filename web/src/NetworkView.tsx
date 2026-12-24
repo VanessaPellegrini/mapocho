@@ -1,3 +1,4 @@
+import { Supply, waterSource } from "./Supply";
 import { useState } from "react";
 import { type Basin, type Reach, bounds, pathQuery } from "./model";
 import {
@@ -186,7 +187,11 @@ function Browse({
 }: Network & { rows: Row[]; query?: Log }) {
   const [group, filter] = useState("all");
   const [id, pick] = useState("");
-  const list = filterRows(rows, group);
+  const [source, chooseSource] = useState("");
+  const sources = new Set(rows.map((r) => r.canal.source));
+  const list = filterRows(rows, group).filter(
+    (r) => !source || r.canal.source === source,
+  );
   const row = list.find((r) => r.canal.id === id) ?? list[0];
   function select(next: string) {
     props.layer.mark();
@@ -194,6 +199,27 @@ function Browse({
   }
   return (
     <div className="networkResult">
+      <label>
+        Fuente de agua
+        <select
+          value={source}
+          onChange={(e) => {
+            select("");
+            chooseSource(e.target.value);
+          }}
+        >
+          <option value="">Todas las fuentes de la ruta</option>
+          {Array.from(
+            sources,
+            (key) =>
+              key && (
+                <option value={key} key={key}>
+                  {waterSource(key)}
+                </option>
+              ),
+          )}
+        </select>
+      </label>
       <label>
         Filtrar ramales
         <select
@@ -232,6 +258,7 @@ function Browse({
               ))}
             </select>
           </label>
+          <Supply canal={row.canal} />
           <Pin {...props} canal={row.canal} group={list} />
           {query ? (
             <Access row={row} query={query} names={props.names} />

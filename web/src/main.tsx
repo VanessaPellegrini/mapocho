@@ -331,6 +331,7 @@ function App({ terrain }: { terrain: Terrain }) {
         <Dialog title={titles[panel]} close={() => show(undefined)}>
           {panel === "search" && (
             <Finder
+              unresolved={basin.unresolved}
               items={items}
               pick={pick}
               streets={basin.context?.streets ?? {}}
@@ -383,6 +384,14 @@ function App({ terrain }: { terrain: Terrain }) {
                   release: basin.release,
                   date,
                   monitoring: basin.monitoring,
+                  unresolved: basin.unresolved.map(
+                    ({ id, name, source, origin }) => ({
+                      id,
+                      name,
+                      source,
+                      origin,
+                    }),
+                  ),
                   coverage: inventory(basin.monitoring, basin.canals, date),
                 }}
               />

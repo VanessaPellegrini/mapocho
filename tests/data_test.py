@@ -14,6 +14,37 @@ class BasinTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 headwaters.split(main,branch,lambda line,_:[line])
 
+    def test_source_sections_and_unmatched_canals(self):
+        from collections import Counter
+        data = json.loads((DATA / "basin.json").read_text())
+        channels = data["canals"]
+        self.assertEqual(Counter(c["supply"] for c in channels),
+                         {"sf":6,"molina":2,"mapocho":87,"maipo":251,"bajo":49})
+        self.assertEqual({c["name"]:c["origin"] for c in data["unresolved"]},
+                         {"Paine":"tuc quinta viluco"})
+        rows = {c["id"]:c for c in channels}
+        for row in channels:
+            if row["parent"] != row["supply"]:
+                self.assertEqual(row["source"],rows[row["parent"]]["source"])
+        dispute=rows["05700010031010300000000"]
+        self.assertEqual(dispute["origin"],"san jose alto")
+        self.assertGreater(dispute["gapMeters"],40000)
+
+    def test_source_drift_is_an_error(self):
+        import sections
+        row = {"codcan":"05753020001010000000000","fuentehid":"rio san francisco"}
+        self.assertEqual(sections.supply(row),"sf")
+        with self.assertRaises(ValueError):
+            sections.supply({**row,"fuentehid":"rio mapocho"})
+
+    def test_short_canal_parts_retain_their_geometry(self):
+        data=json.loads((DATA / "basin.json").read_text())
+        rows={r["name"]:r for r in data["canals"]}
+        self.assertEqual(len(rows["D La Estancilla"]["lines"]),3)
+        for row in data["canals"]+data["unresolved"]:
+            for part in row["lines"]:
+                self.assertGreater(len(set(map(tuple,part))),1,row["name"])
+
     def test_corridor(self):
         data = json.loads((DATA / "basin.json").read_text())
         self.assertTrue(data["release"])

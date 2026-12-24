@@ -78,18 +78,24 @@ export function selection(
 }
 export function inventory(record: Monitoring, items: Reach[], date: string) {
   const cutoff = byDocument(record, date);
-  return items.map(({ id, name, parent }) => {
-    const { code, cessation } = evidence(record, items, id, date);
-    return {
-      id,
-      name,
-      parent,
-      station: code ?? null,
-      documentInCutoff: code ? cutoff.samples : null,
-      reportedStopAt: cessation?.canal ?? null,
-      operation: "unknown",
-    };
-  });
+  return items.map(
+    ({ id, name, parent, supply, source, origin, gapMeters }) => {
+      const { code, cessation } = evidence(record, items, id, date);
+      return {
+        id,
+        name,
+        parent,
+        supply,
+        source,
+        origin,
+        gapMeters,
+        station: code ?? null,
+        documentInCutoff: code ? cutoff.samples : null,
+        reportedStopAt: cessation?.canal ?? null,
+        operation: "unknown",
+      };
+    },
+  );
 }
 export function sampled(record: Monitoring, date: string) {
   const matches = new Set<string>();
