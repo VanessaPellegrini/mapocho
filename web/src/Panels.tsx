@@ -170,7 +170,7 @@ export function Reports({ basin, date }: { basin: Basin; date: string }) {
     <>
       <p>
         Informes de incidencia ambiental de la DGA emitidos hasta el{" "}
-        {format(date)}. La fecha indica cuándo se emitió el informe. Consultá el
+        {format(date)}. La fecha indica cuándo se emitió el informe. Consulta el
         documento para identificar el lugar y la hora de cada muestra.
       </p>
       <DocumentHistory date={date} />
@@ -346,7 +346,7 @@ export function Sharing({ url }: { url: string }) {
     <>
       <p>
         El enlace incluye la posición de la cámara, el tramo, el modo, la
-        dirección, la fecha, las capas y la versión de los datos. Revisá el
+        dirección, la fecha, las capas y la versión de los datos. Revisa el
         encuadre antes de copiarlo. Puede revelar la ubicación aunque se omitan
         las búsquedas, el área elegida y los registros locales.
       </p>
@@ -363,7 +363,7 @@ export function Sharing({ url }: { url: string }) {
           navigator.clipboard
             .writeText(url)
             .then(() => set("Copiado"))
-            .catch(() => set("Seleccioná y copiá el enlace."))
+            .catch(() => set("Selecciona y copia el enlace."))
         }
       >
         <Link2 />
@@ -428,7 +428,7 @@ function History({
     <section className="history">
       <h3>San Enrique · Manganeso</h3>
       <p>
-        Elegí una observación para ver su fuente. Las fechas corresponden a las
+        Elige una observación para ver su fuente. Las fechas corresponden a las
         muestras.
       </p>
       {readings.map((m) => (
@@ -453,7 +453,7 @@ function History({
       </label>
       <p>
         {delta === null
-          ? "Sin muestras comparables. Revisá la fecha y la fracción analizada."
+          ? "Sin muestras comparables. Revisa la fecha y la fracción analizada."
           : "Diferencia de manganeso disuelto: " +
             delta.toLocaleString("es-CL", { signDisplay: "always" }) +
             " mg/L"}

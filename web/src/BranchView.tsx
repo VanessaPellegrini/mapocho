@@ -140,7 +140,7 @@ export function BranchView(
       </h3>
       <p>
         Se cuentan los canales de la ruta posible desde el tramo elegido. Para
-        vincular áreas necesitás un registro de riego vigente.
+        vincular áreas necesitas un registro de riego vigente.
       </p>
       <NetworkView {...props} />
       <ServiceList {...props} />

@@ -115,7 +115,7 @@ export function OfflineSector({
           if (active) {
             set(undefined);
             notify(
-              "Mapa sin verificar. Conectate y volvé a abrir esta ventana.",
+              "Mapa sin verificar. Conéctate y vuelve a abrir esta ventana.",
             );
           }
         });
@@ -141,7 +141,7 @@ export function OfflineSector({
       set(current);
       if (current.missing.length)
         notify(
-          "Descarga incompleta. Revisá la conexión y el espacio disponible. Podés reintentar.",
+          "Descarga incompleta. Revisa la conexión y el espacio disponible. Puedes volver a intentarlo.",
         );
     } catch {
       set(undefined);
@@ -158,7 +158,7 @@ export function OfflineSector({
           <p>Mapa base guardado · {size(sector.base)}</p>
           <SaveSector sector={sector} busy={busy} save={save} />
           <small>
-            El navegador puede liberar espacio. Al cambiar de versión, volvé a
+            El navegador puede liberar espacio. Al cambiar de versión, vuelve a
             guardar el sector. Los informes externos requieren conexión.
           </small>
           <a href="./snapshot.json" download>

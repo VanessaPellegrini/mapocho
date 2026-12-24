@@ -27,6 +27,15 @@ try {
     await page.waitForSelector("[data-ready=true]");
     assert.equal(
       await page
+        .getByLabel(
+          "Mapa interactivo. También puedes elegir un tramo desde el buscador.",
+          { exact: true },
+        )
+        .count(),
+      1,
+    );
+    assert.equal(
+      await page
         .getByRole("button", {
           name: "Aportes",
           exact: true,
@@ -643,12 +652,12 @@ async function inspectRouting(page, width) {
   assert.equal(linked.result.balance.out.kg, 0.6);
   await upload({ ...original.query, kind: "trace" });
   await dialog
-    .getByText("Archivo incompatible. Usá un escenario de mezcla y desvíos.")
+    .getByText("Archivo incompatible. Usa un escenario de mezcla y desvíos.")
     .waitFor();
   await upload({ ...original.query, steps: 999999 });
   await dialog
     .getByText(
-      "El motor rechazó el escenario. Revisá los tiempos, caudales y desvíos.",
+      "El motor rechazó el escenario. Revisa los tiempos, caudales y desvíos.",
     )
     .waitFor();
   const failed = await read("Descargar entrada rechazada");
