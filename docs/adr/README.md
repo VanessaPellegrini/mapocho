@@ -2,6 +2,8 @@
 
 These records capture decisions about the intended system. **Accepted** means the design choice was agreed. Implementation and scientific validation have their own status in the [design](../../design.md).
 
+For the distinction between field records and optional exercises in the lab, see [0037 · Open the lab on sourced observations](0037-lab-records.md).
+
 | ID | Decision |
 | --- | --- |
 | 0001 | [Trace the Mapocho as a directed water network](0001-river-network.md) |

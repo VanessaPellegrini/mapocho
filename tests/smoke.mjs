@@ -189,6 +189,7 @@ try {
       [entry],
     );
     await page.getByRole("button", { name: "Ventana de paso" }).click();
+    await page.getByRole("button", { name: "Ejemplo sintético" }).click();
     await page.getByText("09:50 a 09:59 · Abierta").waitFor();
     await page.getByText("10:00 a 10:10 · Cerrada").waitFor();
     await page.getByText("10:00 a 10:09 · Sin registro").waitFor();
@@ -199,6 +200,7 @@ try {
       .getByText("09:50 a 10:10 · Sin registro")
       .waitFor();
     await page.getByRole("button", { name: "Calidad por uso" }).click();
+    await page.getByRole("button", { name: "Ejemplo sintético" }).click();
     await page.getByText("Supera el límite del ejemplo").waitFor();
     await page.getByText("Bajo detección", { exact: true }).waitFor();
     await page.getByLabel("Uso del agua").selectOption("drinking");
@@ -208,6 +210,7 @@ try {
     await page.getByRole("button", { name: "Balance de masa" }).click();
     await page.getByText("Masa en el lecho").waitFor();
     await page.getByRole("button", { name: "Compuerta y transporte" }).click();
+    await page.getByRole("button", { name: "Ejemplo sintético" }).click();
     await page.getByText("Cerrada", { exact: true }).waitFor();
     await page.getByLabel("Minuto de llegada").fill("585");
     await page.getByText("Abierta", { exact: true }).waitFor();

@@ -207,3 +207,38 @@ export function comparison(
     ? "Cese anterior a la ventana"
     : "Cese dentro de la ventana simulada";
 }
+
+// Operator self-monitoring as transcribed by the SMA. The report gives
+// an individual pH reading only for 14:00 in this set of three samples.
+export const caseFile = {
+  timezone: "America/Santiago",
+  discharge: episodes[0],
+  detection: {
+    site: "Planta San Enrique",
+    hoursAfterStart: [8, 10],
+    approximate: true,
+    source: inspection(107),
+  },
+  samples: {
+    site: "Planta San Enrique",
+    date: november.date,
+    unit: "mg/L",
+    source: inspection(92),
+    rows: [
+      { time: "06:00", dissolvedMn: 0.132, ph: null },
+      { time: "10:00", dissolvedMn: 0.158, ph: null },
+      { time: "14:00", dissolvedMn: 1.824, ph: 4.4 },
+    ],
+  },
+  stops: operations.filter(
+    (op): op is Operation & { time: string } =>
+      op.date === november.date && op.time !== null,
+  ),
+} as const;
+
+export const radiusMinutes = 10;
+export function stopsNear(offset: number) {
+  return caseFile.stops.filter(
+    ({ time }) => Math.abs(firstDayClosure(time) - offset) <= radiusMinutes,
+  );
+}
