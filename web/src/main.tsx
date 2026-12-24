@@ -1,3 +1,4 @@
+import { Legend, IrrigationView, useIrrigation } from "./IrrigationView";
 import { Tour } from "./Tour";
 import { createRoot } from "react-dom/client";
 import { useEffect, useMemo, useState } from "react";
@@ -107,12 +108,15 @@ function App({ terrain }: { terrain: Terrain }) {
   const [panel, show] = useState<DialogName>(),
     [science, toggle] = useState(initial.science),
     [open, expand] = useState(false);
+  const layer = useIrrigation(expand, initial.irrigation);
+  const [options, setOptions] = useState(initial.layers);
   const { result, error } = useRequest<Trace>({
     kind: "trace",
     start: reach.id,
     upstream: up,
   });
   function pick(next: string) {
+    layer.toggle(false);
     fly(false);
     mark("");
     const chosen = items.find((r) => r.id === next);
@@ -208,22 +212,38 @@ function App({ terrain }: { terrain: Terrain }) {
               reintentar.
             </p>
           )}
-          <Detail
-            setDate={setDate}
-            reach={reach}
-            items={items}
-            date={date}
-            up={up}
-            setUp={setUp}
-            pick={pick}
-            scientific={science}
-            release={basin.release}
-            trace={result ?? {}}
-          />
+          {layer.enabled ? (
+            <IrrigationView
+              layer={layer}
+              date={date}
+              basin={basin}
+              setCam={setCam}
+              trace={(id) => {
+                setUp(true);
+                pick(id);
+              }}
+            />
+          ) : (
+            <Detail
+              setDate={setDate}
+              reach={reach}
+              items={items}
+              date={date}
+              up={up}
+              setUp={setUp}
+              pick={pick}
+              scientific={science}
+              release={basin.release}
+              trace={result ?? {}}
+            />
+          )}
         </aside>
         <div className="scene">
           <Offline />
           <BasinMap
+            options={options}
+            setOptions={setOptions}
+            layer={layer}
             terrain={terrain}
             cam={cam}
             setCam={setCam}
@@ -251,11 +271,7 @@ function App({ terrain }: { terrain: Terrain }) {
               {street} · Referencia aproximada ×
             </button>
           )}
-          <div className="legend">
-            <span>Selección</span>
-            <span>Ruta posible</span>
-            <span>Otros cauces</span>
-          </div>
+          <Legend enabled={layer.enabled} />
           <Timeline date={date} setDate={setDate} />
         </div>
       </div>
@@ -279,7 +295,16 @@ function App({ terrain }: { terrain: Terrain }) {
           {panel === "reports" && <Reports basin={basin} date={date} />}
           {panel === "share" && (
             <Sharing
-              url={share(basin.release, reach.id, date, up, cam, science)}
+              url={share(
+                basin.release,
+                reach.id,
+                date,
+                up,
+                cam,
+                science,
+                options,
+                layer.version,
+              )}
             />
           )}
           {panel === "about" && <About basin={basin} />}

@@ -29,6 +29,11 @@ export function restore(basin: Basin) {
   const date = p.get("date") || "";
   return {
     ...initial,
+    irrigation: p.get("irrigation"),
+    layers: {
+      channels: p.get("channels") !== "false",
+      labels: p.get("labels") !== "false",
+    },
     science: p.get("science") === "true",
     upstream: p.get("up") === "true",
     date: dates.includes(date) ? date : dates.at(-1)!,
@@ -41,6 +46,7 @@ export function restore(basin: Basin) {
     },
   };
 }
+export type Layers = { channels: boolean; labels: boolean };
 export function share(
   release: string,
   reach: string,
@@ -48,6 +54,8 @@ export function share(
   up: boolean,
   cam: Camera,
   science: boolean,
+  layers: Layers,
+  irrigation?: string,
 ) {
   const url = new URL(location.origin + location.pathname);
   const p = new URLSearchParams({
@@ -56,7 +64,10 @@ export function share(
     date,
     up: String(up),
     science: String(science),
+    channels: String(layers.channels),
+    labels: String(layers.labels),
   });
+  if (irrigation) p.set("irrigation", irrigation);
   for (const [key, value] of Object.entries(cam)) p.set(key, value.toFixed(4));
   url.hash = p.toString();
   return url.href;

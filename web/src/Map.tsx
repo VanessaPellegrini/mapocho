@@ -1,3 +1,6 @@
+import type { Layers as LayerOptions } from "./session";
+import { fields, intakes, inspect } from "./fields";
+import type { Irrigation } from "./IrrigationView";
 import { contextMap, useTiles } from "./Context";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -21,6 +24,9 @@ import { overlay, type Overlay } from "./overlay";
 import type { Trace } from "./model";
 export const overview: Camera = { x: 500, y: 386, k: 1, angle: 0, tilt: 0.53 };
 type Props = {
+  options: LayerOptions;
+  setOptions: (value: LayerOptions) => void;
+  layer: Irrigation;
   terrain: Terrain;
   selected: string;
   trace: Trace;
@@ -78,6 +84,7 @@ function render(
   base: HTMLCanvasElement,
   state: Overlay,
   tiles: string[],
+  layer: Irrigation,
 ) {
   const { view } = state;
   const dpr = Math.min(window.devicePixelRatio, 2);
@@ -91,7 +98,10 @@ function render(
     gpu.draw(view);
   } else drawBase(ctx, base, view);
   contextMap(ctx, state.terrain, view, tiles);
-  return overlay(ctx, state);
+  fields(ctx, state, layer);
+  const lines = overlay(ctx, state);
+  intakes(ctx, state, layer);
+  return lines;
 }
 function useTerrain(terrain: Terrain) {
   const surface = useRef<HTMLCanvasElement>(null);
@@ -132,6 +142,9 @@ function zoom(k: number) {
   return Math.min(48, Math.max(0.85, k));
 }
 export function BasinMap({
+  options,
+  setOptions,
+  layer,
   terrain,
   selected,
   trace,
@@ -143,9 +156,8 @@ export function BasinMap({
   const { w, h } = useSize(canvas),
     { surface, gpu, base } = useTerrain(terrain);
   const hits = useRef(new Map<string, Path2D>());
-  const [channels, showChannels] = useState(true),
-    [labels, showLabels] = useState(true),
-    [menu, toggle] = useState(false);
+  const { channels, labels } = options;
+  const [menu, toggle] = useState(false);
   const drag = useRef<{ x: number; y: number; cam: Camera }>(undefined);
   const scale = Math.min(w / 780, h / 570) * cam.k;
   const mode = gpu && cam.tilt > 0 ? gpu : undefined;
@@ -163,6 +175,7 @@ export function BasinMap({
         base,
         { view, terrain, selected, trace, channels, labels },
         tiles.wanted,
+        layer,
       );
     });
     return () => cancelAnimationFrame(frame);
@@ -178,6 +191,9 @@ export function BasinMap({
     base,
     terrain,
     tiles.version,
+    layer.enabled,
+    layer.feature,
+    layer.inventory,
   ]);
   const resize = (by: number) => setCam({ ...cam, k: zoom(cam.k * by) });
   const pan = (event: React.PointerEvent) => {
@@ -202,6 +218,13 @@ export function BasinMap({
       return;
     const target = event.currentTarget,
       rect = target.getBoundingClientRect();
+    if (layer.enabled)
+      return inspect(
+        target.getContext("2d")!,
+        layer,
+        event.clientX - rect.left,
+        event.clientY - rect.top,
+      );
     const hit = pickLine(
       target.getContext("2d")!,
       hits.current,
@@ -275,8 +298,19 @@ export function BasinMap({
           <label>
             <input
               type="checkbox"
+              checked={layer.enabled}
+              onChange={(event) => {
+                layer.toggle(event.target.checked);
+                toggle(false);
+              }}
+            />{" "}
+            Áreas de riego y bocatomas
+          </label>
+          <label>
+            <input
+              type="checkbox"
               checked={channels}
-              onChange={() => showChannels(!channels)}
+              onChange={() => setOptions({ ...options, channels: !channels })}
             />{" "}
             Canales
           </label>
@@ -284,7 +318,7 @@ export function BasinMap({
             <input
               type="checkbox"
               checked={labels}
-              onChange={() => showLabels(!labels)}
+              onChange={() => setOptions({ ...options, labels: !labels })}
             />{" "}
             Nombres
           </label>
