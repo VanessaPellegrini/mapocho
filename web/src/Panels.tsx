@@ -1,3 +1,4 @@
+import { Routing } from "./Routing";
 import { CanalEvidence } from "./MonitoringView";
 import { selection, type Monitoring } from "./monitoring";
 import { Inspection, type InspectionProps } from "./Inspection";
@@ -190,6 +191,7 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
         {[
           "Compuerta y transporte",
           "Balance de masa",
+          "Mezcla y desvíos",
           "Ramal de prueba",
           "Ventana de paso",
           "Calidad por uso",
@@ -203,6 +205,7 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
           </button>
         ))}
       </div>
+      {tab === "Mezcla y desvíos" && <Routing reach={reach} basin={basin} />}
       {tab === "Calidad por uso" && <Quality />}
       {tab === "Ventana de paso" && <WindowLab />}
       {tab === "Balance de masa" && <Experiment />}

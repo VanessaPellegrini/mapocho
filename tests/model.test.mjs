@@ -1,6 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { graph, readView, permitted, activity } from "../web/src/model.ts";
+import {
+  routingPlan,
+  planQuery,
+  graph,
+  readView,
+  permitted,
+  activity,
+} from "../web/src/model.ts";
 test("only listed canal origins form candidate links", () => {
   const links = graph([
     { id: "c", parent: "mapocho" },
@@ -189,4 +196,66 @@ test("Field data stay tied to the inspection date and headwaters", () => {
   assert.equal(observations.fieldReport(data, "dolores", data.date), data);
   assert.equal(observations.fieldReport(data, "sf", "2026-12-02"), undefined);
   assert.equal(observations.fieldReport(data, "mapocho", data.date), undefined);
+});
+test("A worksheet keeps inflows at the edge of a downstream trace without assigning rates or withdrawals", () => {
+  const basin = {
+    release: "v",
+    rivers: [],
+    canals: [
+      { id: "east", parent: "mapocho", name: "East" },
+      { id: "west", parent: "mapocho", name: "West" },
+    ],
+  };
+  const trace = {
+    sf: "open",
+    mapocho: "open",
+    bajo: "open",
+    east: "unknown",
+    west: "unknown",
+  };
+  const plan = routingPlan(basin, "sf", trace);
+  assert.deepEqual(
+    plan.query.sources.map((s) => s.node),
+    ["sf", "mapocho", "bajo"],
+  );
+  assert.deepEqual(
+    plan.inflows.map((s) => s.from),
+    ["molina", "maipo"],
+  );
+  assert.equal(plan.query.links.length, 4);
+  assert.ok(
+    plan.query.links.every(
+      (l) => l.closed === null && l.lag === null && l.allocation === null,
+    ),
+  );
+  assert.ok(
+    plan.query.sources.every(
+      (s) => s.kg_s === null && s.m3_s === null && s.pulse === null,
+    ),
+  );
+  assert.equal(
+    routingPlan(basin, "west", { west: "open" }).query.links.length,
+    0,
+  );
+});
+test("A completed worksheet must match the selected network, starting reach, boundaries and links", () => {
+  const basin = { release: "v", rivers: [], canals: [] };
+  const plan = routingPlan(basin, "mapocho", { mapocho: "open", bajo: "open" });
+  const filled = structuredClone(plan);
+  filled.query.seconds = 60;
+  filled.query.links[0].lag = 1;
+  assert.equal(planQuery(filled, plan).seconds, 60);
+  for (const change of [
+    { release: "other" },
+    { start: "another" },
+    { format: "other" },
+    { query: null },
+    { query: { ...filled.query, kind: "trace" } },
+    { query: { ...filled.query, links: [] } },
+    { query: { ...filled.query, sources: [] } },
+  ]) {
+    assert.throws(() => planQuery({ ...filled, ...change }, plan));
+  }
+  filled.query.links[0].to = "molina";
+  assert.throws(() => planQuery(filled, plan));
 });

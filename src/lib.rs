@@ -1,5 +1,6 @@
 pub mod paths;
 pub mod quality;
+pub mod routing;
 pub mod transport;
 use petgraph::graphmap::DiGraphMap;
 use serde::{Deserialize, Serialize};
@@ -105,6 +106,7 @@ pub fn pulse(cells: usize, courant: f64, steps: usize) -> Result<Vec<f64>, &'sta
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum Request {
+    Routing(routing::Scenario),
     Quality(Box<quality::Query>),
     Paths(paths::Query),
     Trace(Query),
@@ -125,6 +127,7 @@ enum Request {
 pub fn run(input: &str) -> Result<String, String> {
     let request = serde_json::from_str(input).map_err(|e| e.to_string())?;
     match request {
+        Request::Routing(s) => serde_json::to_string(&routing::route(&s)?),
         Request::Quality(q) => serde_json::to_string(&quality::evaluate(&q)?),
         Request::Paths(q) => serde_json::to_string(&paths::trace(q)?),
         Request::Transport(e) => serde_json::to_string(&transport::simulate(&e)?),

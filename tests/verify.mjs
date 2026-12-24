@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
-import { route, graph, pathQuery } from "../web/src/model.ts";
+import { routingPlan, route, graph, pathQuery } from "../web/src/model.ts";
 import { inventory, evidence } from "../web/src/monitoring.ts";
 import init, { run } from "../web/src/wasm/mapocho.js";
 await init({ module_or_path: readFileSync("web/src/wasm/mapocho_bg.wasm") });
@@ -57,6 +57,13 @@ for (const reach of canals) {
 }
 assert.equal(Object.keys(monitoring.stations).length, 4);
 const downstream = trace("sf", false);
+const plan = routingPlan(basin, "sf", downstream);
+assert.equal(plan.query.links.length, 89);
+assert.equal(plan.release, basin.release);
+assert.equal(plan.query.sources.length, 3);
+assert.equal(routingPlan(basin, first, descendants).query.links.length, 19);
+assert.throws(() => run(JSON.stringify(plan.query)));
+assert.ok(JSON.stringify(plan).length < 65536);
 assert.equal(downstream.bajo, "open");
 assert.equal(downstream.molina, undefined);
 assert.equal(downstream.maipo, undefined);
