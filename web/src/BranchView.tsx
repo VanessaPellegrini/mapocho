@@ -1,6 +1,7 @@
+import { NetworkView } from "./NetworkView";
 import { summarize } from "./irrigation";
 import { useState } from "react";
-import { bounds, normalize, type Basin } from "./model";
+import { bounds, normalize, type Reach, type Basin } from "./model";
 import type { Work, Area } from "./irrigation";
 import type { Irrigation } from "./IrrigationView";
 import type { Camera } from "./terrain";
@@ -123,7 +124,13 @@ function WorkList({ layer, setCam }: MapProps) {
     </details>
   );
 }
-export function BranchView(props: MapProps & { verdict: Verdict }) {
+export function BranchView(
+  props: MapProps & {
+    verdict: Verdict;
+    date: string;
+    reach: Reach;
+  },
+) {
   const { layer, basin } = props;
   const count = basin.canals.filter((c) => layer.branch.trace[c.id]).length;
   return (
@@ -135,6 +142,7 @@ export function BranchView(props: MapProps & { verdict: Verdict }) {
         Se cuentan los canales de la ruta posible desde el tramo elegido. Para
         vincular áreas necesitás un registro de riego vigente.
       </p>
+      <NetworkView {...props} />
       <ServiceList {...props} />
       <Breakdown layer={layer} basin={basin} />
       <WorkList {...props} />

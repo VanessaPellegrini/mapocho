@@ -1277,3 +1277,79 @@ select {
 .sector a {
   width: fit-content;
 }
+.network,
+.networkResult,
+.localSample,
+.networkAccess {
+  display: grid;
+  min-width: 0;
+  gap: 9px;
+}
+.network label {
+  font-weight: 650;
+  font-size: 13px;
+  display: grid;
+  gap: 5px;
+  min-width: 0;
+}
+.network select {
+  background: white;
+  max-width: 100%;
+  font-size: 14px;
+  font-weight: 500;
+}
+.networkResult {
+  margin-top: 6px;
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+}
+.networkResult small,
+.networkAccess small {
+  display: block;
+}
+.networkAccess,
+.localSample {
+  border-radius: 10px;
+  padding: 12px;
+  background: #eff6f7;
+}
+.networkAccess {
+  background: #f3f0fa;
+}
+.networkAccess .passage {
+  background: transparent;
+  border-top: 1px solid #d9d5e6;
+  padding: 6px 0;
+  font-size: 13px;
+}
+.networkAccess .passage strong {
+  color: #322753;
+  margin: 3px 0;
+}
+.localReadings {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.localReadings b {
+  font-size: 17px;
+}
+.localReadings a,
+.localReadings div {
+  font-size: 12px;
+}
+.legend.fields:has(.filterKey) {
+  max-width: min(420px, calc(100% - 16px));
+  row-gap: 4px;
+}
+.filterKey {
+  width: 100%;
+  color: #5324a3;
+}
+.filterKey::before {
+  content: "";
+  display: inline-block;
+  width: 16px;
+  border-top: 3px solid;
+  margin: 0 5px 2px 0;
+}

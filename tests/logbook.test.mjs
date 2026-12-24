@@ -1,6 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { template, timed, clockLabel } from "../web/src/logbook.ts";
+import {
+  template,
+  timed,
+  clockLabel,
+  downstreamTemplate,
+  passages,
+} from "../web/src/logbook.ts";
 
 const route = {
   release: "v",
@@ -92,4 +98,97 @@ test("Propagated times retain the day offset", () => {
   assert.equal(clockLabel(-1), "23:59 (−1 d)");
   assert.equal(clockLabel(1445), "00:05 (+1 d)");
   assert.equal(clockLabel(601), "10:01");
+});
+
+const region = {
+  ...route,
+  start: "r",
+  upstream: false,
+  links: [
+    ...route.links,
+    { from: "other", to: "r", control: null },
+    { from: "x", to: "off", control: "off" },
+  ],
+};
+const scope = { r: "open", b: "unknown", c: "unknown", x: "unknown" };
+const blank = () => downstreamTemplate(region, scope, date);
+test("Downstream templates preserve link identities without upstream inflows or unrelated links", () => {
+  const full = blank();
+  assert.deepEqual(
+    full.edges.map((edge) => edge.to),
+    ["b", "c", "x"],
+  );
+  assert.ok(
+    full.edges.every((edge) => edge.travel === null && !edge.records.length),
+  );
+  const data = { ...full, window: [590, 610], revision: "local" };
+  const query = timed(data, full, region);
+  assert.equal(query.links.length, 3);
+  assert.throws(() => timed({ ...data, date: "2026-12-20" }, full, region));
+  const changed = structuredClone(data);
+  changed.edges[1].control = "other";
+  assert.throws(() => timed(changed, full, region));
+  assert.throws(() => downstreamTemplate(route, scope, date));
+});
+test("A cyclic, disconnected or rejoining network cannot use a unique parent summary", () => {
+  for (const extra of [
+    { from: "x", to: "c" },
+    { from: "c", to: "r" },
+  ]) {
+    assert.throws(() =>
+      downstreamTemplate(
+        { ...region, links: [...region.links, extra] },
+        scope,
+        date,
+      ),
+    );
+  }
+  assert.throws(() =>
+    downstreamTemplate(region, { ...scope, isolated: "unknown" }, date),
+  );
+});
+const segment = (link, states) => ({
+  link,
+  intervals: states.map((s, i) => [600 + i, 600 + i, s]),
+  sources: ["field"],
+});
+function report(...steps) {
+  return { steps, cycles: 0, truncated: false };
+}
+test("An upstream stop explains every unevaluated child without asserting a gate state there", () => {
+  const b = segment(0, ["closed"]),
+    x = segment(2, ["open"]);
+  const result = passages(blank(), report(b, x));
+  assert.equal(result.get("b").status, "closed");
+  assert.equal(result.get("c").status, "closed");
+  assert.deepEqual(result.get("c").steps, [b]);
+  assert.deepEqual(result.get("c").blockedAt, "b");
+  assert.equal(result.get("x").status, "open");
+  assert.equal(result.get("r").status, "origin");
+});
+test("Earlier conflicts, missing times and partial windows survive later open controls", () => {
+  for (const [states, status] of [
+    [["closed", "open"], "partial"],
+    [["unknown", "open"], "unknown"],
+    [["conflict", "closed"], "conflict"],
+    [[], "unknown"],
+    [["open"], "open"],
+  ]) {
+    const result = passages(
+      blank(),
+      report(segment(0, states), segment(2, ["open"]), segment(1, ["open"])),
+    );
+    assert.equal(result.get("c").status, status);
+    assert.equal(result.get("c").steps.length, 2);
+  }
+});
+test("Omitted paths and truncated calculations cannot become closures", () => {
+  const full = report(
+    segment(0, ["open"]),
+    segment(1, ["open"]),
+    segment(2, ["unknown"]),
+  );
+  assert.throws(() => passages(blank(), { ...full, truncated: true }));
+  assert.throws(() => passages(blank(), { ...full, cycles: 1 }));
+  assert.throws(() => passages(blank(), report(segment(0, ["unknown"]))));
 });

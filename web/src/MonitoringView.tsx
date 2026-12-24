@@ -80,7 +80,7 @@ export function CanalEvidence({
     </section>
   );
 }
-const labels: Record<string, string> = {
+export const labels: Record<string, string> = {
   Mn: "Manganeso",
   Cu: "Cobre",
   Cd: "Cadmio",

@@ -109,6 +109,21 @@ For custom `paths` queries, supply a release and operations revision, a start no
 
 Each step references a zero-based input link and an optional parent step. Empty intervals mean unresolved timing. Closed intervals end that portion of the path. Unknown and conflicting intervals remain possible. Inspect `cycles` and `truncated` before drawing conclusions. See [ADR 0018](docs/adr/0018-timed-paths.md).
 
+## Review operating windows across canals
+
+Select **Río San Francisco → Ver riego aguas abajo → Revisar ramales**. On 21 December, **Con muestra del día** lists three name matches. Choose Las Mercedes and switch parameters to inspect the two reported values, units, times and source pages. A named station only applies to that canal. It does not describe its descendants.
+
+Use **Plantilla de los ramales** to create a private file for the selected day. In the reviewed network this produces 89 links, including 87 canals. A selection inside Las Mercedes starts after its intake and covers only the 19 downstream links. The file uses the [single-route log format](#private-operating-log) with all internal edges in their original order. The `fromName` and `toName` fields help identify reaches. The engine uses the IDs. Leave unknown travel times null and unknown records empty. The file limit is 1 MiB.
+
+To reproduce the fictional closure check on 21 December, start at the San Francisco and fill the exported file as follows.
+
+1. Set `revision` to `"example"` and `window` to `[560,570]`. This covers 09:20 through 09:30 in Santiago.
+2. On the link from `sf` to `mapocho`, set `travel` to `[10,10]` and `source` to `"example-travel"`.
+3. On the link from `mapocho` to Las Mercedes, set `records` to `[{"action":"closed","start":570,"end":581,"source":"example-gate"}]`. This excludes arrivals through 09:40 inclusive.
+4. Open **Cargar bitácora de ramales**, filter by **Recorrido interrumpido** and choose **Ver grupo en el mapa**. The 20 routes share the same obstruction. Select a descendant and check the recorded step. Replace the action with `"order"` to remove the interruption. An order supplies no observation of operation.
+
+**Centrar ramal** highlights a single channel. Violet dashed borders identify areas with a current link in the [local service records](#inspect-irrigation-evidence). The group count deduplicates shared areas. Delivery statements remain separate from gate records and samples. Service links alone cannot establish exposure. Closing the review removes its private log. Changing the date also clears the analysis. Inspect the camera preview before sharing. See [ADR 0027](docs/adr/0027-downstream-review.md).
+
 ## Inspect irrigation evidence
 
 Open **Capas → Áreas de riego y bocatomas**. Select a green area or square intake. Search by area number or intake name. CIREN polygons show irrigation areas. The hectares are the reported values, independent of the rendered geometry. The selected day uses the local civil date. The [DGA order](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/) appears from 19 December. Individual gate operation remains unresolved.

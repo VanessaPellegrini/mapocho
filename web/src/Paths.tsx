@@ -11,14 +11,14 @@ const labels = {
   conflict: "Registros en conflicto",
   structural: "Conexión estructural",
 };
-type Step = {
+export type Step = {
   link: number;
   path: string[];
   control: string | null;
   sources: string[];
   intervals: [number, number, keyof typeof labels][];
 };
-type Report = { steps: Step[]; truncated: boolean; cycles: number };
+export type Report = { steps: Step[]; truncated: boolean; cycles: number };
 function Warnings({ report }: { report: Report }) {
   return (
     <>
@@ -233,7 +233,7 @@ type LogProps = {
   steps: Step[];
   names: Names;
 };
-function LocalStep({
+export function LocalStep({
   step,
   query,
   names,

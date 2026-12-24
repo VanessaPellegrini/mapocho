@@ -2,6 +2,8 @@ import assert from "node:assert/strict";
 import test from "node:test";
 import {
   summarize,
+  canalDeliveries,
+  highlightedAreas,
   branchAreas,
   branchInventory,
   compatible,
@@ -161,5 +163,55 @@ test("Show gate counts and dated service gaps per canal, including unlocated obs
       [2, 1, 1, 1],
       [1, 1, 0, 0],
     ],
+  );
+});
+
+test("Each supplying canal keeps its own delivery verdict and evidence by area", () => {
+  const west = { ...connection, canal: "west" };
+  const rows = parse([
+    connection,
+    delivery,
+    { ...delivery, kind: "withheld" },
+    west,
+    { ...delivery, canal: "west" },
+    { ...connection, area: 9 },
+  ]);
+  const areas = branchAreas(rows, { east: "unknown", west: "unknown" }, day);
+  const result = canalDeliveries(areas);
+  assert.deepEqual(
+    result.get("east").map((r) => [r.area, r.status]),
+    [
+      [7, "conflict"],
+      [9, "unknown"],
+    ],
+  );
+  assert.deepEqual(
+    result.get("west").map((r) => [r.area, r.status]),
+    [[7, "delivered"]],
+  );
+  assert.equal(result.get("east")[0].records.length, 3);
+  assert.equal(
+    canalDeliveries(branchAreas(rows, { east: "unknown" }, day)).has("west"),
+    false,
+  );
+});
+test("A map filter outlines only documented areas and counts a shared area once", () => {
+  const rows = parse([
+    connection,
+    { ...connection, canal: "west" },
+    { ...connection, area: 9 },
+  ]);
+  const active = branchAreas(rows, { east: "unknown", west: "unknown" }, day);
+  assert.deepEqual([...highlightedAreas(active, [{ id: "west" }])], [7]);
+  assert.deepEqual(
+    [...highlightedAreas(active, [{ id: "east" }, { id: "west" }])],
+    [7, 9],
+  );
+  assert.equal(highlightedAreas(active, []).size, 0);
+  assert.equal(
+    highlightedAreas(branchAreas(rows, { east: "unknown" }, "2026-12-22"), [
+      { id: "east" },
+    ]).size,
+    0,
   );
 });
