@@ -33,16 +33,17 @@ The success signal is a repeatable trace in both directions, with the source of 
 | R-19 | Route a synthetic pulse through branches and confluences. | Reproduce 1.44 kg at the three outlets combined. Close a gate while water is in transit. Verify the delivery delay, both budgets and grid refinement. Complete a downstream worksheet offline. Reject a mismatched release. Compare CLI, WASM and HTTP outputs. |
 | R-20 | Save a sector and survive a failed update. | Interrupt a download and retry only missing detail. Reject a grid of the correct size with different contents. Reload the previous build offline. Install a complete replacement and confirm that its street details belong to that build. |
 | R-21 | Compare downstream operating records with separate sampling and delivery evidence. | From San Francisco, check three station matches on 21 December. Use a fictional Las Mercedes closure and identify 20 interrupted routes. Keep the other 67. Inspect a later delivery, show the group and avoid double-counting a shared area. Verify an order alone leaves passage unresolved. Remove the private log on a date change. |
+| R-22 | Inspect a local pre-event history. | Run the fictional series in Rust and WASM. Move the cutoff across a withdrawal. Keep both independent earlier values until withdrawal. Check that missing flow, incompatible protocols and censored values produce no numeric difference. Verify the history stays out of public exports and shared links. |
 
 ## Release criteria
 
-Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/d4ed8450a4a053b2c52db1e465becb64a3cf3ec3/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
+Run the [verification steps](https://github.com/VanessaPellegrini/mapocho/blob/18adc712995fd0b92990b055084f7d7f44ec2711/RUNNING.md#verification). Test touch-sized and desktop viewports, a reduced-motion session and keyboard access to the searchable list. The default interface is Spanish. A control must explain uncertainty without relying on color. Keep the source and download rights of every dataset visible. Test data changes before accepting a new snapshot. Record any skipped checks.
 
 ## Scope decisions and dependencies
 
 The first implementation uses the surface corridor and Las Mercedes as a reproducible example. This is a pilot default. A press report describes a stop at Las Mercedes on 19 December. Verified gate intervals and plot delivery records remain unavailable in the public snapshot. Unverified hydraulic operations stay unknown. A historical measurement is attached to a named intake, independent of the date the report became public.
 
-The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/d4ed8450a4a053b2c52db1e465becb64a3cf3ec3/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
+The upstream sources, extraction steps, runtime requirements and retention limits are in the [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/18adc712995fd0b92990b055084f7d7f44ec2711/RUNNING.md). A public deployment depends on review of redistribution rights and operating costs. A prepared local release is usable independently of hosted services.
 
 ## Roadmap and open evidence
 
