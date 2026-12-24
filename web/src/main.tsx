@@ -1,3 +1,4 @@
+import { Incident } from "./IncidentView";
 import { SampleBar, SampleList } from "./Samples";
 import { dayNote } from "./Playback";
 import { OfflineSector } from "./OfflineSector";
@@ -44,6 +45,7 @@ import type { Terrain } from "./terrain";
 const root = createRoot(document.getElementById("root")!);
 const showCommunity = import.meta.env.VITE_SHOW_COMMUNITY === "true";
 const titles = {
+  incident: "Los Bronces · Recorrido y cierres",
   search: "Buscar tramo",
   lab: "Laboratorio",
   reports: "Informes DGA",
@@ -126,7 +128,11 @@ function App({ terrain }: { terrain: Terrain }) {
   const [up, setUp] = useState(initial.upstream),
     [date, setDate] = useState(initial.date),
     [cam, setCam] = useState(initial.cam);
-  const [panel, show] = useState<DialogName>(),
+  const [panel, show] = useState<DialogName | undefined>(() =>
+      new URLSearchParams(location.search).get("view") === "los-bronces"
+        ? "incident"
+        : undefined,
+    ),
     [science, toggle] = useState(initial.science),
     [open, expand] = useState(false);
   const water = useIrrigation(expand, initial.irrigation, basin.release);
@@ -328,10 +334,21 @@ function App({ terrain }: { terrain: Terrain }) {
               }}
             />
           ) : (
-            <button className="tour" onClick={() => show("tour")}>
-              <Route />
-              Recorrer la cuenca
-            </button>
+            <>
+              <button className="tour" onClick={() => show("tour")}>
+                <Route />
+                Recorrer la cuenca
+              </button>
+              <button
+                className="incidentLink"
+                onClick={() => {
+                  playing(false);
+                  show("incident");
+                }}
+              >
+                Los Bronces
+              </button>
+            </>
           )}
           {street && (
             <button className="street" onClick={() => mark("")}>
@@ -371,6 +388,7 @@ function App({ terrain }: { terrain: Terrain }) {
       </div>
       {panel && (
         <Dialog title={titles[panel]} close={() => show(undefined)}>
+          {panel === "incident" && <Incident terrain={terrain} />}
           {panel === "samples" && (
             <SampleList
               basin={basin}

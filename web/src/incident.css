@@ -1,0 +1,405 @@
+.scene .incidentLink {
+  position: absolute;
+  top: 20px;
+  left: 200px;
+  font-size: 13px;
+  border-radius: 11px;
+  background: #113746;
+  color: white;
+  box-shadow: var(--shadow);
+}
+.scene .incidentLink:hover {
+  background: #084dcc;
+}
+dialog:has(.incident) {
+  max-width: min(1240px, 96vw);
+  max-height: 96dvh;
+}
+dialog:has(.incident) .sheet {
+  max-height: 96dvh;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.incident {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 350px;
+  gap: 20px;
+  min-width: 0;
+  font-size: 13px;
+}
+.journeyStage,
+.journeyPanel,
+.journeyScroll {
+  min-width: 0;
+  min-height: 0;
+}
+.journeyStage {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.journeyWarning {
+  color: #843600;
+  background: #fff0dc;
+  border-radius: 8px;
+  padding: 8px 12px;
+}
+.journeyStage select {
+  font-weight: 750;
+  text-overflow: ellipsis;
+}
+.journeyStage > small {
+  line-height: 1.45;
+  color: var(--muted);
+}
+.journeyMap {
+  position: relative;
+  background: #e4e9e5;
+  border-radius: 13px;
+  overflow: hidden;
+}
+.journeyMap > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.journeyMap text {
+  font:
+    800 15px "Manrope Variable",
+    sans-serif;
+  fill: #102f47;
+  stroke: #fffc;
+  stroke-width: 4px;
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+.journeyMap text.waterway {
+  font: italic bold 18px Georgia;
+  fill: #084dcc;
+}
+.journeyPin {
+  cursor: pointer;
+}
+.journeyPin:hover text {
+  fill: #084dcc;
+}
+.journeyKey {
+  display: flex;
+  gap: 8px 15px;
+  flex-wrap: wrap;
+  padding: 10px;
+  background: #ffffffea;
+  font-weight: 700;
+  font-size: 11px;
+}
+.journeyKey span::before {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  border-top: 3px solid #075acd;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.journeyKey span:nth-child(2)::before {
+  border-color: #d44713;
+}
+.journeyKey span:last-child::before {
+  width: 7px;
+  height: 7px;
+  border: 2px solid #7135ae;
+}
+.journeyClock {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+.journeyClock > div {
+  flex: 1;
+}
+.journeyClock > div > div {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 2px 7px;
+}
+.journeyClock strong {
+  color: #a6390f;
+}
+.journeyClock button {
+  padding: 0;
+  min-width: 38px;
+}
+.journeyClock input[type="range"] {
+  display: block;
+  padding: 0;
+  margin: 5px 0 0;
+  cursor: pointer;
+  min-height: 20px;
+}
+.journeyPanel {
+  display: flex;
+  flex-direction: column;
+  max-height: min(78dvh, 745px);
+}
+.journeyTabs {
+  display: flex;
+  padding: 4px;
+  background: #edf2f4;
+  border-radius: 9px;
+  gap: 3px;
+}
+.journeyTabs button {
+  padding: 0 5px;
+  flex: 1;
+  min-height: 34px;
+  font-size: 12px;
+}
+.journeyTabs button[aria-pressed="true"] {
+  background: white;
+  box-shadow: 0 2px 4px #14354710;
+}
+.journeyScroll {
+  overflow-y: auto;
+  padding: 12px 6px 12px 0;
+  scrollbar-width: thin;
+}
+.journeyPanel p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0 12px;
+  color: var(--muted);
+}
+.journeyPanel p[role="alert"] {
+  color: #9d360f;
+}
+.journeyPanel a {
+  font-size: 12px;
+  margin-right: 10px;
+  display: inline-block;
+}
+.journeyEvidence {
+  background: #f0f6fd;
+  padding: 13px;
+  border-radius: 10px;
+  margin-bottom: 12px;
+}
+.journeyEvidence p {
+  margin: 5px 0;
+}
+.journeyStop {
+  position: relative;
+  display: grid;
+  width: 100%;
+  gap: 3px;
+  text-align: left;
+  justify-content: stretch;
+  border-bottom: 1px solid var(--line);
+  border-radius: 4px;
+  padding: 9px 5px;
+}
+.journeyStop small {
+  color: var(--muted);
+  font-weight: 550;
+}
+.journeyStop b {
+  position: absolute;
+  right: 4px;
+  top: 10px;
+  font-size: 11px;
+  color: #a6390f;
+}
+.logRow {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 3px;
+  padding: 9px 0;
+  border-top: 1px solid var(--line);
+}
+.logRow small {
+  color: var(--muted);
+}
+.journeySettings fieldset {
+  min-width: 0;
+  display: flex;
+  gap: 6px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+  padding: 10px;
+  margin: 10px 0;
+}
+.journeySettings legend {
+  font-weight: 750;
+}
+.journeySettings label {
+  min-width: 0;
+  flex: 1;
+  font-size: 12px;
+}
+.journeySettings input,
+.journeySettings select {
+  width: 100%;
+  border: 1px solid #9bb1bc;
+  border-radius: 6px;
+  padding: 4px;
+  min-height: 36px;
+  margin-top: 3px;
+}
+@media (max-width: 900px) {
+  .incident {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .journeyPanel {
+    max-height: none;
+  }
+  .journeyScroll {
+    overflow: visible;
+    padding: 8px 0;
+  }
+  .journeyStage {
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+    gap: 6px;
+    padding: 4px 0 8px;
+  }
+  .journeyStage > small,
+  .journeyKey {
+    font-size: 10px;
+  }
+  .journeyClock {
+    font-size: 12px;
+    gap: 6px;
+  }
+  .journeyWarning {
+    font-size: 11px;
+    padding: 6px;
+  }
+  .journeyKey {
+    padding: 7px;
+    gap: 4px 9px;
+  }
+  .journeyMap text {
+    font-size: 18px;
+  }
+  .journeyMap > svg {
+    max-height: 33dvh;
+  }
+  dialog:has(.incident) .sheet {
+    display: block;
+    padding: 0 12px 14px;
+  }
+  dialog:has(.incident) .sheetTitle {
+    margin: 6px 0;
+  }
+  dialog:has(.incident) h2 {
+    font-size: 17px;
+  }
+  .journeyTabs {
+    position: relative;
+  }
+}
+@media (max-height: 680px) {
+  .journeyStage {
+    position: static;
+  }
+}
+@media (max-width: 370px) {
+  .scene .tour {
+    font-size: 11px;
+    padding: 0 7px;
+  }
+  .scene .incidentLink {
+    left: 147px;
+    font-size: 11px;
+    padding: 0 6px;
+  }
+}
+.mapRegister {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  padding: 9px 11px;
+  background: #fffffff2;
+  border-radius: 9px;
+  box-shadow: var(--shadow);
+  font-size: 12px;
+}
+.mapRegister strong {
+  display: block;
+  margin-bottom: 4px;
+}
+.mapRegister button {
+  border-radius: 4px;
+  display: flex;
+  justify-content: space-between;
+  padding: 0 3px;
+  min-height: 25px;
+  gap: 15px;
+  width: 100%;
+  color: #485e6e;
+}
+.mapRegister button[data-status="Cese registrado"] {
+  color: #612991;
+  background: #eee3fb;
+}
+.mapRegister > div {
+  border-top: 1px solid var(--line);
+  padding-top: 6px;
+  margin-top: 4px;
+  font-weight: 650;
+}
+@media (max-width: 1050px) {
+  .mapRegister {
+    top: 5px;
+    left: 5px;
+    padding: 5px;
+    font-size: 10px;
+  }
+  .mapRegister button {
+    min-height: 19px;
+    gap: 6px;
+  }
+  .mapRegister > div {
+    font-size: 9px;
+    margin: 1px 0 0;
+    padding-top: 2px;
+  }
+}
+
+@media (max-width: 780px) {
+  .scene .incidentLink {
+    top: 10px;
+  }
+}
+@media (min-width: 371px) and (max-width: 780px) {
+  .scene .incidentLink {
+    left: 190px;
+    font-size: 12px;
+  }
+}
+@media (max-width: 430px) {
+  .mapRegister {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 46%;
+    gap: 2px;
+    padding: 4px;
+  }
+  .mapRegister strong,
+  .mapRegister > div {
+    grid-column: span 2;
+    margin: 0;
+  }
+  .mapRegister > div br {
+    display: none;
+  }
+  .mapRegister button {
+    display: grid;
+    justify-items: start;
+    min-height: 27px;
+    gap: 0;
+    font-size: 9px;
+  }
+}
