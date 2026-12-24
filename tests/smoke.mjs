@@ -96,10 +96,86 @@ try {
     await page.reload();
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
+    await inspectIrrigation(page, width);
     await page.context().setOffline(false);
     console.log("Passed including offline reload", width);
     await page.close();
   }
 } finally {
   await browser.close();
+}
+async function inspectIrrigation(page, width) {
+  await page.getByTitle("Capas", { exact: true }).click();
+  await page.getByLabel("Nombres", { exact: true }).uncheck();
+  await page.getByLabel("Áreas de riego y bocatomas").click();
+  const search = page.getByLabel("Buscar área o bocatoma");
+  await search.fill("las mercedes");
+  await page.getByRole("button", { name: /LAS MERCEDES · 191/ }).click();
+  await page.getByText("Operación sin verificar").waitFor();
+  await search.fill("1");
+  await page.getByRole("button", { name: /Área 1 · MELIPILLA/ }).click();
+  await page.getByText("Sin conexión documentada").waitFor();
+  await page.getByText("Registros de riego locales").click();
+  const file = page.getByLabel("Cargar registros locales");
+  const input = await page.evaluate(async () => {
+    const { release, canals } = await (await fetch("./data/basin.json")).json();
+    const { version } = await (await fetch("./data/irrigation.json")).json();
+    return {
+      release,
+      version,
+      records: [
+        {
+          area: 1,
+          canal: canals[0].id,
+          from: "2026-11-23",
+          until: "2026-12-23",
+          kind: "connection",
+          source: "https://example.org/private",
+        },
+      ],
+    };
+  });
+  await file.setInputFiles({
+    name: "record.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(JSON.stringify(input)),
+  });
+  await page.getByText("Entrega sin registro").waitFor();
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/irrigation" + width + ".png",
+    });
+  await page.getByRole("button", { name: "Compartir" }).click();
+  assert.doesNotMatch(
+    await page.getByLabel("Enlace a esta vista").inputValue(),
+    /private|example|area=|record/,
+  );
+  const url = await page.getByLabel("Enlace a esta vista").inputValue();
+  const params = new URLSearchParams(new URL(url).hash.slice(1));
+  assert.equal(params.get("irrigation"), input.version);
+  assert.equal(params.get("labels"), "false");
+  await page.keyboard.press("Escape");
+  await page
+    .getByRole("button", { name: "Rastrear canal aguas arriba" })
+    .click();
+  await page
+    .locator('button[aria-pressed="true"]')
+    .filter({ hasText: "Aguas arriba" })
+    .waitFor();
+  await page.goto(url);
+  await page.reload();
+  await page.getByLabel("Buscar área o bocatoma").waitFor();
+  await page.getByTitle("Capas", { exact: true }).click();
+  assert.equal(
+    await page.getByLabel("Nombres", { exact: true }).isChecked(),
+    false,
+  );
+  assert.equal(await page.getByText("Entrega sin registro").count(), 0);
+  await page.goto(url.replace(input.version, "outdated"));
+  await page.reload();
+  await page.getByText(/Versión de riego no disponible/).waitFor();
+  assert.equal(
+    await page.evaluate(() => document.documentElement.scrollWidth),
+    width,
+  );
 }

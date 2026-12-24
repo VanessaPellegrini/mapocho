@@ -304,7 +304,9 @@ export function Sharing({ url }: { url: string }) {
     <>
       <p>
         El enlace incluye la posición de la cámara, el tramo, el modo, la
-        dirección, la fecha y la versión de los datos.
+        dirección, la fecha, las capas y la versión de los datos. Revisá el
+        encuadre antes de copiarlo. Puede revelar la ubicación aunque se omitan
+        las búsquedas, el área elegida y los registros locales.
       </p>
       <input
         className="url"

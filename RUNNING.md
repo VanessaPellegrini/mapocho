@@ -44,12 +44,34 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 4. Search **Avenida Andrés Bello**. Street matching uses the first indexed segment of a name inside the local corridor. Verify the location visually. The selected water reach is unchanged. A shared camera can disclose a location even though query text is omitted.
 5. Choose **Recorrer la cuenca** to follow the mapped watercourse. The flight speed is illustrative. The initial San Francisco point falls downstream of the mine. No missing reach has been interpolated.
 
+## Inspect irrigation evidence
+
+Open **Capas → Áreas de riego y bocatomas**. Select a green area or square intake. Search by area number or intake name. CIREN polygons show irrigation areas. The hectares are the reported values, independent of the rendered geometry. The selected day uses the local civil date. The [DGA order](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/) appears from 19 December. Individual gate operation remains unresolved.
+
+For private service evidence, open **Registros de riego locales** and choose a JSON file of at most 1 MiB. Include no personal data. Files stay in browser memory until replaced, discarded or reloaded. Links to external sources open only on request. The share preview includes the camera, which may pinpoint a field. It omits the selection and file. See [ADR 0017](docs/adr/0017-irrigation-evidence.md).
+
+The following example uses fictional identifiers. Replace the two version values with the ones shown in the panel. Use the area ID from the inventory and a canal ID from the local `web/public/data/basin.json`. Include a source for every assertion.
+
+```json
+{
+  "release": "network-revision",
+  "version": "irrigation-revision",
+  "records": [
+    {"area": 123, "canal": "sample", "kind": "connection", "from": "2026-12-01", "until": "2026-12-22", "source": "https://example.org/service"},
+    {"area": 123, "canal": "sample", "kind": "delivered", "from": "2026-12-10", "until": "2026-12-10", "source": "https://example.org/log"}
+  ]
+}
+```
+
+Connection dates include both endpoints. Use equal dates for a daily delivery statement. Use `withheld` for an explicit record of no delivery. Missing statements leave delivery unknown. Conflicting records remain visible together. **Rastrear canal aguas arriba** opens the possible supply network for that canal. Files do not change public observations or establish water quality.
+
 ## Sources and limits
 
 | Source | Use and limits |
 | --- | --- |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/south-america/chile.html) | Directed river ways and local context under ODbL. Tiles near the network include roads, bridges, footprints, parks and fields. Names and geometry can change. |
 | [CNR / IDE Minagri](https://ide.minagri.gob.cl/descarga-de-capas-shp/aguas-continentales/) | [Canal inventory](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2). Match the declared source to a unique canal name. No inferred parcel deliveries or gate histories. |
+| [CIREN 2025](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_DE_RIEGO_CIREN/MapServer) | Layers 4 and 12. Features intersecting the WGS84 envelope from 71.35° W, 33.76° S to 70.38° W, 33.29° S. Projected to EPSG 32719. Verify usage terms before redistributing. |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
 | [DGA laboratory](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | Index of complete signed incident reports. Preserve their original scope. The panel lists reports for the incident across the basin. |
 | [SMA document, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
@@ -65,6 +87,7 @@ pnpm test
 pnpm parity
 python3 tests/data_test.py
 python3 tests/context_test.py
+python3 tests/irrigation_test.py
 node --experimental-strip-types tests/verify.mjs
 ```
 

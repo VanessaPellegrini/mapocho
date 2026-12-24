@@ -5,6 +5,7 @@ const files = [
   "index.html",
   "river.svg",
   "data/basin.json",
+  "data/irrigation.json",
   "data/height.bin",
   "data/context.json",
   "app.webmanifest",

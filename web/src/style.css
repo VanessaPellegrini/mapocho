@@ -823,3 +823,71 @@ select {
   padding: 6px;
   border-radius: 6px;
 }
+.irrigation {
+  display: grid;
+  gap: 12px;
+  overflow-wrap: anywhere;
+  line-height: 1.5;
+}
+.irrigation :is(p, h1, h2, small) {
+  margin: 0;
+}
+.irrigation h2 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.irrigation button {
+  justify-content: flex-start;
+  text-align: left;
+  white-space: normal;
+}
+.irrigation input {
+  min-width: 0;
+  width: 100%;
+  padding: 10px;
+  border-radius: 8px;
+  border: 1px solid #98afb8;
+}
+.irrigation details {
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+}
+.irrigation summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.irrigation details p {
+  margin: 10px 0;
+  font-size: 13px;
+}
+.irrigation strong {
+  display: block;
+  margin: 10px 0;
+  color: #734418;
+}
+.irrigation small {
+  color: var(--muted);
+}
+.legend.fields span:before {
+  background: #86b7a0;
+  border: 1px solid #256044;
+  height: 9px;
+  margin-bottom: 0;
+}
+.legend.fields span:nth-child(2):before {
+  background: #00604d;
+  width: 9px;
+}
+@media (max-width: 780px) {
+  .offline {
+    top: 57px;
+    left: 8px;
+    max-width: calc(100% - 236px);
+    font-size: 10px;
+    line-height: 1.2;
+    pointer-events: none;
+  }
+  .layerMenu {
+    z-index: 2;
+  }
+}
