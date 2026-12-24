@@ -1,0 +1,17 @@
+{
+  "kind": "routing",
+  "solver": "mix-delay-v1",
+  "seconds": 60,
+  "steps": 16,
+  "sources": [
+    {"node":"upper","m3_s":6,"kg_s":0.006,"pulse":[1,5]},
+    {"node":"junction","m3_s":4,"kg_s":0,"pulse":[0,16]}
+  ],
+  "links": [
+    {"from":"upper","to":"junction","lag":2,"allocation":"remainder","closed":[]},
+    {"from":"junction","to":"divider","lag":2,"allocation":{"share":0.25},"closed":[[5,7]]},
+    {"from":"junction","to":"river","lag":4,"allocation":"remainder","closed":[]},
+    {"from":"divider","to":"north","lag":1,"allocation":{"share":0.4},"closed":[]},
+    {"from":"divider","to":"south","lag":2,"allocation":"remainder","closed":[]}
+  ]
+}

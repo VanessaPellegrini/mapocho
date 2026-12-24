@@ -1,0 +1,1 @@
+{"kind":"transport","cells":12,"steps":30,"cell_metres":100,"seconds":30,"velocity":1,"dispersion":3,"load_kg":10,"diversion":0.25,"settling":0.001,"resuspension":0.0001,"infiltration":0.0001,"uptake":0.0002,"release":0.00001}

@@ -1,0 +1,1268 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Mapocho local API",
+    "version": "0.3.0",
+    "description": "The optional community service requires a local PostGIS database. Reviewed observations do not establish chemical exposure."
+  },
+  "paths": {
+    "/api/release": {
+      "get": {
+        "summary": "Identify the current release",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/reports": {
+      "get": {
+        "summary": "List complete incident report links",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/trace/{start}": {
+      "get": {
+        "summary": "Follow a reach or canal code",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "404": {
+            "description": "Unknown starting reach"
+          }
+        },
+        "parameters": [
+          {
+            "name": "start",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "in": "path"
+          },
+          {
+            "name": "upstream",
+            "required": true,
+            "schema": {
+              "type": "boolean"
+            },
+            "in": "query"
+          }
+        ]
+      }
+    },
+    "/api/experiment": {
+      "post": {
+        "summary": "Run an unvalidated synthetic experiment without persistence",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            }
+          },
+          "422": {
+            "description": "Invalid input or unstable step"
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": [
+                  "cells",
+                  "steps",
+                  "cell_metres",
+                  "seconds",
+                  "velocity",
+                  "dispersion",
+                  "load_kg",
+                  "diversion",
+                  "settling",
+                  "resuspension",
+                  "infiltration",
+                  "uptake",
+                  "release"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "cells": {
+                    "type": "integer"
+                  },
+                  "steps": {
+                    "type": "integer"
+                  },
+                  "cell_metres": {
+                    "type": "number"
+                  },
+                  "seconds": {
+                    "type": "number"
+                  },
+                  "velocity": {
+                    "type": "number"
+                  },
+                  "dispersion": {
+                    "type": "number"
+                  },
+                  "load_kg": {
+                    "type": "number"
+                  },
+                  "diversion": {
+                    "type": "number"
+                  },
+                  "settling": {
+                    "type": "number"
+                  },
+                  "resuspension": {
+                    "type": "number"
+                  },
+                  "infiltration": {
+                    "type": "number"
+                  },
+                  "uptake": {
+                    "type": "number"
+                  },
+                  "release": {
+                    "type": "number"
+                  }
+                }
+              },
+              "example": {
+                "cells": 12,
+                "steps": 30,
+                "cell_metres": 100,
+                "seconds": 30,
+                "velocity": 1,
+                "dispersion": 3,
+                "load_kg": 10,
+                "diversion": 0.25,
+                "settling": 0.001,
+                "resuspension": 0.0001,
+                "infiltration": 0.0001,
+                "uptake": 0.0002,
+                "release": 1e-05
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/community/published": {
+      "get": {
+        "summary": "Current observations for one date and reach, 50 per page",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Publication"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "parameters": [
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reach",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/community/changes": {
+      "get": {
+        "summary": "Latest revisions including withdrawals, 50 per page",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Publication"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "parameters": [
+          {
+            "name": "release",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "reach",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/community/history/{id}": {
+      "get": {
+        "summary": "Public revisions in order",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Publication"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ]
+      }
+    },
+    "/api/community/me": {
+      "get": {
+        "summary": "Identify this account",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Account"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "security": [
+          {
+            "access": []
+          }
+        ]
+      }
+    },
+    "/api/community/mine": {
+      "get": {
+        "summary": "Own submissions on this release, 50 per page",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PrivateStatus"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ]
+      }
+    },
+    "/api/community/review": {
+      "get": {
+        "summary": "Pending submissions from others, 50 per page",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/Pending"
+                  }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "parameters": [
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            }
+          }
+        ],
+        "security": [
+          {
+            "access": []
+          }
+        ]
+      }
+    },
+    "/api/community/submissions": {
+      "post": {
+        "summary": "Submit a private note with a retry key",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Draft"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/community/decisions": {
+      "post": {
+        "summary": "Moderate one revision with a coded rationale",
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Receipt"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "400 invalid fields, 401 invalid access, 403 insufficient role, 404 unavailable, 409 stale revision or release, 422 invalid JSON shape, 429 write quota, 503 unavailable database."
+          }
+        },
+        "security": [
+          {
+            "access": []
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Decision"
+              }
+            }
+          },
+          "required": true
+        }
+      }
+    },
+    "/api/routing": {
+      "post": {
+        "summary": "Route synthetic water and tracer pulses through delayed branches",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RoutingScenario"
+              },
+              "example": {
+                "solver": "mix-delay-v1",
+                "seconds": 60,
+                "steps": 16,
+                "sources": [
+                  {
+                    "node": "upper",
+                    "m3_s": 6,
+                    "kg_s": 0.006,
+                    "pulse": [
+                      1,
+                      5
+                    ]
+                  },
+                  {
+                    "node": "junction",
+                    "m3_s": 4,
+                    "kg_s": 0,
+                    "pulse": [
+                      0,
+                      16
+                    ]
+                  }
+                ],
+                "links": [
+                  {
+                    "from": "upper",
+                    "to": "junction",
+                    "lag": 2,
+                    "allocation": "remainder",
+                    "closed": []
+                  },
+                  {
+                    "from": "junction",
+                    "to": "divider",
+                    "lag": 2,
+                    "allocation": {
+                      "share": 0.25
+                    },
+                    "closed": [
+                      [
+                        5,
+                        7
+                      ]
+                    ]
+                  },
+                  {
+                    "from": "junction",
+                    "to": "river",
+                    "lag": 4,
+                    "allocation": "remainder",
+                    "closed": []
+                  },
+                  {
+                    "from": "divider",
+                    "to": "north",
+                    "lag": 1,
+                    "allocation": {
+                      "share": 0.4
+                    },
+                    "closed": []
+                  },
+                  {
+                    "from": "divider",
+                    "to": "south",
+                    "lag": 2,
+                    "allocation": "remainder",
+                    "closed": []
+                  }
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Complete synthetic run. Null concentration means no water. No inputs are stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RoutingRun"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Malformed JSON"
+          },
+          "413": {
+            "description": "Request exceeds 65536 bytes"
+          },
+          "422": {
+            "description": "Invalid grid, network, budget or parameters"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "access": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "Account": {
+        "type": "object",
+        "required": [
+          "id",
+          "role",
+          "origin"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "contributor",
+              "researcher",
+              "moderator",
+              "administrator"
+            ]
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "community",
+              "university",
+              "agency",
+              "operator",
+              "laboratory",
+              "organization"
+            ]
+          }
+        }
+      },
+      "Draft": {
+        "type": "object",
+        "required": [
+          "request",
+          "release",
+          "reach",
+          "date",
+          "category",
+          "note"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "request": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "release": {
+            "type": "string"
+          },
+          "reach": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "color",
+              "odor",
+              "low_flow",
+              "debris",
+              "gate_issue"
+            ]
+          },
+          "note": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          }
+        }
+      },
+      "Decision": {
+        "type": "object",
+        "required": [
+          "id",
+          "revision",
+          "category",
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "color",
+              "odor",
+              "low_flow",
+              "debris",
+              "gate_issue"
+            ]
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "correct",
+              "withdraw",
+              "reject"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "insufficient",
+              "duplicate",
+              "privacy",
+              "misclassified",
+              "unreliable"
+            ]
+          }
+        }
+      },
+      "Receipt": {
+        "type": "object",
+        "required": [
+          "id",
+          "status",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "published",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "PrivateStatus": {
+        "type": "object",
+        "required": [
+          "status",
+          "id",
+          "reach",
+          "date",
+          "category",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "published",
+              "rejected",
+              "withdrawn"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reach": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "color",
+              "odor",
+              "low_flow",
+              "debris",
+              "gate_issue"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Pending": {
+        "type": "object",
+        "required": [
+          "release",
+          "origin",
+          "note",
+          "id",
+          "reach",
+          "date",
+          "category",
+          "revision"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "release": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "community",
+              "university",
+              "agency",
+              "operator",
+              "laboratory",
+              "organization"
+            ]
+          },
+          "note": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reach": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "color",
+              "odor",
+              "low_flow",
+              "debris",
+              "gate_issue"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      },
+      "Publication": {
+        "type": "object",
+        "required": [
+          "release",
+          "origin",
+          "issued",
+          "id",
+          "reach",
+          "date",
+          "category",
+          "revision",
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "release": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "community",
+              "university",
+              "agency",
+              "operator",
+              "laboratory",
+              "organization"
+            ]
+          },
+          "issued": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reach": {
+            "type": "string"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "color",
+              "odor",
+              "low_flow",
+              "debris",
+              "gate_issue"
+            ]
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "approve",
+              "correct",
+              "withdraw",
+              "reject"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "reviewed",
+              "insufficient",
+              "duplicate",
+              "privacy",
+              "misclassified",
+              "unreliable"
+            ]
+          }
+        }
+      },
+      "RoutingScenario": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "solver",
+          "seconds",
+          "steps",
+          "sources",
+          "links"
+        ],
+        "properties": {
+          "solver": {
+            "const": "mix-delay-v1"
+          },
+          "seconds": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 3600
+          },
+          "steps": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 720
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "node",
+                "m3_s",
+                "kg_s",
+                "pulse"
+              ],
+              "properties": {
+                "node": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "m3_s": {
+                  "type": "number",
+                  "minimum": 1e-06,
+                  "maximum": 1000000
+                },
+                "kg_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 1000000
+                },
+                "pulse": {
+                  "type": "array",
+                  "items": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 720
+                  },
+                  "minItems": 2,
+                  "maxItems": 2,
+                  "description": "First step included, last excluded. Start must precede end and end cannot exceed steps."
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 32
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "from",
+                "to",
+                "lag",
+                "allocation",
+                "closed"
+              ],
+              "properties": {
+                "from": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "to": {
+                  "type": "string",
+                  "pattern": "^[A-Za-z0-9_-]{1,64}$"
+                },
+                "lag": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 720
+                },
+                "allocation": {
+                  "oneOf": [
+                    {
+                      "const": "remainder"
+                    },
+                    {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "share"
+                      ],
+                      "properties": {
+                        "share": {
+                          "type": "number",
+                          "minimum": 0,
+                          "maximum": 1
+                        }
+                      }
+                    }
+                  ]
+                },
+                "closed": {
+                  "type": "array",
+                  "items": {
+                    "type": "array",
+                    "items": {
+                      "type": "integer",
+                      "minimum": 0,
+                      "maximum": 720
+                    },
+                    "minItems": 2,
+                    "maxItems": 2,
+                    "description": "First step included, last excluded. Start must precede end and end cannot exceed steps."
+                  },
+                  "minItems": 0,
+                  "maxItems": 32
+                }
+              }
+            },
+            "minItems": 1,
+            "maxItems": 512
+          }
+        },
+        "description": "Acyclic network of up to 512 nodes and 512 links. Nodes times steps must be at most 69120 and links times steps at most 92160. Supply every root. Provide exactly one always-open remainder link at each split. Sum of shares at a node must not exceed one. Lag and gate schedules use step indices."
+      },
+      "RoutingRun": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "solver",
+          "version",
+          "input_sha256",
+          "output_sha256",
+          "tolerance",
+          "balance",
+          "nodes"
+        ],
+        "properties": {
+          "solver": {
+            "const": "mix-delay-v1"
+          },
+          "version": {
+            "type": "string"
+          },
+          "input_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "output_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "tolerance": {
+            "type": "number"
+          },
+          "balance": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "input",
+              "out",
+              "transit",
+              "error"
+            ],
+            "properties": {
+              "input": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "out": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "transit": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              },
+              "error": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "m3",
+                  "kg"
+                ],
+                "properties": {
+                  "m3": {
+                    "type": "number"
+                  },
+                  "kg": {
+                    "type": "number"
+                  }
+                }
+              }
+            }
+          },
+          "nodes": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "outlet",
+                "total",
+                "series"
+              ],
+              "properties": {
+                "outlet": {
+                  "type": "boolean"
+                },
+                "total": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "m3",
+                    "kg"
+                  ],
+                  "properties": {
+                    "m3": {
+                      "type": "number"
+                    },
+                    "kg": {
+                      "type": "number"
+                    }
+                  }
+                },
+                "series": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "additionalProperties": false,
+                    "required": [
+                      "m3_s",
+                      "kg",
+                      "mg_l"
+                    ],
+                    "properties": {
+                      "m3_s": {
+                        "type": "number"
+                      },
+                      "kg": {
+                        "type": "number"
+                      },
+                      "mg_l": {
+                        "type": [
+                          "number",
+                          "null"
+                        ]
+                      }
+                    }
+                  },
+                  "minItems": 1,
+                  "maxItems": 720
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
