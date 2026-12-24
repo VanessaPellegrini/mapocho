@@ -1,4 +1,3 @@
-import { showRiverFlow } from "./Playback";
 import { Supply, waterSource } from "./Supply";
 import { Baseline } from "./Baseline";
 import { Routing } from "./Routing";
@@ -609,14 +608,6 @@ export function Timeline({
   }, [play, index, setDate, note]);
   return (
     <div className="timeline">
-      {play && (
-        <div className="dayNote">
-          <strong>{note ?? "Sin muestras en la cronología"}</strong>
-          {showRiverFlow && (
-            <span>Sentido ilustrativo del río · Sin tiempos de viaje</span>
-          )}
-        </div>
-      )}
       <button
         aria-label={play ? "Pausar" : "Reproducir"}
         onClick={() => {

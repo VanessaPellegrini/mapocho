@@ -95,6 +95,20 @@ try {
           Math.min(scene.width / 780, scene.height / 570) *
           Number(params.get("k"));
       assert.ok(space - radius > controls.y + controls.height);
+      await page.mouse.click(
+        scene.x + scene.width / 2,
+        scene.y +
+          scene.height / 2 +
+          0.55 *
+            Math.min(scene.width / 780, scene.height / 570) *
+            Number(params.get("k")),
+      );
+      const samples = page.getByRole("dialog", {
+        name: "Muestras de la cuenca",
+      });
+      await samples.getByText("P2 · San Francisco", { exact: true }).waitFor();
+      await samples.getByText("6,34", { exact: true }).waitFor();
+      await page.keyboard.press("Escape");
     }
     if (process.env.SHOTS)
       await page.screenshot({

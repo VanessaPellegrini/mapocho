@@ -92,7 +92,7 @@ export const labels: Record<string, string> = {
   CE: "Conductividad",
   pH: "pH",
 };
-function Results({
+export function Results({
   station,
   record,
 }: {

@@ -1,4 +1,10 @@
-import { FlowButton, Playback } from "./Playback";
+import {
+  FlowButton,
+  Playback,
+  showRiverFlow,
+  hitSamples,
+  type SampleMark,
+} from "./Playback";
 import type { Layers as LayerOptions } from "./session";
 import { fields, intakes, inspect } from "./fields";
 import type { Irrigation } from "./IrrigationView";
@@ -22,9 +28,11 @@ import {
   type View,
 } from "./terrain";
 import { overlay, type Overlay } from "./overlay";
-import type { Trace } from "./model";
+import type { SampleEntry, Trace } from "./model";
 export const overview: Camera = { x: 500, y: 386, k: 1, angle: 0, tilt: 0.53 };
 type Props = {
+  samples: SampleEntry[];
+  openSamples: (ids: string[]) => void;
   play: boolean;
   date: string;
   options: LayerOptions;
@@ -145,6 +153,8 @@ function zoom(k: number) {
   return Math.min(80, Math.max(0.85, k));
 }
 export function BasinMap({
+  samples,
+  openSamples,
   play,
   date,
   options,
@@ -160,6 +170,7 @@ export function BasinMap({
   const canvas = useRef<HTMLCanvasElement>(null);
   const { w, h } = useSize(canvas),
     { surface, gpu, base } = useTerrain(terrain);
+  const marks = useRef<SampleMark[]>([]);
   const hits = useRef(new Map<string, Path2D>());
   const { channels, labels, coverage } = options;
   const [menu, toggle] = useState(false);
@@ -188,6 +199,7 @@ export function BasinMap({
           trace,
           channels,
           labels,
+          showSites: options.samples !== "hidden",
           coverage: coverage && !layer.enabled,
         },
         tiles.wanted,
@@ -202,6 +214,7 @@ export function BasinMap({
     h,
     trace,
     coverage,
+    options.samples,
     channels,
     labels,
     mode,
@@ -237,19 +250,13 @@ export function BasinMap({
       return;
     const target = event.currentTarget,
       rect = target.getBoundingClientRect();
-    if (layer.enabled)
-      return inspect(
-        target.getContext("2d")!,
-        layer,
-        event.clientX - rect.left,
-        event.clientY - rect.top,
-      );
-    const hit = pickLine(
-      target.getContext("2d")!,
-      hits.current,
-      event.clientX - rect.left,
-      event.clientY - rect.top,
-    );
+    const ctx = target.getContext("2d")!;
+    const x = event.clientX - rect.left,
+      y = event.clientY - rect.top;
+    const found = hitSamples(ctx, marks.current, x, y);
+    if (found.length) return openSamples(found);
+    if (layer.enabled) return inspect(ctx, layer, x, y);
+    const hit = pickLine(ctx, hits.current, x, y);
     if (hit) pick(hit);
   }
   return (
@@ -277,12 +284,14 @@ export function BasinMap({
         onPointerUp={choose}
         onWheel={(e) => resize(Math.exp(-e.deltaY * 0.0015))}
       />
-      {play && (
+      {(options.samples !== "hidden" || (play && showRiverFlow)) && (
         <Playback
+          play={play}
+          marks={marks}
+          samples={samples}
           paused={flowPaused || reducedMotion}
           terrain={terrain}
           view={{ w, h, scale, cam: effective }}
-          date={date}
           channels={channels}
         />
       )}
@@ -356,7 +365,12 @@ export function BasinMap({
               checked={coverage}
               disabled={layer.enabled}
               onChange={() =>
-                setOptions({ ...options, channels: true, coverage: !coverage })
+                setOptions({
+                  ...options,
+                  channels: true,
+                  coverage: !coverage,
+                  samples: "daily",
+                })
               }
             />{" "}
             Muestras por canal

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { overview } from "./Map";
-import { readView, type Basin } from "./model";
+import { readView, sampleMode, type SampleMode, type Basin } from "./model";
 import type { Camera } from "./terrain";
 export const dates = Array.from({ length: 31 }, (_, index) =>
   new Date(Date.UTC(2026, 10, 23 + index)).toISOString().slice(0, 10),
@@ -27,11 +27,14 @@ export function restore(basin: Basin) {
   const initial = readView(location.hash, basin.release);
   const p = new URLSearchParams(initial.stale ? "" : location.hash.slice(1));
   const date = p.get("date") || "";
+  const coverage =
+    p.get("coverage") === "true" && p.get("channels") !== "false";
+  const samples = sampleMode(p.get("samples"));
   return {
     ...initial,
     irrigation: p.get("irrigation"),
     layers: {
-      coverage: p.get("coverage") === "true" && p.get("channels") !== "false",
+      ...sampleLayers(samples, coverage),
       channels: p.get("channels") !== "false",
       labels: p.get("labels") !== "false",
     },
@@ -47,7 +50,20 @@ export function restore(basin: Basin) {
     },
   };
 }
-export type Layers = { coverage: boolean; channels: boolean; labels: boolean };
+function sampleLayers(
+  samples: SampleMode,
+  coverage: boolean,
+): Pick<Layers, "samples" | "coverage"> {
+  if (coverage && samples !== "hidden")
+    return { samples: "daily", coverage: true };
+  return { samples, coverage: false };
+}
+export type Layers = {
+  samples: SampleMode;
+  coverage: boolean;
+  channels: boolean;
+  labels: boolean;
+};
 export function share(
   release: string,
   reach: string,
@@ -67,6 +83,7 @@ export function share(
     science: String(science),
     channels: String(layers.channels),
     coverage: String(layers.coverage),
+    samples: layers.samples,
     labels: String(layers.labels),
   });
   if (irrigation) p.set("irrigation", irrigation);

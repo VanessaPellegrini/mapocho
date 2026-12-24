@@ -24,15 +24,17 @@ export interface Overlay {
   terrain: Terrain;
   trace: Trace;
   selected: string;
+  showSites: boolean;
   coverage: boolean;
   channels: boolean;
   labels: boolean;
 }
 type Context = CanvasRenderingContext2D;
-function locate({ view, terrain }: Overlay, p: Point) {
+type Projection = Pick<Overlay, "view" | "terrain">;
+function locate({ view, terrain }: Projection, p: Point) {
   return project(view, p[0], p[1], elevation(terrain, p));
 }
-export function pathFor(reach: Reach, state: Overlay) {
+export function pathFor(reach: Reach, state: Projection) {
   const path = new Path2D();
   for (const line of reach.lines) {
     path.moveTo(...locate(state, line[0]));
@@ -108,7 +110,7 @@ export function overlay(ctx: Context, state: Overlay) {
     : undefined;
   for (const r of visible) hits.set(r.id, drawLine(ctx, state, r, samples));
   if (state.labels) labels(ctx, state);
-  markSites(ctx, state);
+  if (state.showSites) markSites(ctx, state);
   return hits;
 }
 

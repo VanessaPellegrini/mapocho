@@ -341,6 +341,7 @@ canvas:active {
   border-top: 1px solid var(--line);
 }
 .layerMenu {
+  z-index: 2;
   right: 70px;
   top: 175px;
   padding: 16px;
@@ -576,7 +577,7 @@ select {
     border-top: 1px solid var(--line);
   }
   aside.expanded {
-    max-height: 52dvh;
+    max-height: min(52dvh, max(30dvh, 100dvh - 402px));
   }
   .grip {
     display: flex;
@@ -817,8 +818,9 @@ select {
 
 .detailStatus {
   position: absolute;
-  bottom: 170px;
-  right: 14px;
+  top: 103px;
+  left: 8px;
+  pointer-events: none;
   background: white;
   padding: 6px;
   border-radius: 6px;
@@ -1409,41 +1411,128 @@ select {
   inset: 0;
   pointer-events: none;
 }
-.dayNote {
-  display: grid;
-  gap: 3px;
+.sampleBar {
   position: absolute;
-  left: 0;
-  bottom: calc(100% + 74px);
-  max-width: 100%;
-  padding: 9px 13px;
-  background: #103949f5;
-  color: white;
+  right: 20px;
+  bottom: 170px;
+  display: flex;
+  max-width: calc(100% - 40px);
+  background: white;
   box-shadow: var(--shadow);
-  border-radius: 10px;
+  border-radius: 11px;
   font-size: 13px;
-  pointer-events: none;
 }
-.dayNote span {
+.sampleBar label {
+  flex: none;
+  display: grid;
+  padding: 6px 10px;
+  gap: 2px;
+  font-weight: 750;
+}
+.sampleBar label span {
   font-size: 11px;
-  color: #b8f8eb;
+  color: #6634a5;
 }
-@media (min-width: 781px) {
-  .dayNote {
-    left: auto;
-    right: 0;
-  }
+.sampleBar label svg {
+  width: 15px;
+  height: 15px;
+}
+.sampleBar select {
+  padding: 0;
+  min-height: 26px;
+  width: auto;
+  border: none;
+  cursor: pointer;
+  background: white;
+}
+.sampleBar button {
+  padding: 8px 12px;
+  color: white;
+  background: #103949;
+  border-radius: 0 11px 11px 0;
+  white-space: normal;
+  text-align: left;
+  justify-content: space-between;
+}
+.sampleBar button:enabled:hover {
+  background: #1b5061;
+}
+.sampleBar small {
+  display: block;
+  color: #b8f8eb;
+  margin-bottom: 2px;
+}
+.sampleAge::before {
+  content: " · ";
+}
+.sampleBar .directionKey {
+  position: absolute;
+  right: 0;
+  bottom: 100%;
+  padding: 4px 9px;
+  border-radius: 7px;
+  background: #103949;
+}
+.sampleList details {
+  border-top: 1px solid var(--line);
+  padding: 10px 0;
+}
+.sampleList summary {
+  font-weight: 750;
+  cursor: pointer;
+}
+.sampleList summary small {
+  display: block;
+  padding-left: 16px;
+  color: var(--muted);
+}
+.sampleList .newest summary {
+  color: #6634a5;
 }
 @media (max-width: 1050px) {
-  .dayNote { bottom: calc(100% + 106px); }
+  .sampleBar {
+    bottom: 208px;
+  }
 }
 @media (max-width: 780px) {
-  .dayNote {
+  .sampleBar {
     font-size: 11px;
-    bottom: calc(100% + 78px);
-    padding: 6px 9px;
+    bottom: 130px;
+    right: 8px;
+    max-width: calc(100% - 16px);
   }
-  .dayNote span { font-size: 10px; }
+  .sampleBar button {
+    padding: 6px 8px;
+  }
+  .sampleBar label {
+    font-size: 12px;
+    padding: 5px 8px;
+  }
+  .sampleBar small {
+    font-size: 10px;
+  }
+  .expanded + .scene .sampleBar {
+    width: 112px;
+    bottom: 146px;
+    flex-direction: column;
+  }
+  .expanded + .scene .sampleBar button {
+    border-radius: 0 0 11px 11px;
+    padding: 5px 7px;
+    gap: 0;
+  }
+  .expanded + .scene .sampleAge {
+    display: block;
+  }
+  .expanded + .scene .sampleAge::before,
+  .expanded + .scene .sampleBar button:enabled strong {
+    display: none;
+  }
+}
+@media (max-height: 620px) {
+  .sampleBar {
+    bottom: 110px;
+  }
 }
 .maptools .flowButton {
   color: var(--blue);

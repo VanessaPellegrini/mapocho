@@ -50,7 +50,15 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 
 ## Play the calendar
 
-Use **Reproducir** beside the date. The default build omits river arrows and their controls. A note shows the available samples for each day across the basin. Purple marks identify field observations on 1 December and name-matched canals on 21 December when the canal layer is visible. Gaps carry no inference about water quality. **Pausar** holds the date. Dragging the slider stops playback. At the last date, play starts again from 23 November.
+Use **Reproducir** beside the date. **Pausar** holds the date. Dragging the slider stops playback. At the last date, play starts again from 23 November. The default build omits river arrows and their controls.
+
+Choose a mode in **Muestras**. Shared views retain the mode and date.
+
+- **Acumulado** starts selected. Samples stay visible after collection, including when paused. Rewind to remove later observations. Stronger violet marks the latest collection date. Earlier marks fade.
+- **Diario** shows only samples collected on the selected date.
+- **Oculto** hides the sample marks and summary. Reach details and reports remain available.
+
+Select the summary to pause and open the list with original dates, ages at the selected date, values and sources. Select a mark to inspect matching records. The three field points have coordinates. Three canals match by name when the canal layer is visible. San Enrique and the unassigned Mallarauco station remain in the list. A historical reading describes its sampling date and location only. See [ADR 0034](docs/adr/0034-sample-history.md).
 
 To restore the optional direction illustration, build with `VITE_SHOW_RIVER_FLOW=true pnpm build`. Use the same environment variable when running `node tests/playback.mjs` against that build. The arrows illustrate direction independently of time. **Pausar flujo** and **Reanudar flujo** operate on those arrows alone. Reduced motion keeps them static and hides the control. See [ADR 0033](docs/adr/0033-opt-in-river-flow.md).
 
@@ -88,7 +96,7 @@ Select a reach and open **Probar otra red sintética**. Download its worksheet, 
 
 Open **Recorrer la cuenca → Muestras de canales · ACHIPIA**. Choose an ANAM station and compare the two rounds from 21 December. The clock distinguishes the retrospective sample day from the document date of 22 December. Times follow the report. The link on each time opens the relevant table. **Contrastar el modelo de ACHIPIA** shows observed minus median for the shared morning prediction. The two sites were sampled at different times. This is a check of the published table, with no validation of the Mapocho simulator.
 
-**Ver canal** selects the sampling day and enables **Capas → Muestras por canal**. Solid purple lines indicate name associations. Dashed lines indicate missing observations on that day. Turn off the irrigation layer to inspect coverage. The tested extract has 395 connected canals, including 24 direct origins on the Mapocho. Three roots match station names. MAL remains unassigned. The coverage download includes the selected date, source revision, both rounds, units and the canal inventory without geometry. Values are decimal strings. A leading less-than sign preserves a reported bound. See [ADR 0022](docs/adr/0022-channel-monitoring.md).
+**Ver canal** selects the sampling day and enables **Capas → Muestras por canal**. This layer uses **Diario**. Selecting **Acumulado** or **Oculto** disables it. Solid purple lines indicate name associations. Dashed lines indicate missing observations on that day. Turn off the irrigation layer to inspect coverage. The tested extract has 395 connected canals, including 24 direct origins on the Mapocho. Three roots match station names. MAL remains unassigned. The coverage download includes the selected date, source revision, both rounds, units and the canal inventory without geometry. Values are decimal strings. A leading less-than sign preserves a reported bound. See [ADR 0022](docs/adr/0022-channel-monitoring.md).
 
 ## Review dated observations
 

@@ -22,8 +22,17 @@ async function expectPurpleMark(page) {
         pixels[i + 1] === 52 &&
         pixels[i + 2] === 165 &&
         pixels[i + 3] === 255
-      )
-        return true;
+      ) {
+        const rect = canvas.getBoundingClientRect();
+        const pixel = i / 4;
+        return [
+          rect.left +
+            (((pixel % canvas.width) + 0.5) * rect.width) / canvas.width,
+          rect.top +
+            ((Math.floor(pixel / canvas.width) + 0.5) * rect.height) /
+              canvas.height,
+        ];
+      }
     }
     return false;
   });
@@ -31,6 +40,7 @@ async function expectPurpleMark(page) {
     marked,
     "A day with mapped evidence should mark an observed location or named canal",
   );
+  return marked;
 }
 
 async function pauseFlow(page) {
@@ -107,6 +117,96 @@ async function expectRiverFlow(page, start, reduced) {
   } else await pauseFlow(page);
 }
 
+async function sampleControls(page) {
+  const mode = page.getByLabel("Mostrar muestras");
+  const slider = page.getByLabel("Fecha de consulta");
+  const button = page.getByRole("button", {
+    name: "Ver muestras de la cuenca",
+  });
+  const dialog = page.getByRole("dialog", { name: "Muestras de la cuenca" });
+  const layer = page.locator(".flowArrows");
+  assert.equal(await mode.inputValue(), "cumulative");
+  const historicalInk = await layer.evaluate((c) => {
+    const data = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let max = 0;
+    for (let i = 3; i < data.length; i += 4) max = Math.max(max, data[i]);
+    return max;
+  });
+  assert.ok(
+    historicalInk > 0 && historicalInk < 255,
+    "Older mapped samples stay visible but fade when the latest reading is unmapped",
+  );
+  await button.click();
+  await dialog.getByText("Mallarauco", { exact: true }).waitFor();
+  await dialog.getByText("Hace 22 días", { exact: true }).first().waitFor();
+  await dialog.getByText("Las Mercedes", { exact: true }).click();
+  await dialog.getByText("4,032", { exact: true }).waitFor();
+  await dialog.getByText("2,495", { exact: true }).waitFor();
+  await page.keyboard.press("Escape");
+  await slider.fill("9");
+  await page.clock.runFor(80);
+  await button.click();
+  assert.equal(
+    await dialog.getByText("Las Mercedes", { exact: true }).count(),
+    0,
+  );
+  assert.equal(await dialog.getByText(/0,95 mg/).count(), 0);
+  await dialog.getByText("Hace 1 día", { exact: true }).first().waitFor();
+  await page.keyboard.press("Escape");
+  await mode.selectOption("daily");
+  await page.getByText(/Sin muestras en la cronología/).waitFor();
+  await page.clock.runFor(60);
+  assert.ok(
+    await layer.evaluate(
+      (c) =>
+        !c
+          .getContext("2d")
+          .getImageData(0, 0, c.width, c.height)
+          .data.some(Boolean),
+    ),
+  );
+  await slider.fill("28");
+  await page.clock.runFor(80);
+  const channel = await expectPurpleMark(page);
+  await page.mouse.click(...channel);
+  await dialog
+    .getByText(/Coincidencia por nombre/)
+    .first()
+    .waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByTitle("Capas").click();
+  const coverage = page.getByLabel("Muestras por canal");
+  await coverage.check();
+  await page.getByTitle("Capas").click();
+  await mode.selectOption("hidden");
+  await page.getByTitle("Capas").click();
+  assert.equal(await coverage.isChecked(), false);
+  await page.getByTitle("Capas").click();
+  assert.equal(await button.count(), 0);
+  assert.equal(await layer.count(), 0);
+  await page.getByRole("button", { name: "Compartir" }).click();
+  const shared = await page.getByLabel("Enlace a esta vista").inputValue();
+  assert.equal(
+    new URLSearchParams(new URL(shared).hash.slice(1)).get("samples"),
+    "hidden",
+  );
+  await page.keyboard.press("Escape");
+  const restored = await browser.newPage({ viewport: page.viewportSize() });
+  await restored.goto(shared);
+  await restored.waitForSelector("[data-ready=true]");
+  assert.equal(
+    await restored.getByLabel("Mostrar muestras").inputValue(),
+    "hidden",
+  );
+  assert.equal(
+    await restored.getByLabel("Fecha de consulta").inputValue(),
+    "28",
+  );
+  await restored.close();
+  await mode.selectOption("cumulative");
+  await slider.fill("30");
+}
+
 async function timeline(page, reduced) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const slider = page.getByLabel("Fecha de consulta");
@@ -125,7 +225,7 @@ async function timeline(page, reduced) {
     await expectRiverFlow(page, start, reduced);
   else await expectStaticCalendar(page, start);
   assert.equal(await slider.inputValue(), "1");
-  await page.getByText(/Sin muestras en la cronología/).waitFor();
+  await page.getByText(/Hace 1 día/).waitFor();
   await button("Pausar").click();
   await page.clock.runFor(1000);
   assert.equal(await slider.inputValue(), "1");
@@ -134,6 +234,20 @@ async function timeline(page, reduced) {
   await button("Reproducir").click();
   await page.clock.runFor(100);
   await page.getByText(/Los Bronces · Inspección y muestras de pH/).waitFor();
+  const point = await expectPurpleMark(page);
+  await page.mouse.click(...point);
+  const samples = page.getByRole("dialog", { name: "Muestras de la cuenca" });
+  await samples
+    .getByText(/pH de terreno/)
+    .first()
+    .waitFor();
+  await samples.getByRole("link", { name: /SMA/ }).first().waitFor();
+  await page.keyboard.press("Escape");
+  await page.clock.runFor(2200);
+  assert.equal(await slider.inputValue(), "8");
+  await button("Reproducir").click();
+  await page.clock.runFor(2180);
+  assert.equal(await slider.inputValue(), "9");
   await expectPurpleMark(page);
   await slider.fill("28");
   await button("Reproducir").click();
@@ -184,6 +298,7 @@ try {
       await page.getByTitle("Cambiar relieve").click();
       await page.getByText("2D", { exact: true }).waitFor();
     }
+    await sampleControls(page);
     await timeline(page, reduced);
     await replayFlight(page);
     console.log("Calendar and flight replay passed", width, { reduced });
