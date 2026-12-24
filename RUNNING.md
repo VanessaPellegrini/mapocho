@@ -15,7 +15,7 @@ pnpm build
 cargo run --locked --features server --bin explorer
 ```
 
-Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. The default build serves anonymous snapshot reads and local calculations. Follow the [optional review setup](COMMUNITY.md) for authenticated submissions, private moderation and a public revision log. External hosting requires separate access and traffic controls.
+Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. The default build serves anonymous snapshot reads and local calculations. The default interface hides **Aportes**. Follow the [optional review setup](COMMUNITY.md) for authenticated submissions, private moderation and a public revision log. External hosting requires separate access and traffic controls.
 
 The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in the tested snapshot), elevation tiles, the irrigation inventory, an ACHIPIA report and a DGA report index. Allow several GB of free space for dependencies and working files. Downloaded inputs stay in `target/sources`. To create a new snapshot without deleting the previous inputs, run `pnpm data --cache target/sources-next`. Verify it before rebuilding. Archive the previous build separately if you need to replay its links. Local caches are not a long-term archive.
 
@@ -204,7 +204,7 @@ uv run --no-project --with pypdf==6.21.4 python tests/monitoring_test.py
 node --experimental-strip-types tests/verify.mjs
 ```
 
-With the built server running, use the following checks. The smoke suite expects a local Chrome installation. Set `GPU=1` to require a WebGPU adapter and exercise switching between views.
+With the built server running, use the following checks. The smoke suite expects the default build with **Aportes** hidden and a local Chrome installation. Set `GPU=1` to require a WebGPU adapter and exercise switching between views.
 
 ```sh
 cargo build --locked --bin mapocho

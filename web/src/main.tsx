@@ -41,6 +41,7 @@ import { bounds, type Basin, type Trace } from "./model";
 import { engine, restore, share, useRequest } from "./session";
 import type { Terrain } from "./terrain";
 const root = createRoot(document.getElementById("root")!);
+const showCommunity = import.meta.env.VITE_SHOW_COMMUNITY === "true";
 const titles = {
   search: "Buscar tramo",
   lab: "Laboratorio",
@@ -212,13 +213,15 @@ function App({ terrain }: { terrain: Terrain }) {
             <FlaskConical />
             <span>Laboratorio</span>
           </button>
-          <button
-            aria-label="Aportes"
-            title="Aportes"
-            onClick={() => show("community")}
-          >
-            <MessageSquarePlus />
-          </button>
+          {showCommunity && (
+            <button
+              aria-label="Aportes"
+              title="Aportes"
+              onClick={() => show("community")}
+            >
+              <MessageSquarePlus />
+            </button>
+          )}
           <button onClick={() => show("about")} aria-label="Acerca del mapa">
             <Info />
           </button>
@@ -354,7 +357,7 @@ function App({ terrain }: { terrain: Terrain }) {
               }}
             />
           )}
-          {panel === "community" && (
+          {showCommunity && panel === "community" && (
             <CommunityPanel
               scope={{ reach: reach.id, date, release: basin.release }}
               items={items}
