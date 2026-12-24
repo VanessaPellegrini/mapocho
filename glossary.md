@@ -19,6 +19,8 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Tramo | Reach | Directed segment between junctions or controls in a particular network version. |
 | Nodo | Node | A junction, control or endpoint in the hydraulic graph. Crossing lines need evidence of a physical connection. |
 | Caudal | Discharge | Volume passing a section per unit time, typically m³/s. Velocity is distance per unit time. |
+| Polígono de riego | Irrigation polygon | A mapped irrigation area. Geometry alone does not identify the supplying canal, a property boundary or a delivery. |
+| Registro de entrega | Delivery record | A dated statement about whether a canal supplied a specific area. Independent sources may disagree. |
 | Área de riego | Irrigation service area | Land a distribution system can supply according to a cited record. Actual irrigation needs evidence of delivery. |
 | Predio | Parcel | Land unit linked to a service area or delivery point when supported by evidence. No owner identity is needed. |
 | Desembocadura | Mouth | Endpoint of a river. The Mapocho joins the Maipo. The Maipo reaches the Pacific. |
@@ -40,6 +42,7 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Línea de base | Baseline | Historical observations comparable in place, method, season and flow. Record gaps and changes in coverage. |
 | Afectación | Impact | A documented change to a receptor. A route, an exceedance or a modeled plume alone cannot establish harm or attribution. |
 | Fecha de observación | Observation time | When sampling or an operational event occurred. May be an interval or a date of limited precision. |
+| Fecha del documento | Document date | The date printed by the author or issuing body. The document may cite earlier samples and reach the public later. |
 | Fecha de publicación | Publication time | When the source made a record or revision available. |
 | Fecha de incorporación | Ingestion time | When Mapocho first recorded a specific revision. |
 | Procedencia | Provenance | Source, attribution, version, rights, transformations and review history needed to trace a claim. |

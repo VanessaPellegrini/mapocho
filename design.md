@@ -12,6 +12,12 @@ Start at documented discharge locations in the Los Bronces area. Follow the San 
 
 Follow irrigation intakes, main canals, smaller branches and delivery points down to parcels where records support the connection. Start with surface water and irrigation. Track groundwater, soils, crops, drinking water, wildlife, wetlands, potential human exposure and economic impact as distinct research questions. Each needs evidence appropriate to the receptor.
 
+## Implemented boundaries
+
+The [operator guide](https://github.com/VanessaPellegrini/mapocho/blob/859367367b6e75f311087b1c9909c8dbb77f0d1b/RUNNING.md) describes the current build. The local viewer can inspect irrigation polygons and intakes. A private file can supply dated service records. The public network retains its original candidate links. A shared view restores public layers with version checks and omits local files.
+
+The path query keeps parallel gates and partitions travel windows. Public map routes remain structural without verified gate logs. The quality query reconstructs document revisions and checks method, use and limit compatibility in a fictional case. San Enrique observations retain their individual source dates and have no assigned risk class. See decisions 0015 through 0019 in the [index](docs/adr/README.md).
+
 ## Worked example
 
 **Synthetic fixture.** A river flows west from A to J and onward to B. A tributary joins at J. Gate G diverts some flow from J into canal C. A delivery record links C to field F. An unrelated pipe passes under C on its way to field P.
