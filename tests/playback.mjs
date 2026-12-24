@@ -66,6 +66,47 @@ async function pauseFlow(page) {
   await pause.waitFor();
 }
 
+async function expectStaticCalendar(page, start) {
+  assert.ok(
+    (await frame(page)) === start,
+    "Default playback should not animate the river",
+  );
+  assert.equal(
+    await page
+      .getByRole("button", { name: /Pausar flujo|Reanudar flujo/ })
+      .count(),
+    0,
+  );
+  assert.equal(await page.getByText(/Sentido ilustrativo/).count(), 0);
+  const empty = await page.locator(".flowArrows").evaluate((canvas) => {
+    const ctx = canvas.getContext("2d");
+    return ctx
+      .getImageData(0, 0, canvas.width, canvas.height)
+      .data.every((value) => value === 0);
+  });
+  assert.ok(
+    empty,
+    "A day without geolocated observations should have no arrows or markers",
+  );
+  await page.clock.runFor(1800);
+}
+
+async function expectRiverFlow(page, start, reduced) {
+  assert.equal(
+    (await frame(page)) !== start,
+    !reduced,
+    "Opt-in arrows should move unless motion is reduced",
+  );
+  await page.getByText(/Sentido ilustrativo/).waitFor();
+  if (reduced) {
+    assert.equal(
+      await page.getByRole("button", { name: "Pausar flujo" }).count(),
+      0,
+    );
+    await page.clock.runFor(1800);
+  } else await pauseFlow(page);
+}
+
 async function timeline(page, reduced) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const slider = page.getByLabel("Fecha de consulta");
@@ -74,22 +115,15 @@ async function timeline(page, reduced) {
   assert.equal(await slider.inputValue(), "0");
   const start = await frame(page);
   await page.clock.runFor(370);
-  assert.equal(
-    (await frame(page)) !== start,
-    !reduced,
-    "The map should illustrate river direction before the date changes unless motion is reduced",
-  );
-  await page.getByText(/Sentido ilustrativo/).waitFor();
   await page.getByText(/San Enrique · Mn disuelto/).waitFor();
   if (process.env.SHOTS)
     await page.screenshot({
       path:
         process.env.SHOTS + "/playback" + page.viewportSize().width + ".png",
     });
-  if (reduced) {
-    assert.equal(await button("Pausar flujo").count(), 0);
-    await page.clock.runFor(1800);
-  } else await pauseFlow(page);
+  if (process.env.VITE_SHOW_RIVER_FLOW === "true")
+    await expectRiverFlow(page, start, reduced);
+  else await expectStaticCalendar(page, start);
   assert.equal(await slider.inputValue(), "1");
   await page.getByText(/Sin muestras en la cronología/).waitFor();
   await button("Pausar").click();

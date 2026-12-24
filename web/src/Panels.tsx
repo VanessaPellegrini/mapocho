@@ -1,3 +1,4 @@
+import { showRiverFlow } from "./Playback";
 import { Supply, waterSource } from "./Supply";
 import { Baseline } from "./Baseline";
 import { Routing } from "./Routing";
@@ -611,7 +612,9 @@ export function Timeline({
       {play && (
         <div className="dayNote">
           <strong>{note ?? "Sin muestras en la cronología"}</strong>
-          <span>Sentido ilustrativo del río · Sin tiempos de viaje</span>
+          {showRiverFlow && (
+            <span>Sentido ilustrativo del río · Sin tiempos de viaje</span>
+          )}
         </div>
       )}
       <button
