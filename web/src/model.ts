@@ -364,3 +364,42 @@ export function planQuery(value: unknown, plan: RoutingPlan) {
   checkRows(scenario.sources, plan.query.sources, ["node"]);
   return scenario;
 }
+
+export type SampleMode = "cumulative" | "daily" | "hidden";
+export function sampleMode(value: string | null): SampleMode {
+  return value === "daily" || value === "hidden" ? value : "cumulative";
+}
+
+export function ageInDays(sample: string, date: string) {
+  return (Date.parse(date) - Date.parse(sample)) / 86400000;
+}
+
+export type SampleEntry = { id: string; date: string } & (
+  | { kind: "river"; reading: Reading }
+  | { kind: "field"; site: Inspection["sites"][number] }
+  | { kind: "canal"; station: Monitoring["stations"][string] }
+);
+
+export function sampleHistory(
+  { inspection, monitoring }: Pick<Basin, "inspection" | "monitoring">,
+  date: string,
+  mode: SampleMode,
+): SampleEntry[] {
+  if (mode === "hidden") return [];
+  const rows: SampleEntry[] = readings.map((reading) => ({
+    kind: "river",
+    id: reading.date,
+    date: reading.date,
+    reading,
+  }));
+  for (const site of inspection.sites) {
+    if (site.ph !== null)
+      rows.push({ kind: "field", id: site.id, date: inspection.date, site });
+  }
+  for (const [id, station] of Object.entries(monitoring.stations)) {
+    rows.push({ kind: "canal", id, date: monitoring.date, station });
+  }
+  return rows
+    .filter((r) => (mode === "daily" ? r.date === date : r.date <= date))
+    .sort((a, b) => b.date.localeCompare(a.date));
+}

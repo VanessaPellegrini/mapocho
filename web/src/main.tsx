@@ -1,3 +1,4 @@
+import { SampleBar, SampleList } from "./Samples";
 import { dayNote } from "./Playback";
 import { OfflineSector } from "./OfflineSector";
 import { inventory } from "./monitoring";
@@ -37,7 +38,7 @@ import {
   Detail,
   Timeline,
 } from "./Panels";
-import { bounds, type Basin, type Trace } from "./model";
+import { sampleHistory, bounds, type Basin, type Trace } from "./model";
 import { engine, restore, share, useRequest } from "./session";
 import type { Terrain } from "./terrain";
 const root = createRoot(document.getElementById("root")!);
@@ -50,6 +51,7 @@ const titles = {
   community: "Aportes",
   about: "Acerca del mapa",
   monitoring: "Muestras de canales",
+  samples: "Muestras de la cuenca",
   tour: "Recorrer la cuenca",
 };
 type DialogName = keyof typeof titles;
@@ -129,6 +131,16 @@ function App({ terrain }: { terrain: Terrain }) {
     [open, expand] = useState(false);
   const water = useIrrigation(expand, initial.irrigation, basin.release);
   const [options, setOptions] = useState(initial.layers);
+  const samples = useMemo(
+    () => sampleHistory(basin, date, options.samples),
+    [basin, date, options.samples],
+  );
+  const [selectedSamples, selectSamples] = useState<string[]>([]);
+  function openSamples(ids: string[] = []) {
+    playing(false);
+    selectSamples(ids);
+    show("samples");
+  }
   const { result, error } = useRequest<Trace>({
     kind: "trace",
     start: reach.id,
@@ -291,6 +303,8 @@ function App({ terrain }: { terrain: Terrain }) {
         <div className="scene">
           <Offline />
           <BasinMap
+            samples={samples}
+            openSamples={openSamples}
             play={play}
             date={date}
             options={options}
@@ -331,6 +345,21 @@ function App({ terrain }: { terrain: Terrain }) {
             basin={basin}
             date={date}
           />
+          <SampleBar
+            entries={samples}
+            mode={options.samples}
+            change={(samples) =>
+              setOptions({
+                ...options,
+                samples,
+                coverage: options.coverage && samples === "daily",
+              })
+            }
+            open={() => openSamples()}
+            play={play}
+            date={date}
+            basin={basin}
+          />
           <Timeline
             date={date}
             setDate={setDate}
@@ -342,6 +371,15 @@ function App({ terrain }: { terrain: Terrain }) {
       </div>
       {panel && (
         <Dialog title={titles[panel]} close={() => show(undefined)}>
+          {panel === "samples" && (
+            <SampleList
+              basin={basin}
+              date={date}
+              entries={samples}
+              selected={selectedSamples}
+              pick={pick}
+            />
+          )}
           {panel === "search" && (
             <Finder
               unresolved={basin.unresolved}
@@ -387,7 +425,12 @@ function App({ terrain }: { terrain: Terrain }) {
               date={date}
               visit={(id) => {
                 setDate(basin.monitoring.date);
-                setOptions({ ...options, channels: true, coverage: true });
+                setOptions({
+                  ...options,
+                  channels: true,
+                  coverage: true,
+                  samples: "daily",
+                });
                 setUp(false);
                 pick(id);
               }}

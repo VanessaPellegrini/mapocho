@@ -1,6 +1,13 @@
 import { Pause, Play } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
-import { measurement, route, type Basin, type Point } from "./model";
+import {
+  measurement,
+  route,
+  type Basin,
+  type Point,
+  type SampleEntry,
+} from "./model";
+import { pathFor } from "./overlay";
 import { sampled } from "./monitoring";
 import { elevation, project, type Terrain, type View } from "./terrain";
 
@@ -59,25 +66,81 @@ function directions(ctx: Context, points: Point[], offset: number) {
   }
 }
 
-function observations(
-  ctx: Context,
+export type SampleMark = {
+  id: string;
+  newest: boolean;
+  path: Path2D;
+  point?: Point;
+};
+
+function sampleMarks(
+  entries: SampleEntry[],
   terrain: Terrain,
   view: View,
-  date: string,
+  channels: boolean,
 ) {
-  const { basin } = terrain;
-  if (date !== basin.inspection.date) return;
-  for (const site of basin.inspection.sites) {
-    if (site.ph === null) continue;
-    const [x, y] = project(view, ...site.point, elevation(terrain, site.point));
-    ctx.beginPath();
-    ctx.arc(x, y, 6, 0, 2 * Math.PI);
-    ctx.fillStyle = "#6634a5";
-    ctx.fill();
-    ctx.strokeStyle = "white";
-    ctx.lineWidth = 2;
-    ctx.stroke();
+  const latest = entries[0]?.date;
+  const marks: SampleMark[] = [];
+  for (const entry of entries) {
+    const base = { id: entry.id, newest: entry.date === latest };
+    if (entry.kind === "field") {
+      const p = entry.site.point;
+      const point = project(view, ...p, elevation(terrain, p));
+      const path = new Path2D();
+      path.arc(...point, view.scale >= 37 ? 10 : 6, 0, Math.PI * 2);
+      marks.push({ ...base, path, point });
+    } else if (entry.kind === "canal" && channels) {
+      const canal = terrain.basin.canals.find(
+        (c) => c.id === entry.station.canal,
+      );
+      if (canal)
+        marks.push({ ...base, path: pathFor(canal, { terrain, view }) });
+    }
   }
+  return marks.reverse();
+}
+
+export function hitSamples(
+  ctx: Context,
+  marks: SampleMark[],
+  x: number,
+  y: number,
+) {
+  ctx.save();
+  ctx.resetTransform();
+  ctx.lineWidth = 14;
+  const ids = marks
+    .filter(({ point, path }) =>
+      point
+        ? Math.hypot(point[0] - x, point[1] - y) <= 12
+        : ctx.isPointInStroke(path, x, y),
+    )
+    .map((mark) => mark.id);
+  ctx.restore();
+  return ids.reverse();
+}
+
+function observations(ctx: Context, marks: SampleMark[], view: View) {
+  ctx.save();
+  for (const { newest, path, point, id } of marks) {
+    ctx.globalAlpha = newest ? 1 : 0.58;
+    ctx.strokeStyle = "#6634a5";
+    ctx.lineWidth = newest ? 5 : 3.5;
+    if (point) {
+      ctx.fillStyle = "#6634a5";
+      ctx.fill(path);
+      ctx.strokeStyle = "white";
+      ctx.lineWidth = 2;
+      if (view.scale >= 37) {
+        ctx.font = "bold 11px Manrope Variable";
+        ctx.textAlign = "center";
+        ctx.fillStyle = "white";
+        ctx.fillText(id, point[0], point[1] + 4);
+      }
+    }
+    ctx.stroke(path);
+  }
+  ctx.restore();
 }
 
 export function FlowButton({
@@ -104,13 +167,17 @@ export function FlowButton({
 export function Playback({
   terrain,
   view,
-  date,
+  play,
+  samples,
+  marks,
   channels,
   paused,
 }: {
   terrain: Terrain;
   view: View;
-  date: string;
+  play: boolean;
+  samples: SampleEntry[];
+  marks: { current: SampleMark[] };
   channels: boolean;
   paused: boolean;
 }) {
@@ -132,31 +199,23 @@ export function Playback({
     ctx.lineJoin = "round";
     const screen = (p: Point) => project(view, ...p, elevation(terrain, p));
     const points = course.map(screen);
-    const matches = sampled(basin.monitoring, date);
-    const measured = new Path2D();
-    if (channels)
-      for (const c of basin.canals.filter((c) => matches.has(c.id))) {
-        for (const line of c.lines) {
-          measured.moveTo(...screen(line[0]));
-          for (const p of line) measured.lineTo(...screen(p));
-        }
-      }
+    marks.current = sampleMarks(samples, terrain, view, channels);
     let previous = performance.now();
     let request = 0;
     function paint(now: number) {
       ctx.clearRect(0, 0, view.w, view.h);
-      ctx.strokeStyle = "#6634a5";
-      ctx.lineWidth = 5;
-      ctx.stroke(measured);
-      observations(ctx, terrain, view, date);
-      if (!showRiverFlow) return;
+      observations(ctx, marks.current, view);
+      if (!play || !showRiverFlow) return;
       elapsed.current += Math.max(0, now - previous);
       previous = now;
       directions(ctx, points, (elapsed.current * 0.038) % 52);
       if (!paused) request = requestAnimationFrame(paint);
     }
     paint(previous);
-    return () => cancelAnimationFrame(request);
-  }, [terrain, basin, view, course, date, channels, paused]);
+    return () => {
+      cancelAnimationFrame(request);
+      marks.current = [];
+    };
+  }, [terrain, view, course, play, samples, marks, channels, paused]);
   return <canvas ref={canvas} aria-hidden="true" className="flowArrows" />;
 }

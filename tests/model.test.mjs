@@ -1,6 +1,9 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
+  sampleMode,
+  sampleHistory,
+  ageInDays,
   routingPlan,
   planQuery,
   graph,
@@ -258,4 +261,44 @@ test("A completed worksheet must match the selected network, starting reach, bou
   }
   filled.query.links[0].to = "molina";
   assert.throws(() => planQuery(filled, plan));
+});
+
+const sampleBasin = {
+  inspection: {
+    date: "2026-12-01",
+    sites: [
+      { id: "N", ph: null },
+      { id: "P1", ph: 6.5 },
+    ],
+  },
+  monitoring: {
+    date: "2026-12-21",
+    stations: { BC7: { canal: "root" }, MAL: { canal: null } },
+  },
+};
+test("Cumulative playback keeps original dates, including unmapped samples, and rewinds by collection day", () => {
+  assert.equal(sampleMode(null), "cumulative");
+  assert.equal(sampleMode("other"), "cumulative");
+  const history = sampleHistory(sampleBasin, "2026-12-22", "cumulative");
+  assert.deepEqual(
+    history.map((r) => r.id),
+    ["BC7", "MAL", "2026-12-10", "2026-12-03", "P1", "2026-11-23"],
+  );
+  assert.equal(history[1].station.canal, null);
+  assert.equal(ageInDays(history.at(-1).date, "2026-12-22"), 29);
+  assert.equal(ageInDays("2026-12-01", "2026-12-01"), 0);
+  assert.deepEqual(
+    sampleHistory(sampleBasin, "2026-11-30", "cumulative").map((r) => r.id),
+    ["2026-11-23"],
+  );
+});
+test("Daily and hidden overlays never carry earlier or future samples", () => {
+  assert.equal(sampleMode("daily"), "daily");
+  assert.equal(sampleMode("hidden"), "hidden");
+  assert.deepEqual(sampleHistory(sampleBasin, "2026-12-22", "daily"), []);
+  assert.deepEqual(sampleHistory(sampleBasin, "2026-12-21", "hidden"), []);
+  assert.deepEqual(
+    sampleHistory(sampleBasin, "2026-12-01", "daily").map((r) => r.id),
+    ["P1"],
+  );
 });
