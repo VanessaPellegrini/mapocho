@@ -33,7 +33,10 @@ export function fields(ctx: Context, state: Overlay, layer: Irrigation) {
   layer.paths.current.clear();
   if (!layer.enabled || !layer.inventory) return;
   ctx.save();
-  for (const area of layer.inventory.zones) drawArea(ctx, area, state, layer);
+  for (const area of layer.inventory.zones) {
+    drawArea(ctx, area, state, layer);
+    if (layer.branch.areas.has(area.id)) serviceOutline(ctx, area, state);
+  }
   ctx.restore();
 }
 function intake(ctx: Context, state: Overlay, layer: Irrigation, item: Intake) {
@@ -52,6 +55,7 @@ export function intakes(ctx: Context, state: Overlay, layer: Irrigation) {
   if (!layer.enabled || !layer.inventory) return;
   ctx.save();
   for (const item of layer.inventory.intakes) intake(ctx, state, layer, item);
+  works(ctx, state, layer);
   ctx.restore();
 }
 export function inspect(ctx: Context, layer: Irrigation, x: number, y: number) {
@@ -62,4 +66,32 @@ export function inspect(ctx: Context, layer: Irrigation, x: number, y: number) {
     .find(([p]) => ctx.isPointInPath(p, x, y, "evenodd"));
   ctx.restore();
   if (entry) layer.choose(entry[1]);
+}
+
+function serviceOutline(ctx: Context, area: Area, state: Overlay) {
+  ctx.save();
+  ctx.lineWidth = 2;
+  ctx.strokeStyle = "#1457b8";
+  ctx.stroke(boundary(area, state));
+  ctx.restore();
+}
+function works(ctx: Context, state: Overlay, layer: Irrigation) {
+  for (const work of layer.branch.sites) {
+    if (work.layer === 1 && state.view.scale < 3 && work !== layer.feature)
+      continue;
+    const [x, y] = screen(state, work.point);
+    const r = work === layer.feature ? 10 : 5;
+    const path = new Path2D();
+    path.moveTo(x, y - r);
+    path.lineTo(x + r, y);
+    path.lineTo(x, y + r);
+    path.lineTo(x - r, y);
+    path.closePath();
+    ctx.fillStyle = "#923d13";
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = "white";
+    ctx.fill(path);
+    ctx.stroke(path);
+    layer.paths.current.set(path, work);
+  }
 }

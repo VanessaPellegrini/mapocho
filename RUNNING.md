@@ -85,6 +85,10 @@ Each step references a zero-based input link and an optional parent step. Empty 
 
 Open **Capas → Áreas de riego y bocatomas**. Select a green area or square intake. Search by area number or intake name. CIREN polygons show irrigation areas. The hectares are the reported values, independent of the rendered geometry. The selected day uses the local civil date. The [DGA order](https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/) appears from 19 December. Individual gate operation remains unresolved.
 
+Select **Las Mercedes → Ver riego aguas abajo → Desglose por canal**. Inspect the 20 possible canals including the start, 201 works and 70 gates in the tested extract. Totals include rows held for review. Each area counts once per supplying canal and once in the branch total. The blue outline requires a dated local service link. Click an area in the list to inspect the sources and follow a supply upstream. Leaving the layer restores the previous direction.
+
+Under **Obras de la CNR**, search for code `0575301000110000000000001`. The diamond is a candidate location from the separate PSAD56 fields. The returned service geometry differs by about 67 km. Open **Ver ambas referencias**. Enable **Solo registros sin marcador** to inspect disputed names and offsets over 100 m. A work inventory does not establish which gates operated. The 131 CIREN intakes remain an independent layer of squares. See [ADR 0024](docs/adr/0024-downstream-irrigation-and-works.md).
+
 For private service evidence, open **Registros de riego locales** and choose a JSON file of at most 1 MiB. Include no personal data. Files stay in browser memory until replaced, discarded or reloaded. Links to external sources open only on request. The share preview includes the camera, which may pinpoint a field. It omits the selection and file. See [ADR 0017](docs/adr/0017-irrigation-evidence.md).
 
 The following example uses fictional identifiers. Replace the two version values with the ones shown in the panel. Use the area ID from the inventory and a canal ID from the local `web/public/data/basin.json`. Include a source for every assertion.
@@ -108,6 +112,7 @@ Connection dates include both endpoints. Use equal dates for a daily delivery st
 | --- | --- |
 | [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/south-america/chile.html) | Directed river ways and local context under ODbL. Tiles near the network include roads, bridges, footprints, parks and fields. Names and geometry can change. |
 | [CNR / IDE Minagri](https://ide.minagri.gob.cl/descarga-de-capas-shp/aguas-continentales/) | [Canal inventory](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2). Match the declared source to a unique canal name. No inferred parcel deliveries or gate histories. |
+| [CNR intakes](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/0) and [other works](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/1) | The tested code prefix returns 23 intakes and 900 other works. Of these, 878 have approximate markers. Review 43 name differences and two offsets over 100 m separately. Keep both positions and check the local irrigation digest when preparing evidence. |
 | [CIREN 2025](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_DE_RIEGO_CIREN/MapServer) | Layers 4 and 12. Features intersecting the WGS84 envelope from 71.35° W, 33.76° S to 70.38° W, 33.29° S. Projected to EPSG 32719. Verify usage terms before redistributing. |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
 | [SMA field inspection DFZ-2026-3207-XIII-RCA](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=26) | Plant and sample locations, DGA field pH measurements. Visit date on PDF page 25, observation details on page 26. Coordinates preserved in WGS84 UTM 19S. |
@@ -128,6 +133,7 @@ pnpm parity
 python3 tests/data_test.py
 python3 tests/context_test.py
 python3 tests/irrigation_test.py
+uv run --no-project --with "pyproj>=3.7,<4" python tests/works_test.py
 uv run --no-project --with pypdf==6.21.4 python tests/monitoring_test.py
 node --experimental-strip-types tests/verify.mjs
 ```

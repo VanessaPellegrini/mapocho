@@ -1,8 +1,12 @@
+import { BranchView, WorkInfo } from "./BranchView";
 import { order, sampled } from "./monitoring";
-import { useState, useRef, useEffect } from "react";
-import { normalize, type Basin } from "./model";
+import { useState, useRef, useEffect, useMemo } from "react";
+import { normalize, type Basin, type Reach, type Trace } from "./model";
 import {
   readRecords,
+  branchInventory,
+  compatible,
+  type Intake,
   supply,
   type Inventory,
   type Area,
@@ -14,6 +18,7 @@ import type { Camera } from "./terrain";
 export function useIrrigation(
   expand: (value: boolean) => void,
   expected: string | null,
+  release: string,
 ) {
   const [enabled, setEnabled] = useState(!!expected);
   const [requested, request] = useState(expected);
@@ -39,6 +44,7 @@ export function useIrrigation(
   }, [enabled, inventory]);
   function toggle(on: boolean) {
     request(null);
+    select(undefined);
     setEnabled(on);
     if (on) expand(true);
     document.querySelector("aside")?.scrollTo(0, 0);
@@ -48,7 +54,7 @@ export function useIrrigation(
     expand(true);
     document.querySelector("aside")?.scrollTo(0, 0);
   }
-  const stale = !!requested && !!inventory && requested !== inventory.version;
+  const stale = !!inventory && !compatible(inventory, release, requested);
   return {
     stale,
     version: enabled ? (requested ?? inventory?.version) : undefined,
@@ -63,15 +69,28 @@ export function useIrrigation(
     store,
   };
 }
-export type Irrigation = ReturnType<typeof useIrrigation>;
+export function useBranch(
+  water: ReturnType<typeof useIrrigation>,
+  trace: Trace | undefined,
+  date: string,
+) {
+  const { inventory, rows, enabled } = water;
+  const branch = useMemo(
+    () => branchInventory(inventory, rows, enabled && trace ? trace : {}, date),
+    [inventory, rows, enabled, trace, date],
+  );
+  return { ...water, branch };
+}
+export type Irrigation = ReturnType<typeof useBranch>;
 type Props = {
+  reach: Reach;
   layer: Irrigation;
   date: string;
   basin: Basin;
   trace: (canal: string) => void;
   setCam: (camera: Camera) => void;
 };
-const title = (item: Feature) =>
+const title = (item: Area | Intake) =>
   "name" in item
     ? item.name + " · " + item.id
     : "Área " + item.id + " · " + item.province;
@@ -264,11 +283,13 @@ function Inspection(props: Props) {
           verificar su aplicación en cada bocatoma.
         </p>
       )}
+      <BranchView {...props} verdict={verdict} />
       <Records layer={layer} basin={props.basin} />
     </>
   );
 }
 function Selection({ feature, ...props }: Props & { feature: Feature }) {
+  if ("code" in feature) return <WorkInfo work={feature} {...props} />;
   return (
     <div aria-live="polite">
       <h2>{title(feature)}</h2>
@@ -286,7 +307,8 @@ export function IrrigationView(props: Props) {
       <button onClick={() => props.layer.toggle(false)}>
         ← Volver a los tramos
       </button>
-      <h1>Riego y bocatomas</h1>
+      <h1>Riego aguas abajo</h1>
+      <h2>Desde {props.reach.name}</h2>
       <Inspection {...props} />
     </section>
   );
@@ -308,6 +330,7 @@ export function Legend({
       <div className="legend fields">
         <span>Área de riego</span>
         <span>Bocatoma</span>
+        <span>Obra CNR</span>
         <a
           target="_blank"
           rel="noreferrer"

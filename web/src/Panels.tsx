@@ -433,6 +433,7 @@ function History({
   );
 }
 export function Detail({
+  openIrrigation,
   record,
   openMonitor,
   inspection,
@@ -448,6 +449,7 @@ export function Detail({
   release,
   setDate,
 }: InspectionProps & {
+  openIrrigation: () => void;
   record: Monitoring;
   openMonitor: () => void;
   setDate: (date: string) => void;
@@ -527,6 +529,9 @@ export function Detail({
           />
         </details>
       )}
+      <button className="compare" onClick={openIrrigation}>
+        Ver riego aguas abajo
+      </button>
       <Paths
         matches={matches}
         reach={reach}

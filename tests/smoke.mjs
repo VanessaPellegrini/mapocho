@@ -182,6 +182,7 @@ try {
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
     await monitor(page, width);
+    await inspectBranch(page, width);
     await inspectIrrigation(page, width);
     assert.deepEqual(errors, []);
     await page.context().setOffline(false);
@@ -355,13 +356,11 @@ async function verifyLogbook(page) {
     { start: 600, end: 615, action: "closed", source: "private-hydro" },
   ];
   const upload = async (data) =>
-    page
-      .getByLabel("Abrir bitácora")
-      .setInputFiles({
-        name: "log.json",
-        mimeType: "application/json",
-        buffer: Buffer.from(JSON.stringify(data)),
-      });
+    page.getByLabel("Abrir bitácora").setInputFiles({
+      name: "log.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
   await upload({ ...input, release: "stale" });
   await page.getByText(/Bitácora incompatible/).waitFor();
   await upload(input);
@@ -372,4 +371,134 @@ async function verifyLogbook(page) {
     .getByText("Descargar recorridos")
     .getAttribute("href");
   assert.doesNotMatch(publicPath, /private-hydro|private-travel|gate-file/);
+}
+
+async function inspectBranch(page, width) {
+  await page.getByRole("button", { name: "Buscar tramo" }).click();
+  await page.getByRole("searchbox").fill("las mercedes");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Las Mercedes", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Aguas arriba" }).click();
+  await page.getByRole("button", { name: "Ver riego aguas abajo" }).click();
+  await page.getByText("Desde Las Mercedes").waitFor();
+  await page.getByText("20 canales en la ruta").waitFor();
+  await page.getByText("Sin áreas vinculadas para esta fecha").waitFor();
+  await page.getByText("Desglose por canal").click();
+  const table = page.getByRole("table", { name: /201 obras · 70 compuertas/ });
+  assert.equal(await table.locator("tbody tr").count(), 20);
+  await table
+    .getByRole("rowheader", { name: /^Las Mercedes.*2 sin marcador/ })
+    .waitFor();
+  assert.ok(
+    await table.evaluate(
+      (el) => el.scrollWidth <= el.parentElement.clientWidth,
+    ),
+  );
+  await page.getByText("Desglose por canal").click();
+  await page.getByText("Obras de la CNR").click();
+  const search = page.getByLabel("Buscar obra de la ruta");
+  await search.fill("0575301000110000000000001");
+  await page
+    .getByRole("button", { name: /Bocatoma Permanente · Las Mercedes/ })
+    .click();
+  await page.getByText(/Coordenadas en revisión/).waitFor();
+  await page.getByText(/67.031 m/).waitFor();
+  await page
+    .getByText(/PSAD56/)
+    .first()
+    .waitFor();
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/works" + width + ".png",
+    });
+  await page.getByLabel("Solo registros sin marcador").check();
+  await search.fill("0575301000110000000000035");
+  await page
+    .getByRole("button", { name: /Compuerta · Las Mercedes · 35/ })
+    .click();
+  await page.getByText(/Sin marcador. La ubicación/).waitFor();
+  const canvas = await page.locator("canvas").last().boundingBox();
+  await page.mouse.click(
+    canvas.x + canvas.width / 2,
+    canvas.y + canvas.height / 2,
+  );
+  await page
+    .getByRole("heading", { name: "Bocatoma Permanente · Las Mercedes" })
+    .waitFor();
+  await page.getByText("Registros de riego locales").click();
+  const input = await page.evaluate(async () => {
+    const { release, canals } = await (await fetch("./data/basin.json")).json();
+    const { version, zones } = await (
+      await fetch("./data/irrigation.json")
+    ).json();
+    const id = canals.find((c) => c.name === "Las Mercedes").id;
+    const canal = canals.find((c) => c.parent === id).id;
+    const row = {
+      canal,
+      area: 1,
+      from: "2026-12-23",
+      until: "2026-12-23",
+      source: "https://example.org/private-branch",
+    };
+    return {
+      release,
+      version,
+      records: [
+        { ...row, kind: "connection" },
+        { ...row, kind: "delivered" },
+        { ...row, kind: "withheld" },
+        {
+          ...row,
+          area: zones.find((z) => z.id !== 1).id,
+          kind: "connection",
+          canal: canals.find((c) => c.name === "Lo Aguirre").id,
+        },
+      ],
+    };
+  });
+  const file = page.getByLabel("Cargar registros locales");
+  const load = (data) =>
+    file.setInputFiles({
+      name: "private.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await load({
+    ...input,
+    records: [...input.records, { ...input.records[0], area: -1 }],
+  });
+  await page
+    .getByRole("alert")
+    .filter({ hasText: "Archivo incompatible" })
+    .waitFor();
+  await page.getByText("Sin áreas vinculadas para esta fecha").waitFor();
+  await load(input);
+  await page.getByText("Áreas vinculadas · 1", { exact: true }).waitFor();
+  const link = page.getByRole("button", {
+    name: /Área 1 · Registros en conflicto/,
+  });
+  await link.waitFor();
+  await page.getByLabel("Fecha de consulta").fill("29");
+  await page.getByText("Sin áreas vinculadas para esta fecha").waitFor();
+  await page.getByLabel("Fecha de consulta").fill("30");
+  await link.click();
+  await page
+    .getByText("Registros en conflicto", { exact: true })
+    .first()
+    .waitFor();
+  await page.getByRole("button", { name: "Compartir" }).click();
+  assert.doesNotMatch(
+    await page.getByLabel("Enlace a esta vista").inputValue(),
+    /area=|private-branch|example.org|0575301000110000000000001/,
+  );
+  await page.keyboard.press("Escape");
+  await page.getByRole("button", { name: "Descartar 4 registros" }).click();
+  await page.getByText("Sin conexión documentada").waitFor();
+  await page.getByRole("button", { name: /Volver a los tramos/ }).click();
+  await page
+    .locator('button[aria-pressed="true"]')
+    .filter({ hasText: "Aguas arriba" })
+    .waitFor();
 }

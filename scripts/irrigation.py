@@ -52,7 +52,8 @@ def zone(feature, grid):
                 parts=[projected(part, grid) for part in parts])
 
 
-def build(download, output, west, north, step):
+def build(download, output, west, north, step, basin):
+    import works
     def grid(p):
         return [round((p[0]-west)/step, 4), round((north-p[1])/step, 4)]
     zones = features(4, ["objectid", "nom_prov", "area_ha"], download)
@@ -61,6 +62,7 @@ def build(download, output, west, north, step):
                   intakeCount=len(intakes), zones=[zone(z,grid) for z in zones],
                   intakes=[dict(id=i["id"], name=i["properties"]["nomcan"],
                                 point=grid(i["geometry"]["coordinates"])) for i in intakes])
+    result.update(works.build(download,basin,grid,step))
     result["version"] = sha256(json.dumps(result).encode()).hexdigest()[:16]
     path = output/"irrigation.json"
     tmp = path.with_suffix(".partial")
