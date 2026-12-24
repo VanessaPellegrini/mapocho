@@ -128,3 +128,13 @@ test("context tiles are bounded and local search ignores accents", () => {
     ["1-1"],
   );
 });
+test("the document clock preserves earlier sample dates", () => {
+  assert.deepEqual(observations.documentHistory("2026-12-17"), []);
+  const docket = observations.documentHistory("2026-12-18");
+  assert.equal(docket.length, 3);
+  assert.equal(docket[0].date, "2026-11-23");
+  assert.ok(docket.every((r) => r.author.includes("Pudahuel")));
+  const later = observations.documentHistory("2026-12-23");
+  assert.equal(later[3].author, "Gobierno de Chile");
+  assert.equal(later[3].fraction, "sin especificar");
+});

@@ -29,6 +29,7 @@ After fetching Rust dependencies, run any fixture through standard input. The CL
 cargo run --locked --quiet < fixtures/trace.json
 cargo run --locked --quiet < fixtures/gate.json
 cargo run --locked --quiet < fixtures/paths.json
+cargo run --locked --quiet < fixtures/quality.json
 cargo run --locked --quiet < fixtures/pulse.json
 cargo run --locked --quiet < fixtures/transport.json
 ```
@@ -44,6 +45,14 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 3. Choose the Mapocho and compare the dissolved manganese observations from 3 and 10 December. The 23 December report omits the analytical fraction, so comparison is unavailable. The timeline uses sample dates for measurements and issuance dates for document links.
 4. Search **Avenida Andrés Bello**. Street matching uses the first indexed segment of a name inside the local corridor. Verify the location visually. The selected water reach is unchanged. A shared camera can disclose a location even though query text is omitted.
 5. Choose **Recorrer la cuenca** to follow the mapped watercourse. The flight speed is illustrative. The initial San Francisco point falls downstream of the mine. No missing reach has been interpolated.
+
+## Review dated observations
+
+**Informes DGA → Historial documental de San Enrique** filters the four observations by the date of the cited document. The main map continues to use the sampling date. The municipality's filing is dated 18 December. It cites earlier readings. Public availability times are unresolved.
+
+**Laboratorio → Calidad por uso** uses fictional records with a common integer day origin. Choose the intended use and move the cutoff from day 5 through day 9. Day 7 includes results from two labs. A subsequent revision supersedes one result and the other lab withdraws its result. Download or run [the query](fixtures/quality.json) through the CLI.
+
+For a custom `quality` query, assign a stable ID to each independent result and append its revisions in ascending order. Keep site and sample day stable. Use `{"value": 0.8}`, `{"below": 0.2}`, `"missing"` or `"withdrawn"`. A nondetection above the comparison limit is indeterminate. A quantified result equal to the maximum is within that limit. Reference validity includes both endpoints. The method fields must use reviewed identifiers. Omit the reference if applicability is unknown. External identifiers and source quality require independent review. This tool has no regulatory catalog or health classifications. See [ADR 0019](docs/adr/0019-document-clock-and-comparisons.md).
 
 ## Explain a route
 
@@ -85,7 +94,7 @@ Connection dates include both endpoints. Use equal dates for a daily delivery st
 | [CIREN 2025](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_DE_RIEGO_CIREN/MapServer) | Layers 4 and 12. Features intersecting the WGS84 envelope from 71.35° W, 33.76° S to 70.38° W, 33.29° S. Projected to EPSG 32719. Verify usage terms before redistributing. |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
 | [DGA laboratory](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | Index of complete signed incident reports. Preserve their original scope. The panel lists reports for the incident across the basin. |
-| [SMA document, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
+| [Pudahuel filing hosted by SMA, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
 
 The source code is AGPLv3. Downloaded material remains subject to its own terms. Keep generated data out of Git. Check permissions and attribution before any public deployment.
 

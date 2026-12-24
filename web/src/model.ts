@@ -106,10 +106,17 @@ const series = [
 ];
 export const readings = series.map((row) => ({
   ...row,
+  issued: row.url === record ? "2026-12-18" : "2026-12-23",
+  author:
+    row.url === record ? "Municipalidad de Pudahuel" : "Gobierno de Chile",
+  method: null,
   parameter: "Manganeso",
   site: "Bocatoma San Enrique",
   unit: "mg/L",
 }));
+export function documentHistory(date: string) {
+  return readings.filter((row) => row.issued <= date);
+}
 export function measurement(id: string, date: string) {
   if (id === "mapocho") return readings.find((m) => m.date === date);
 }

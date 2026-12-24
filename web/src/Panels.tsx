@@ -1,3 +1,4 @@
+import { Quality, DocumentHistory } from "./Quality";
 import { Paths, WindowLab } from "./Paths";
 import { Branch } from "./Branch";
 import { Experiment } from "./Experiment";
@@ -141,6 +142,7 @@ export function Reports({ basin, date }: { basin: Basin; date: string }) {
         {format(date)}. La fecha indica cuándo se emitió el informe. Consultá el
         documento para identificar el lugar y la hora de cada muestra.
       </p>
+      <DocumentHistory date={date} />
       {!visible.length && (
         <p>No hay informes de incidencia en esta selección.</p>
       )}
@@ -186,6 +188,7 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
           "Balance de masa",
           "Ramal de prueba",
           "Ventana de paso",
+          "Calidad por uso",
         ].map((label) => (
           <button
             key={label}
@@ -196,6 +199,7 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
           </button>
         ))}
       </div>
+      {tab === "Calidad por uso" && <Quality />}
       {tab === "Ventana de paso" && <WindowLab />}
       {tab === "Balance de masa" && <Experiment />}
       {tab === "Ramal de prueba" && <Branch basin={basin} reach={reach} />}
@@ -358,9 +362,12 @@ function Observation({ reach, date }: { reach: Reach; date: string }) {
         {m.site} · {m.time}
       </p>
       <a href={m.url} target="_blank" rel="noreferrer">
-        Fuente oficial <ArrowUpRight />
+        {m.author} · {format(m.issued)} <ArrowUpRight />
       </a>
-      <small>Dato puntual de agua de río. Sin clasificación por uso.</small>
+      <small>
+        Medición puntual de agua de río. Método sin documentar en esta ficha.
+        Sin clasificación por uso.
+      </small>
     </section>
   );
 }
