@@ -158,7 +158,7 @@ export function BasinMap({
   const { w, h } = useSize(canvas),
     { surface, gpu, base } = useTerrain(terrain);
   const hits = useRef(new Map<string, Path2D>());
-  const { channels, labels } = options;
+  const { channels, labels, coverage } = options;
   const [menu, toggle] = useState(false);
   const drag = useRef<{ x: number; y: number; cam: Camera }>(undefined);
   const scale = Math.min(w / 780, h / 570) * cam.k;
@@ -175,7 +175,16 @@ export function BasinMap({
         canvas.current!,
         mode,
         base,
-        { date, view, terrain, selected, trace, channels, labels },
+        {
+          date,
+          view,
+          terrain,
+          selected,
+          trace,
+          channels,
+          labels,
+          coverage: coverage && !layer.enabled,
+        },
         tiles.wanted,
         layer,
       );
@@ -187,6 +196,7 @@ export function BasinMap({
     w,
     h,
     trace,
+    coverage,
     channels,
     labels,
     mode,
@@ -313,9 +323,22 @@ export function BasinMap({
             <input
               type="checkbox"
               checked={channels}
-              onChange={() => setOptions({ ...options, channels: !channels })}
+              onChange={() =>
+                setOptions({ ...options, channels: !channels, coverage: false })
+              }
             />{" "}
             Canales
+          </label>
+          <label>
+            <input
+              type="checkbox"
+              checked={coverage}
+              disabled={layer.enabled}
+              onChange={() =>
+                setOptions({ ...options, channels: true, coverage: !coverage })
+              }
+            />{" "}
+            Muestras por canal
           </label>
           <label>
             <input

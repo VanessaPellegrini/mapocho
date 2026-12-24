@@ -17,7 +17,7 @@ cargo run --locked --features server --bin explorer
 
 Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. The default build serves anonymous snapshot reads and local calculations. Follow the [optional review setup](COMMUNITY.md) for authenticated submissions, private moderation and a public revision log. External hosting requires separate access and traffic controls.
 
-The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in the tested snapshot), elevation tiles, the irrigation inventory and a DGA report index. Allow several GB of free space for dependencies and working files. Downloaded inputs stay in `target/sources`. To create a new snapshot without deleting the previous inputs, run `pnpm data --cache target/sources-next`. Verify it before rebuilding. Archive the previous build separately if you need to replay its links. Local caches are not a long-term archive.
+The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in the tested snapshot), elevation tiles, the irrigation inventory, an ACHIPIA report and a DGA report index. Allow several GB of free space for dependencies and working files. Downloaded inputs stay in `target/sources`. To create a new snapshot without deleting the previous inputs, run `pnpm data --cache target/sources-next`. Verify it before rebuilding. Archive the previous build separately if you need to replay its links. Local caches are not a long-term archive.
 
 For web development, run `pnpm dev` after data preparation. For static hosting on your own computer, use `docker compose up` after building and open [port 4183](http://127.0.0.1:4183/). Static mode uses the browser worker and omits the HTTP API. Offline mode requires a production build, a secure context such as localhost and a successful initial visit. Visited tiles can be evicted by the browser. External reports need network access.
 
@@ -47,6 +47,12 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 5. Choose **Recorrer la cuenca → Los Bronces · Inspección SMA** to inspect the plant and the three field samples from 1 December. The marker codes are local to the map. P2 is a downstream sample. Its original name in the inspection report differs from the nearby OpenStreetMap label.
 6. Choose **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**. The camera starts at the mapped Dolores vertex nearest P2. The flight follows shared vertices through the San Francisco, Mapocho and lower Maipo. Its speed is illustrative. The exact entry point remains unresolved. See [ADR 0020](docs/adr/0020-inspection-and-headwaters.md).
 
+## Inspect channel coverage
+
+Open **Recorrer la cuenca → Muestras de canales · ACHIPIA**. Choose an ANAM station and compare the two rounds from 21 December. The clock distinguishes the retrospective sample day from the document date of 22 December. Times follow the report. The link on each time opens the relevant table. **Contrastar el modelo de ACHIPIA** shows observed minus median for the shared morning prediction. The two sites were sampled at different times. This is a check of the published table, with no validation of the Mapocho simulator.
+
+**Ver canal** selects the sampling day and enables **Capas → Muestras por canal**. Solid purple lines indicate name associations. Dashed lines indicate missing observations on that day. Turn off the irrigation layer to inspect coverage. The tested extract has 87 canals, including 24 direct origins on the Mapocho. Three roots match station names. MAL remains unassigned. The coverage download includes the selected date, source revision, both rounds, units and the canal inventory without geometry. Values are decimal strings. A leading less-than sign preserves a reported bound. See [ADR 0022](docs/adr/0022-channel-monitoring.md).
+
 ## Review dated observations
 
 **Informes DGA → Historial documental de San Enrique** filters the four observations by the date of the cited document. The main map continues to use the sampling date. The municipality's filing is dated 18 December. It cites earlier readings. Public availability times are unresolved.
@@ -58,6 +64,16 @@ For a custom `quality` query, assign a stable ID to each independent result and 
 ## Explain a route
 
 Select **Las Mercedes → Aguas arriba → Explicar recorrido**. Choose **Río San Francisco** as the endpoint. The arrows follow physical flow. The link into the canal is a declared origin with unresolved operation. Download the paths to inspect the input and the per-edge steps. The export contains the query, result, date and chosen endpoint. Send its `query` member to the CLI for replay.
+
+### Private operating log
+
+Under **Explicar recorrido → Bitácora local de la ruta**, download the JSON template for one route and day. Keep the release, direction, date, start, edge order, endpoints and controls unchanged. Use Santiago time for the pilot dates.
+
+- Supply a nonempty `revision` and an inclusive `window` of two integer minutes from 0 to 1439. This is departure at the selected start downstream and arrival at the selected start upstream.
+- Set each edge's `travel` to a minimum and maximum number of minutes from 0 to 1440 and identify its `source`. Leave `travel` null if unknown. A missing duration stops time propagation.
+- On controlled edges only, add up to 64 entries in `records`. A fictional example is `{"start":600,"end":615,"action":"closed","source":"example-log"}`. The end is exclusive and may be 1440. Other actions are `open` and `order`. Use identifiers up to 256 UTF-8 bytes. Avoid personal information.
+
+Choose **Abrir bitácora** for a file up to 512 KiB. Inspect the separate local result. Use **Quitar bitácora** to discard it. Changing date or route also resets it. Public exports and links omit the file. See [ADR 0023](docs/adr/0023-private-route-logbooks.md).
 
 **Laboratorio → Ventana de paso** uses [the synthetic fixture](fixtures/paths.json). At 09:50 through 10:10, the first gate admits water through 09:59. Adding ten minutes makes the next possible window 10:00 through 10:09. Enable **Solo orden de cierre** and compare both routes. The download in this tab is a direct CLI input.
 
@@ -95,6 +111,8 @@ Connection dates include both endpoints. Use equal dates for a daily delivery st
 | [CIREN 2025](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_DE_RIEGO_CIREN/MapServer) | Layers 4 and 12. Features intersecting the WGS84 envelope from 71.35° W, 33.76° S to 70.38° W, 33.29° S. Projected to EPSG 32719. Verify usage terms before redistributing. |
 | [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
 | [SMA field inspection DFZ-2026-3207-XIII-RCA](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=26) | Plant and sample locations, DGA field pH measurements. Visit date on PDF page 25, observation details on page 26. Coordinates preserved in WGS84 UTM 19S. |
+| [ACHIPIA technical report 12](https://www.achipia.gob.cl/wp-content/uploads/2026/12/Minuta-Tecnica-de-Evaluacion-de-Riesgo-N%C2%B012-1.pdf#page=9) | Tables on pp. 9, 10 and 37. The importer verifies SHA-256 in [monitoring.py](scripts/monitoring.py) before reading the source. A revised or missing PDF requires the reviewed original in `target/sources/achipia-12.pdf` or a new source review. |
+| [El Labrador, 21 December](https://diarioellabrador.cl/index.php/2026/12/21/tras-cierre-de-la-bocatoma-del-canal-las-mercedes-gobierno-anuncia-monitoreo-de-aguas-de-riego-y-cultivos/) | Reports cessation at Las Mercedes on 19 December. The tested inventory contains 19 descendants. No time or verified gate interval is inferred. |
 | [DGA laboratory](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | Index of complete signed incident reports. Preserve their original scope. The panel lists reports for the incident across the basin. |
 | [Pudahuel filing hosted by SMA, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
 
@@ -110,6 +128,7 @@ pnpm parity
 python3 tests/data_test.py
 python3 tests/context_test.py
 python3 tests/irrigation_test.py
+uv run --no-project --with pypdf==6.21.4 python tests/monitoring_test.py
 node --experimental-strip-types tests/verify.mjs
 ```
 

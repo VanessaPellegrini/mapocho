@@ -113,12 +113,15 @@ try {
       .getByText(/Río San Francisco → Río Mapocho → Las Mercedes/)
       .waitFor();
     await page.getByText(/Sin horario de paso/).waitFor();
+    await verifyLogbook(page);
     await page.getByRole("button", { name: "Compartir" }).click();
     const link = await page.getByLabel("Enlace a esta vista").inputValue();
     await page.keyboard.press("Escape");
+    assert.doesNotMatch(link, /private-hydro|private-travel|gate-file/);
     await page.goto(link);
     await page.reload();
     await page.getByRole("heading", { name: "Las Mercedes" }).waitFor();
+    assert.equal(await page.getByText(/private-hydro/).count(), 0);
     await page.getByRole("button", { name: "Laboratorio" }).click();
     await page.getByRole("button", { name: "Ramal de prueba" }).click();
     await page.getByText("Las Mercedes", { exact: true }).last().waitFor();
@@ -178,6 +181,7 @@ try {
     await page.reload();
     await page.waitForSelector("[data-ready=true]", { timeout: 8000 });
     await page.getByText("Sin conexión", { exact: false }).first().waitFor();
+    await monitor(page, width);
     await inspectIrrigation(page, width);
     assert.deepEqual(errors, []);
     await page.context().setOffline(false);
@@ -261,4 +265,111 @@ async function inspectIrrigation(page, width) {
     await page.evaluate(() => document.documentElement.scrollWidth),
     width,
   );
+}
+async function monitor(page, width) {
+  const date = page.getByLabel("Fecha de consulta");
+  await date.fill("26");
+  await page.getByText("Orden preventiva de la DGA · 19 dic").waitFor();
+  assert.equal(await page.getByText("El Labrador · 21 dic").count(), 0);
+  await date.fill("28");
+  await page.getByText("El Labrador · 21 dic").waitFor();
+  await page
+    .getByRole("button", { name: "Comparar muestras de canales" })
+    .click();
+  const dialog = page.getByRole("dialog");
+  await dialog.getByText("4,032", { exact: true }).waitFor();
+  const download = JSON.parse(
+    decodeURIComponent(
+      (await dialog.getByText("Exportar JSON").getAttribute("href")).split(
+        ",",
+      )[1],
+    ),
+  );
+  assert.equal(download.coverage.filter((row) => row.station).length, 3);
+  assert.equal(download.monitoring.stations.MAL.canal, null);
+  assert.ok(!JSON.stringify(download).includes("example.org/private"));
+  await dialog.getByText(/Posterior al corte/).waitFor();
+  await dialog.getByLabel("Punto de muestreo").selectOption("MAL");
+  await dialog.getByText("<0,00004", { exact: true }).waitFor();
+  assert.equal(
+    await dialog.getByRole("button", { name: /Ver canal/ }).count(),
+    0,
+  );
+  await dialog.getByText(/Contrastar el modelo/).click();
+  await dialog.getByText("−0,3386", { exact: true }).waitFor();
+  assert.ok(
+    await dialog.evaluate(
+      (el) =>
+        el.scrollWidth <= el.clientWidth &&
+        el.querySelector(".sheet").scrollWidth <=
+          el.querySelector(".sheet").clientWidth,
+    ),
+  );
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/monitor" + width + ".png",
+    });
+  await dialog.getByLabel("Punto de muestreo").selectOption("LAG");
+  await dialog.getByRole("button", { name: "Ver canal Lo Aguirre" }).click();
+  await page
+    .getByRole("heading", { name: "Lo Aguirre", exact: true })
+    .waitFor();
+  await page.getByText(/LAG · 06:35/).waitFor();
+  await page.getByText("3 con muestra").waitFor();
+  await page.getByText("84 sin muestra").waitFor();
+  await page.getByRole("button", { name: "Compartir" }).click();
+  const url = await page.getByLabel("Enlace a esta vista").inputValue();
+  assert.equal(
+    new URLSearchParams(new URL(url).hash.slice(1)).get("coverage"),
+    "true",
+  );
+  await page.keyboard.press("Escape");
+  await page.goto(url);
+  await page.reload();
+  await page.getByText("3 con muestra").waitFor();
+  await date.fill("29");
+  await page.getByText("87 sin muestra").waitFor();
+  await page.getByTitle("Capas", { exact: true }).click();
+  await page.getByLabel("Muestras por canal").uncheck();
+  await page.getByTitle("Capas", { exact: true }).click();
+  assert.equal(await page.getByText("El Labrador · 21 dic").count(), 0);
+  await date.fill("30");
+  await page.getByRole("button", { name: "Recorrer la cuenca" }).click();
+  await page
+    .getByRole("button", { name: "Muestras de canales · ACHIPIA" })
+    .click();
+  await dialog.getByText(/Incluida en el corte/).waitFor();
+  await page.keyboard.press("Escape");
+}
+async function verifyLogbook(page) {
+  await page.getByText("Bitácora local de la ruta").click();
+  const href = await page.getByText("Descargar plantilla").getAttribute("href");
+  const input = JSON.parse(decodeURIComponent(href.split(",")[1]));
+  assert.equal(input.edges.length, 2);
+  input.window = [620, 630];
+  input.revision = "gate-file";
+  const gate = input.edges[1];
+  gate.travel = [10, 20];
+  gate.source = "private-travel";
+  gate.records = [
+    { start: 600, end: 615, action: "closed", source: "private-hydro" },
+  ];
+  const upload = async (data) =>
+    page
+      .getByLabel("Abrir bitácora")
+      .setInputFiles({
+        name: "log.json",
+        mimeType: "application/json",
+        buffer: Buffer.from(JSON.stringify(data)),
+      });
+  await upload({ ...input, release: "stale" });
+  await page.getByText(/Bitácora incompatible/).waitFor();
+  await upload(input);
+  await page.getByText("10:00 a 10:14 · Cerrada").waitFor();
+  await page.getByText("10:15 a 10:20 · Sin registro").waitFor();
+  await page.getByText(/private-hydro/).waitFor();
+  const publicPath = await page
+    .getByText("Descargar recorridos")
+    .getAttribute("href");
+  assert.doesNotMatch(publicPath, /private-hydro|private-travel|gate-file/);
 }

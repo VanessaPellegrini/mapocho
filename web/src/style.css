@@ -978,3 +978,77 @@ select {
 .community article b {
   color: #763d1b;
 }
+
+.compare {
+  color: var(--blue);
+  background: #edf4ff;
+  white-space: normal;
+  margin-bottom: 8px;
+}
+.stop {
+  border-left: 3px solid #cc8c2c;
+  margin-top: 14px;
+  padding-left: 12px;
+}
+.clock {
+  background: #eef5f8;
+  border-radius: 8px;
+  padding: 12px 14px;
+  font-size: 13px;
+}
+.clock p {
+  margin: 4px 0 0;
+}
+.measurements {
+  border-collapse: collapse;
+  font-size: 13px;
+  width: 100%;
+}
+.measurements caption {
+  text-align: left;
+  font-weight: 750;
+  padding-bottom: 9px;
+}
+.measurements :is(td, th) {
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  padding: 6px 0;
+}
+.measurements th:first-child {
+  text-align: left;
+}
+.measurements small {
+  color: var(--muted);
+  font-weight: 500;
+}
+.residuals {
+  min-width: 0;
+}
+.residuals p {
+  margin: 12px 0;
+}
+
+.legend.coverage span:first-child:before {
+  border-color: #6634a5;
+}
+.legend.coverage span:nth-child(2):before {
+  border-color: #435565;
+  border-top-style: dashed;
+}
+.legend.coverage {
+  flex-wrap: wrap;
+  align-items: center;
+}
+
+.logbook {
+  overflow-wrap: anywhere;
+  margin: 12px 0;
+}
+.logbook input {
+  display: block;
+  width: 100%;
+  margin: 8px 0;
+}
+.logbook small {
+  display: block;
+}

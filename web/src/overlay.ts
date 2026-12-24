@@ -1,3 +1,4 @@
+import { sampled } from "./monitoring";
 import { fieldReport } from "./model";
 import { elevation, project, type Terrain, type View } from "./terrain";
 import type { Reach, Point, Trace } from "./model";
@@ -23,6 +24,7 @@ export interface Overlay {
   terrain: Terrain;
   trace: Trace;
   selected: string;
+  coverage: boolean;
   channels: boolean;
   labels: boolean;
 }
@@ -101,7 +103,10 @@ export function overlay(ctx: Context, state: Overlay) {
   visible.sort(
     (a, b) => Number(a.id === state.selected) - Number(b.id === state.selected),
   );
-  for (const r of visible) hits.set(r.id, renderReach(ctx, state, r));
+  const samples = state.coverage
+    ? sampled(basin.monitoring, state.date)
+    : undefined;
+  for (const r of visible) hits.set(r.id, drawLine(ctx, state, r, samples));
   if (state.labels) labels(ctx, state);
   markSites(ctx, state);
   return hits;
@@ -136,4 +141,23 @@ function markSites(ctx: Context, state: Overlay) {
     if (!compact) ctx.fillText(site.id, x, y + 4);
   }
   ctx.restore();
+}
+
+function drawLine(
+  ctx: Context,
+  state: Overlay,
+  reach: Reach,
+  samples?: Set<string>,
+) {
+  if (!samples || reach.parent === undefined)
+    return renderReach(ctx, state, reach);
+  const path = pathFor(reach, state);
+  const active = reach.id === state.selected;
+  const measured = samples.has(reach.id);
+  ctx.save();
+  if (active) stroke(ctx, path, 8, "#fff");
+  if (!measured) ctx.setLineDash([5, 5]);
+  stroke(ctx, path, active ? 4.5 : 2.5, measured ? "#6634a5" : "#435565");
+  ctx.restore();
+  return path;
 }

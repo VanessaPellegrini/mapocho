@@ -1,3 +1,4 @@
+import type { Monitoring } from "./monitoring";
 export type Point = [number, number];
 export interface Reach {
   id: string;
@@ -24,6 +25,7 @@ export type Inspection = {
   }[];
 };
 export interface Basin {
+  monitoring: Monitoring;
   inspection: Inspection;
   width: number;
   height: number;

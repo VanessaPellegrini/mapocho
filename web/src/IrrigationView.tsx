@@ -1,3 +1,4 @@
+import { order, sampled } from "./monitoring";
 import { useState, useRef, useEffect } from "react";
 import { normalize, type Basin } from "./model";
 import {
@@ -215,8 +216,6 @@ function Records({ layer, basin }: Pick<Props, "layer" | "basin">) {
     </details>
   );
 }
-const order =
-  "https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/";
 function Inspection(props: Props) {
   const { layer, date } = props;
   const { inventory, feature } = layer;
@@ -293,7 +292,17 @@ export function IrrigationView(props: Props) {
   );
 }
 
-export function Legend({ enabled }: { enabled: boolean }) {
+export function Legend({
+  enabled,
+  coverage,
+  basin,
+  date,
+}: {
+  enabled: boolean;
+  coverage: boolean;
+  basin: Basin;
+  date: string;
+}) {
   if (enabled)
     return (
       <div className="legend fields">
@@ -308,6 +317,16 @@ export function Legend({ enabled }: { enabled: boolean }) {
         </a>
       </div>
     );
+  if (coverage) {
+    const count = sampled(basin.monitoring, date).size;
+    return (
+      <div className="legend coverage" role="status">
+        <span>{count} con muestra</span>
+        <span>{basin.canals.length - count} sin muestra</span>
+        <small>Por nombre · Canales</small>
+      </div>
+    );
+  }
   return (
     <div className="legend">
       <span>Selección</span>
