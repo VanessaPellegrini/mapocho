@@ -206,6 +206,7 @@ export function BasinMap({
     tiles.version,
     layer.enabled,
     layer.feature,
+    layer.branch,
     layer.inventory,
   ]);
   const resize = (by: number) => setCam({ ...cam, k: zoom(cam.k * by) });

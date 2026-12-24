@@ -180,7 +180,7 @@ def main(root):
     near = context.proximity([[to_geographic(p) for p in line]
                               for reach in data["rivers"]+data["canals"] for line in reach["lines"]])
     context.build(root/"chile.pbf",near,point,OUT,data["release"])
-    irrigation.build(lambda key,url:fetch(root,key,url), OUT, WEST, NORTH, STEP)
+    irrigation.build(lambda key,url:fetch(root,key,url), OUT, WEST, NORTH, STEP, data)
     print(data["release"],len(data["canals"]),"canals")
 
 

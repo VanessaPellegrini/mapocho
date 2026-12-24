@@ -1,4 +1,4 @@
-import type { Basin, Point } from "./model";
+import type { Basin, Point, Trace } from "./model";
 
 export type Area = {
   id: number;
@@ -7,11 +7,27 @@ export type Area = {
   parts: Point[][][];
 };
 export type Intake = { id: number; name: string; point: Point };
-export type Feature = Area | Intake;
+export type Work = {
+  code: string;
+  layer: 0 | 1;
+  canal: string;
+  name: string;
+  kind: string;
+  point: Point;
+  psad56: Point;
+  geometry: Point;
+  disagreement: number;
+  offset: number;
+  flags: ("name" | "distance")[];
+};
+export type Feature = Area | Intake | Work;
 export interface Inventory {
   source: string;
   year: number;
   version: string;
+  network: string;
+  worksSource: string;
+  works: Work[];
   zones: Area[];
   intakes: Intake[];
 }
@@ -126,4 +142,76 @@ export function supply(rows: RecordRow[], area: number, day: string) {
     const records = matching.filter((r) => r.canal === canal);
     return { canal, records, status: status(records) };
   });
+}
+
+export function compatible(
+  inventory: Inventory,
+  release: string,
+  requested: string | null,
+) {
+  return (
+    inventory.network === release &&
+    Array.isArray(inventory.works) &&
+    (requested === null || requested === inventory.version)
+  );
+}
+function includesCanal(trace: Trace, canal: string) {
+  return trace[canal] === "open" || trace[canal] === "unknown";
+}
+export function branchAreas(records: RecordRow[], trace: Trace, date: string) {
+  const groups = new Map<number, RecordRow[]>();
+  for (const row of records) {
+    if (!active(row, date) || !includesCanal(trace, row.canal)) continue;
+    const group = groups.get(row.area) ?? [];
+    group.push(row);
+    groups.set(row.area, group);
+  }
+  return new Map(
+    Array.from(groups, ([id, rows]) => [id, supply(rows, id, date)]),
+  );
+}
+export function branchInventory(
+  inventory: Inventory | undefined,
+  records: RecordRow[],
+  trace: Trace,
+  date: string,
+) {
+  const works =
+    inventory?.works.filter((w) => includesCanal(trace, w.canal)) ?? [];
+  return {
+    sites: works.filter((w) => !w.flags.length),
+    review: works.filter((w) => w.flags.length),
+    areas: branchAreas(records, trace, date),
+    trace,
+  };
+}
+
+export function summarize(
+  branch: ReturnType<typeof branchInventory>,
+  canals: Basin["canals"],
+) {
+  const works = [...branch.sites, ...branch.review];
+  const areas = new Map<string, number>();
+  for (const routes of branch.areas.values()) {
+    for (const route of routes)
+      areas.set(route.canal, (areas.get(route.canal) ?? 0) + 1);
+  }
+  const channels = canals
+    .filter((c) => includesCanal(branch.trace, c.id))
+    .map(({ id, name }) => {
+      const rows = works.filter((w) => w.canal === id);
+      return {
+        id,
+        name,
+        works: rows.length,
+        gates: rows.filter((w) => w.kind === "Compuerta").length,
+        pending: rows.filter((w) => w.flags.length).length,
+        areas: areas.get(id) ?? 0,
+      };
+    });
+  return {
+    channels,
+    total: works.length,
+    gates: channels.reduce((sum, c) => sum + c.gates, 0),
+  };
 }

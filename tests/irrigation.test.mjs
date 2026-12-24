@@ -1,6 +1,13 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { readRecords, supply } from "../web/src/irrigation.ts";
+import {
+  summarize,
+  branchAreas,
+  branchInventory,
+  compatible,
+  readRecords,
+  supply,
+} from "../web/src/irrigation.ts";
 const inventory = { version: "v1", zones: [{ id: 7 }, { id: 9 }] };
 const basin = { release: "b1", canals: [{ id: "east" }, { id: "west" }] };
 const day = "2026-12-20";
@@ -80,5 +87,79 @@ test("Reject stale releases, arbitrary attributes and malformed or unsafe rows a
     assert.throws(() => parse([connection, { ...connection, ...patch }]));
   assert.throws(() =>
     parse([connection, { ...delivery, until: "2026-12-21" }]),
+  );
+});
+
+test("Downstream service counts a zone once and keeps evidence per supplying canal", () => {
+  const denial = { ...delivery, kind: "withheld" };
+  const second = [connection, denial].map((r) => ({ ...r, canal: "west" }));
+  const records = parse([connection, connection, delivery, denial, ...second]);
+  const result = branchAreas(records, { east: "unknown", west: "open" }, day);
+  assert.equal(result.size, 1);
+  assert.equal(result.get(7).length, 2);
+  assert.deepEqual(
+    result.get(7).map((r) => r.status),
+    ["conflict", "withheld"],
+  );
+  assert.equal(result.get(7)[0].records.length, 4);
+  assert.equal(branchAreas(records, { east: "unknown" }, day).get(7).length, 1);
+  assert.equal(branchAreas(records, { east: "closed" }, day).size, 0);
+  assert.equal(branchAreas(records, {}, day).size, 0);
+  assert.equal(branchAreas(records, { west: "open" }, "2026-12-22").size, 0);
+  assert.equal(
+    branchAreas(records, { west: "unknown" }, "2026-12-19").get(7)[0].status,
+    "unknown",
+  );
+});
+test("Works on the chosen branch retain disagreements while excluding them from markers", () => {
+  const works = [
+    { canal: "east", flags: [] },
+    { canal: "west", flags: [] },
+    { canal: "east", flags: ["distance"] },
+    { canal: "east", flags: ["name"] },
+  ];
+  const result = branchInventory(
+    { ...inventory, works },
+    [],
+    { east: "unknown" },
+    day,
+  );
+  assert.deepEqual(result.sites, [works[0]]);
+  assert.deepEqual(result.review, [works[2], works[3]]);
+  assert.equal(result.areas.size, 0);
+  assert.equal(
+    branchInventory(undefined, [], { east: "open" }, day).sites.length,
+    0,
+  );
+});
+test("An incompatible or incomplete work inventory must not overlay an active network", () => {
+  const sample = { ...inventory, works: [], network: "b1" };
+  assert.equal(compatible(sample, "b1", null), true);
+  assert.equal(compatible(sample, "b2", "v1"), false);
+  assert.equal(compatible(sample, "b1", "old"), false);
+  assert.equal(compatible({ ...sample, works: undefined }, "b1", null), false);
+});
+test("Show gate counts and dated service gaps per canal, including unlocated observations", () => {
+  const works = [
+    { canal: "east", kind: "Compuerta", flags: ["name"] },
+    { canal: "west", kind: "Compuerta", flags: [] },
+    { canal: "east", kind: "Puente", flags: [] },
+  ];
+  const view = branchInventory(
+    { ...inventory, works },
+    parse([connection, delivery, connection]),
+    { east: "unknown", west: "open" },
+    day,
+  );
+  const summary = summarize(view, [...basin.canals, { id: "other" }]);
+  assert.equal(summary.gates, 2);
+  assert.equal(summary.total, 3);
+  assert.equal(summary.channels.length, 2);
+  assert.deepEqual(
+    summary.channels.map((x) => [x.works, x.gates, x.pending, x.areas]),
+    [
+      [2, 1, 1, 1],
+      [1, 1, 0, 0],
+    ],
   );
 });

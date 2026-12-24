@@ -1,7 +1,12 @@
 import { inventory } from "./monitoring";
 import { MonitoringView } from "./MonitoringView";
 import { CommunityPanel } from "./CommunityPanel";
-import { Legend, IrrigationView, useIrrigation } from "./IrrigationView";
+import {
+  Legend,
+  IrrigationView,
+  useIrrigation,
+  useBranch,
+} from "./IrrigationView";
 import { Tour } from "./Tour";
 import { createRoot } from "react-dom/client";
 import { useEffect, useMemo, useState } from "react";
@@ -117,13 +122,14 @@ function App({ terrain }: { terrain: Terrain }) {
   const [panel, show] = useState<DialogName>(),
     [science, toggle] = useState(initial.science),
     [open, expand] = useState(false);
-  const layer = useIrrigation(expand, initial.irrigation);
+  const water = useIrrigation(expand, initial.irrigation, basin.release);
   const [options, setOptions] = useState(initial.layers);
   const { result, error } = useRequest<Trace>({
     kind: "trace",
     start: reach.id,
-    upstream: up,
+    upstream: up && !water.enabled,
   });
+  const layer = useBranch(water, result, date);
   function pick(next: string) {
     layer.toggle(false);
     fly(false);
@@ -244,6 +250,7 @@ function App({ terrain }: { terrain: Terrain }) {
           )}
           {layer.enabled ? (
             <IrrigationView
+              reach={reach}
               layer={layer}
               date={date}
               basin={basin}
@@ -255,6 +262,7 @@ function App({ terrain }: { terrain: Terrain }) {
             />
           ) : (
             <Detail
+              openIrrigation={() => layer.toggle(true)}
               record={basin.monitoring}
               openMonitor={() => show("monitoring")}
               inspection={basin.inspection}
