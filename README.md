@@ -4,12 +4,15 @@
 
 Mapocho es un proyecto de código abierto para seguir el agua desde el sector de Los Bronces por el San Francisco y el Mapocho, explorar los canales de riego y continuar por el Maipo hasta el Pacífico. El objetivo es que puedas elegir una fecha, recorrer un ramal y consultar la evidencia disponible para cada punto.
 
-**Estado actual · Diseño inicial.** Todavía no hay un visor operativo ni resultados publicados. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
+**Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/9bbc7e5a89c231b728ee3fcf14d642d6fac0f139/RUNNING.md).
+
+La cartografía comienza aguas abajo del sector minero. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
 
 ## Start here
 
 | If you want to… | Read |
 | --- | --- |
+| Check what the pilot covers and how to verify it | [Requirements and roadmap](docs/explorer/prd.md) |
 | Understand the difference between reachability, exposure and evidence | [Bilingual glossary](glossary.md) |
 | Trace water through a gate closure and explore the proposed architecture | [Technical design](design.md) |
 | Find the rationale and tradeoffs behind a decision | [Architecture decision records](docs/adr/README.md) |
