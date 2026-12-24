@@ -29,6 +29,7 @@ These records capture decisions about the intended system. **Accepted** means th
 | 0023 | [Evaluate a private logbook on one selected route](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/docs/adr/0023-private-route-logbooks.md) |
 | 0024 | [Inspect downstream irrigation links and disputed work locations](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/docs/adr/0024-downstream-irrigation-and-works.md) |
 | 0025 | [Route a conservative tracer through a branching network](https://github.com/VanessaPellegrini/mapocho/blob/1dd3dc3fdd5b16fa4d6bc16852d893b126433e3f/docs/adr/0025-branch-routing.md) |
+| 0026 | [Verify offline snapshots and save nearby detail](https://github.com/VanessaPellegrini/mapocho/blob/77d0c58e7db9e5dac6a253c0440ce68b05e7ff0b/docs/adr/0026-offline-snapshots.md) |
 
 ## Changing a decision
 
