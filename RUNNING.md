@@ -1,0 +1,78 @@
+# Run Mapocho
+
+Mapocho is a local basin explorer for Chile. Choose a river or irrigation canal, follow its possible upstream or downstream connections and inspect dated evidence. The laboratory is isolated from the map. A possible connection gives no information about water quality or parcel exposure.
+
+## Quick start
+
+Install a stable Rust toolchain with Cargo, Node.js 24 or newer, pnpm 10, uv and curl. The checked toolchain was Rust 1.100.1, Node 26 and pnpm 10.34.10. The wasm-bindgen CLI and Rust dependency must match.
+
+```sh
+rustup target add wasm32-unknown-unknown
+cargo install wasm-bindgen-cli --version 0.2.130 --locked
+pnpm install --frozen-lockfile
+pnpm data
+pnpm build
+cargo run --locked --features server --bin explorer
+```
+
+Open [the local explorer](http://127.0.0.1:4182/). The server binds to loopback by default. Restart it after changing the release. Use a dedicated directory of public assets for `MAPOCHO_DIST`. Everything under it is served. Keep the API on loopback. It has no authentication or public traffic controls.
+
+The first preparation downloads a Chile OpenStreetMap extract (about 354 MB in the tested snapshot), elevation tiles, the irrigation inventory and a DGA report index. Allow several GB of free space for dependencies and working files. Downloaded inputs stay in `target/sources`. To create a new snapshot without deleting the previous inputs, run `pnpm data --cache target/sources-next`. Verify it before rebuilding. Archive the previous build separately if you need to replay its links. Local caches are not a long-term archive.
+
+For web development, run `pnpm dev` after data preparation. For static hosting on your own computer, use `docker compose up` after building and open [port 4183](http://127.0.0.1:4183/). Static mode uses the browser worker and omits the HTTP API. Offline mode requires a production build, a secure context such as localhost and a successful initial visit. Visited tiles can be evicted by the browser. External reports need network access.
+
+## Reproduce a calculation without map downloads
+
+After fetching Rust dependencies, run any fixture through standard input. The CLI does not need a browser, an account or geographic files.
+
+```sh
+cargo run --locked --quiet < fixtures/trace.json
+cargo run --locked --quiet < fixtures/gate.json
+cargo run --locked --quiet < fixtures/pulse.json
+cargo run --locked --quiet < fixtures/transport.json
+```
+
+The trace starts at A and reaches B via J. The route to F through G is uncertain. The tributary T and the unrelated pipe P are absent. The gate example spans a closure and returns `unknown`. Operating intervals exclude their end, while a passage window includes both endpoints.
+
+The pulse uses equal cells with an outflow collector. In the transport experiment, distance is in metres, time in seconds, mass in kilograms, dispersion in m²/s and transfer rates in inverse seconds. The explicit step requires the Courant number plus twice the diffusive number plus the outgoing storage fractions to be at most one. Bed and biota return fractions must also be at most one. The mass residual includes both collectors and all stores. A stable calculation can still be scientifically inappropriate.
+
+## Try the map
+
+1. Choose **Buscar tramo**, select **Las Mercedes**, then **Aguas arriba**. The named canal origin is a candidate connection. An open route label for natural channels denotes graph traversal only.
+2. Choose **Laboratorio → Ramal de prueba** and inspect which branches lose a route when that intake is closed hypothetically. This never edits the observed network.
+3. Choose the Mapocho and compare the dissolved manganese observations from 3 and 10 December. The 23 December report omits the analytical fraction, so comparison is unavailable. The timeline uses sample dates for measurements and issuance dates for document links.
+4. Search **Avenida Andrés Bello**. Street matching uses the first indexed segment of a name inside the local corridor. Verify the location visually. The selected water reach is unchanged. A shared camera can disclose a location even though query text is omitted.
+5. Choose **Recorrer la cuenca** to follow the mapped watercourse. The flight speed is illustrative. The initial San Francisco point falls downstream of the mine. No missing reach has been interpolated.
+
+## Sources and limits
+
+| Source | Use and limits |
+| --- | --- |
+| [OpenStreetMap contributors](https://www.openstreetmap.org/copyright) via [Geofabrik](https://download.geofabrik.de/south-america/chile.html) | Directed river ways and local context under ODbL. Tiles near the network include roads, bridges, footprints, parks and fields. Names and geometry can change. |
+| [CNR / IDE Minagri](https://ide.minagri.gob.cl/descarga-de-capas-shp/aguas-continentales/) | [Canal inventory](https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer/2). Match the declared source to a unique canal name. No inferred parcel deliveries or gate histories. |
+| [Terrain Tiles](https://registry.opendata.aws/terrain-tiles/) | Terrarium zoom 9, sampled onto a 200 m grid with vertically exaggerated relief. Review upstream source-specific attribution before distribution. |
+| [DGA laboratory](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/) | Index of complete signed incident reports. Preserve their original scope. The panel lists reports for the incident across the basin. |
+| [SMA document, p. 4](https://snifa.sma.gob.cl/General/Descargar/2061200101740#page=4) and [government update](https://www.gob.cl/noticias/actualizacion-los-bronces-autoridades-impulsan-acciones-legales/) | Four dated San Enrique observations. They are a retrospective selection, independent of the live DGA catalog. The release hash covers the network, terrain and report index. Use the Git revision as well to reproduce the curated series. |
+
+The source code is AGPLv3. Downloaded material remains subject to its own terms. Keep generated data out of Git. Check permissions and attribution before any public deployment.
+
+## Verification
+
+```sh
+cargo fmt --check
+cargo clippy --locked --all-features --all-targets -- -D warnings
+pnpm test
+pnpm parity
+python3 tests/data_test.py
+python3 tests/context_test.py
+node --experimental-strip-types tests/verify.mjs
+```
+
+With the built server running, use the following checks. The smoke suite expects a local Chrome installation. Set `GPU=1` to require a WebGPU adapter and exercise switching between views.
+
+```sh
+python3 tests/api_test.py
+MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
+```
+
+[OpenAPI](server/openapi.json) describes the read endpoints and the experimental POST. Omit the CLI's `kind` discriminator from the HTTP experiment body. [Release decision](docs/adr/0015-local-basin-release.md) · [Scientific boundary](docs/adr/0016-experimental-transport.md) · [Product scope](PRODUCT.md).

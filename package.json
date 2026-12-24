@@ -1,0 +1,30 @@
+{
+  "name": "mapocho",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@10.34.10",
+  "scripts": {
+    "wasm": "cargo build --release --lib --target wasm32-unknown-unknown && wasm-bindgen target/wasm32-unknown-unknown/release/mapocho.wasm --target web --out-dir web/src/wasm",
+    "dev": "pnpm wasm && vite web",
+    "build": "pnpm wasm && tsc --noEmit && vite build web --base ./ && node scripts/offline.mjs",
+    "test": "cargo test && node --experimental-strip-types --test tests/*.test.mjs",
+    "smoke": "node tests/smoke.mjs",
+    "data": "uv run scripts/prepare.py",
+    "preview": "vite preview web --port 4173 --strictPort",
+    "parity": "cargo build && pnpm wasm && node tests/parity.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "lucide-react": "^0.577.0",
+    "@fontsource-variable/manrope": "^5.2.0"
+  },
+  "devDependencies": {
+    "vite": "^7.3.0",
+    "typescript": "^5.9.3",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "@webgpu/types": "^0.1.60",
+    "playwright": "^1.58.0"
+  }
+}
