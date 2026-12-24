@@ -50,7 +50,7 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 
 ## Play the calendar
 
-Use **Reproducir** beside the date. Animated arrows illustrate river direction independently of dates. With reduced motion they stay fixed. A note shows the available samples for each day across the basin. Purple marks identify field observations on 1 December and name-matched canals on 21 December when the canal layer is visible. Gaps carry no inference about water quality. **Pausar** holds the date. Dragging the slider stops playback. At the last date, play starts again from 23 November.
+Use **Reproducir** beside the date. Animated arrows illustrate river direction independently of dates. During playback, use **Pausar flujo** beside **Capas** to freeze the arrows while the date and observations advance. **Reanudar flujo** resumes from that position. With reduced motion the arrows stay fixed and the flow control is hidden. See [ADR 0032](docs/adr/0032-pause-river-direction.md). A note shows the available samples for each day across the basin. Purple marks identify field observations on 1 December and name-matched canals on 21 December when the canal layer is visible. Gaps carry no inference about water quality. **Pausar** holds the date. Dragging the slider stops playback. At the last date, play starts again from 23 November.
 
 For camera movement choose **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**. Use **Repetir vuelo** at the coast. See [ADR 0030](docs/adr/0030-calendar-playback.md).
 
