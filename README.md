@@ -6,6 +6,8 @@ Mapocho es un proyecto de código abierto para seguir el agua desde el sector de
 
 **Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/caf0ebeeece149404e3274ee60c261e4f777f44c/RUNNING.md).
 
+Abrí [**Los Bronces**](https://github.com/VanessaPellegrini/mapocho/blob/4644ef56bf1089867d95a775922621b5d23c290f/RUNNING.md#replay-the-los-bronces-incidents) para simular seis episodios y comparar los horarios de cese de captación con el paso posible por el río. La franja naranja depende de los supuestos de velocidad y demora que podés cambiar en **Parámetros**. El recorrido está pendiente de validación experta. Consultá las [fuentes y los horarios en disputa](https://github.com/VanessaPellegrini/mapocho/blob/4644ef56bf1089867d95a775922621b5d23c290f/FUENTES-LOS-BRONCES.md) antes de interpretar los resultados.
+
 Al tocar [**Reproducir** junto a la fecha](https://github.com/VanessaPellegrini/mapocho/blob/0dba4d8f2c0ff003a17d829961f42316e916494d/RUNNING.md#play-the-calendar), el calendario avanza y los cauces quedan quietos. En **Muestras**, el modo **Acumulado** conserva las mediciones hasta el día elegido. Si retrocedés, desaparecen las posteriores. Elegí **Diario** para ver solo las de esa fecha u **Oculto** para quitar las marcas y el resumen. Tocá una marca o el resumen para pausar y consultar los valores, la fecha de toma y la fuente.
 
 Para mover la cámara, elegí **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**.
