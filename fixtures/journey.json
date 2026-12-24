@@ -1,0 +1,10 @@
+{
+  "kind": "journey",
+  "duration_min": 10,
+  "lag_min": 5,
+  "at_min": 25,
+  "sectors": [
+    { "meters": 1200, "slow": 1, "fast": 2 },
+    { "meters": 600, "slow": 0.5, "fast": 1 }
+  ]
+}

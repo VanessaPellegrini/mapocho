@@ -64,6 +64,14 @@ To restore the optional direction illustration, build with `VITE_SHOW_RIVER_FLOW
 
 For camera movement choose **Recorrer la cuenca → Seguir el cauce hasta el Pacífico**. Use **Repetir vuelo** at the coast. See [ADR 0030](docs/adr/0030-calendar-playback.md).
 
+## Replay the Los Bronces incidents
+
+Choose **Los Bronces** on the map or open `/?view=los-bronces`. Select an episode and press **Reproducir recorrido**. The orange interval follows the river by elapsed minutes from the reported start. Select a landmark for its earliest modeled passage. Select a November stop time to jump to the first episode at that minute. **Bocatomas** compares the dated stops and passage bounds. The day-only report for Las Mercedes retains its uncertainty.
+
+In **Parámetros**, edit the upstream delay and either the speed range in m/s or discharge bounds in m³/s and positive wetted area in m² per sector. Allowed speeds range from 0.05 to 10 m/s. The input limits are software bounds. The defaults are uncalibrated. Closing the map discards edits. **Exportar JSON** includes the selected episode, source references, projected stations, scenario and output. Feed its `input` object to the CLI to reproduce the calculation. For a two-sector example run `cargo run --quiet < fixtures/journey.json`.
+
+See [the Spanish source ledger](FUENTES-LOS-BRONCES.md) and [ADR 0035](docs/adr/0035-incident-replay.md). The boundaries describe possible travel timing only. No concentration or channel entry is inferred.
+
 ## Route a synthetic pulse
 
 Open **Laboratorio → Mezcla y desvíos**. In [the six-node example](fixtures/routing.json), the upper source releases 0.006 kg/s for four minutes. At the junction, 4 m³/s of clean water joins 6 m³/s from upstream. A quarter of the mixture can enter the canal. It closes at minute 5 and reopens at minute 7. Water that entered before the closure continues downstream.
@@ -222,6 +230,7 @@ python3 tests/api_test.py
 python3 tests/routing_api_test.py
 MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/playback.mjs
+MAPOCHO_URL=http://127.0.0.1:4182/ node tests/incident.mjs
 # Uses a separate loopback fixture server, Chrome and Node 24.4+
 node tests/recovery.mjs
 ```

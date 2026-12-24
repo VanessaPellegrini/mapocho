@@ -182,3 +182,45 @@ assert.equal(assess().get(first).status, "unknown");
 console.log(
   "144 links checked, 20 interrupted, 122 other canals retained, partial closure and missing-time cases passed",
 );
+
+import { profile } from "../web/src/incident.ts";
+assert.equal(profile(corridor, 100), null);
+assert.equal(profile([...corridor, [0, 0]], basin.step), null);
+const actual = profile(corridor, basin.step);
+assert.ok(actual.total > 205000 && actual.total < 206000);
+const intakeData = JSON.parse(readFileSync("web/public/data/irrigation.json"));
+assert.equal(intakeData.network, basin.release);
+for (const station of actual.stops.filter((s) => s.intake)) {
+  const intake = intakeData.intakes.find((i) => i.id === station.intake);
+  assert.deepEqual(station.point, intake.point);
+  assert.equal(station.name.toUpperCase(), intake.name);
+  assert.ok(
+    Math.hypot(
+      station.point[0] - corridor[station.index][0],
+      station.point[1] - corridor[station.index][1],
+    ) *
+      basin.step <
+      50,
+  );
+}
+const trip = JSON.parse(
+  run(
+    JSON.stringify({
+      kind: "journey",
+      at_min: 540,
+      duration_min: 190,
+      lag_min: 0,
+      sectors: actual.stops.map((s) => ({
+        meters: s.meters,
+        slow: 0.8,
+        fast: 1,
+      })),
+    }),
+  ),
+);
+assert.equal(trip.stops.length, 8);
+assert.ok(trip.stops[1][0] < 540 && trip.stops[1][1] > 540);
+assert.ok(
+  trip.stops.every(([a, b], i) => a < b && (!i || a > trip.stops[i - 1][0])),
+);
+console.log("Incident route and CIREN landmarks verified", actual.total);

@@ -1,3 +1,4 @@
+pub mod journey;
 pub mod paths;
 pub mod quality;
 pub mod routing;
@@ -106,6 +107,7 @@ pub fn pulse(cells: usize, courant: f64, steps: usize) -> Result<Vec<f64>, &'sta
 #[derive(Deserialize)]
 #[serde(tag = "kind", rename_all = "lowercase")]
 enum Request {
+    Journey(journey::Journey),
     Routing(routing::Scenario),
     Quality(Box<quality::Query>),
     Baseline(Box<quality::baseline::Query>),
@@ -128,6 +130,7 @@ enum Request {
 pub fn run(input: &str) -> Result<String, String> {
     let request = serde_json::from_str(input).map_err(|e| e.to_string())?;
     match request {
+        Request::Journey(q) => serde_json::to_string(&journey::travel(&q)?),
         Request::Routing(s) => serde_json::to_string(&routing::route(&s)?),
         Request::Baseline(q) => serde_json::to_string(&quality::baseline::review(&q)?),
         Request::Quality(q) => serde_json::to_string(&quality::evaluate(&q)?),

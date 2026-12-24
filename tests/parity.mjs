@@ -9,6 +9,7 @@ for (const input of [
   "pulse",
   "transport",
   "routing",
+  "journey",
   "paths",
   "quality",
   "baseline",
