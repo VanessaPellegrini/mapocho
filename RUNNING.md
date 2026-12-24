@@ -110,7 +110,9 @@ Open **Recorrer la cuenca → Muestras de canales · ACHIPIA**. Choose an ANAM s
 
 **Informes DGA → Historial documental de San Enrique** filters the four observations by the date of the cited document. The main map continues to use the sampling date. The municipality's filing is dated 18 December. It cites earlier readings. Public availability times are unresolved.
 
-**Laboratorio → Calidad por uso** uses fictional records with a common integer day origin. Choose the intended use and move the cutoff from day 5 through day 9. Day 7 includes results from two labs. A subsequent revision supersedes one result and the other lab withdraws its result. Download or run [the query](fixtures/quality.json) through the CLI.
+**Laboratorio → Calidad por uso** opens the San Enrique self-monitoring table and ACHIPIA station selector. Each ACHIPIA sampling time links to the original report page. These measurements are not classified by use.
+
+**Calidad por uso → Ejemplo sintético** uses fictional records with a common integer day origin. Choose the intended use and move the cutoff from day 5 through day 9. Day 7 includes results from two labs. A subsequent revision supersedes one result and the other lab withdraws its result. Download or run [the query](fixtures/quality.json) through the CLI.
 
 For a custom `quality` query, assign a stable ID to each independent result and append its revisions in ascending order. Keep site and sample day stable. Use `{"value": 0.8}`, `{"below": 0.2}`, `"missing"` or `"withdrawn"`. A nondetection above the comparison limit is indeterminate. A quantified result equal to the maximum is within that limit. Reference validity includes both endpoints. The method fields must use reviewed identifiers. Omit the reference if applicability is unknown. External identifiers and source quality require independent review. This tool has no regulatory catalog or health classifications. See [ADR 0019](docs/adr/0019-document-clock-and-comparisons.md).
 
@@ -140,7 +142,9 @@ Under **Explicar recorrido → Bitácora local de la ruta**, download the JSON t
 
 Choose **Abrir bitácora** for a file up to 512 KiB. Inspect the separate local result. Use **Quitar bitácora** to discard it. Changing date or route also resets it. Public exports and links omit the file. See [ADR 0023](docs/adr/0023-private-route-logbooks.md).
 
-**Laboratorio → Ventana de paso** uses [the synthetic fixture](fixtures/paths.json). At 09:50 through 10:10, the first gate admits water through 09:59. Adding ten minutes makes the next possible window 10:00 through 10:09. Enable **Solo orden de cierre** and compare both routes. The download in this tab is a direct CLI input.
+**Laboratorio → Ventana de paso** opens the [25 November records](FUENTES-LOS-BRONCES.md). The approximate change interval is relative to the reported start. Tap a stop time or move the slider to find stops within ten minutes of the selected time. This filter has no hydraulic meaning. Download the records with their source links. **Compuerta y transporte** separates reported stops from the December order.
+
+**Ventana de paso → Ejemplo sintético** uses [the synthetic fixture](fixtures/paths.json). At 09:50 through 10:10, the first gate admits water through 09:59. Adding ten minutes makes the next possible window 10:00 through 10:09. Enable **Solo orden de cierre** and compare both routes. The download in this tab is a direct CLI input.
 
 For custom `paths` queries, supply a release and operations revision, a start node, direction and links. Use a common integer minute origin. Each link has a physical `from` and `to`. A control sits at its upstream end. The optional `travel` pair gives minimum and maximum minutes after that control. A missing travel time stops temporal propagation. Missing `window` means structural search only. Passage windows are inclusive. Each record uses a half-open interval and an action of `open`, `closed` or `order` with a source identifier. The CLI echoes the revision labels. It cannot independently authenticate a file.
 
@@ -232,6 +236,7 @@ MAPOCHO_URL=http://127.0.0.1:4182/ pnpm smoke
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/fog.mjs
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/playback.mjs
 MAPOCHO_URL=http://127.0.0.1:4182/ node tests/incident.mjs
+MAPOCHO_URL=http://127.0.0.1:4182/ node tests/records.mjs
 # Uses a separate loopback fixture server, Chrome and Node 24.4+
 node tests/recovery.mjs
 ```
