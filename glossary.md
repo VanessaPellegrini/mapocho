@@ -14,6 +14,8 @@ The Spanish labels are intended for residents and growers. English terms define 
 | Confluencia | Confluence | Junction where two or more incoming flows meet. |
 | Bifurcación | Split | Junction with multiple outgoing routes. Their flow fractions may be unknown. |
 | Bocatoma | Intake | Structure that can divert water from a river or canal. An order to close it and an observed closure are separate records. |
+| Obra de riego | Irrigation structure | An inventory feature such as a gate, tunnel or intake. The coordinate record can be disputed. Its presence alone gives no operating interval. |
+| Marco partidor | Flow divider | A structure designed to divide water between branches. Actual proportions require flow or operational evidence. |
 | Bitácora de operación | Operating log | Dated observations of controls with start and end times, actions and source identifiers. An order alone cannot establish a gate state. |
 | Compuerta | Gate | Control that can change the flow through a route. Its operating history has time bounds and a source. |
 | Canal matriz y derivados | Main canal and branches | Managed distribution routes. Branch order describes hierarchy and does not prove that water was delivered. |

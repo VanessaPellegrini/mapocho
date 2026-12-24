@@ -4,15 +4,17 @@
 
 Mapocho es un proyecto de código abierto para seguir el agua desde el sector de Los Bronces por el San Francisco y el Mapocho, explorar los canales de riego y continuar por el Maipo hasta el Pacífico. El objetivo es que puedas elegir una fecha, recorrer un ramal y consultar la evidencia disponible para cada punto.
 
-**Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/RUNNING.md).
+**Piloto local.** El [PR de implementación](https://github.com/VanessaPellegrini/mapocho/pull/3) incluye el visor, la API y el laboratorio experimental. Para probarlo, usá la rama `feature/2-basin-explorer` y seguí la [guía de ejecución](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/RUNNING.md).
 
 En **Recorrer la cuenca → Los Bronces · Inspección SMA** podés ubicar la planta y los puntos de muestreo del 1 de diciembre de 2026. El vuelo sigue el estero Dolores desde un vértice próximo a la muestra P2. El punto exacto de ingreso de la descarga al cauce sigue sin verificar. Una conexión hidráulica por sí sola no demuestra contaminación. Para consultar mediciones oficiales, visitá el [Laboratorio Ambiental de la DGA](https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/).
 
 En **Recorrer la cuenca → Muestras de canales · ACHIPIA** podés comparar las dos rondas del 21 de diciembre. Elegí **Ver canal** para abrir la capa de cobertura. El trazo continuo violeta identifica una coincidencia por nombre. Los trazos discontinuos marcan canales sin muestra asignada ese día. Mallarauco queda sin asignar hasta verificar a cuál entrada del inventario corresponde.
 
-En **Explicar recorrido → Bitácora local de la ruta** podés probar tus registros de compuertas sin subirlos al servidor. La [guía del formato](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/RUNNING.md#private-operating-log) explica qué intervalos y fuentes hacen falta.
+En **Explicar recorrido → Bitácora local de la ruta** podés probar tus registros de compuertas sin subirlos al servidor. La [guía del formato](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/RUNNING.md#private-operating-log) explica qué intervalos y fuentes hacen falta.
 
-En **Aportes** podés consultar las observaciones revisadas del tramo y día elegidos. La [guía de moderación local](https://github.com/VanessaPellegrini/mapocho/blob/8e69cfea6125a79097dc7e5ffc0794864a26dda6/COMMUNITY.md) explica cómo habilitar el servicio, emitir accesos y retirar una publicación.
+En **Las Mercedes → Ver riego aguas abajo → Desglose por canal** podés consultar las obras de cada ramal y las áreas que tienen una conexión vigente en tus registros locales. Los rombos indican ubicaciones aproximadas de la CNR. Las fichas con nombres discordantes o a más de 100 m del trazado quedan en **Solo registros sin marcador**. La [guía de riego](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/RUNNING.md#inspect-irrigation-evidence) explica las diferencias entre los dos juegos de coordenadas de las fichas.
+
+En **Aportes** podés consultar las observaciones revisadas del tramo y día elegidos. La [guía de moderación local](https://github.com/VanessaPellegrini/mapocho/blob/e572724352e8c2446ee486e5bf56c76e63abd21d/COMMUNITY.md) explica cómo habilitar el servicio, emitir accesos y retirar una publicación.
 
 ## Start here
 
