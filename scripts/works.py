@@ -1,11 +1,12 @@
 """Read candidate CNR works independently of service records and water quality."""
 import json
+import sections
 from math import dist
 import unicodedata
 from urllib.parse import urlencode
 from pyproj.transformer import AreaOfInterest, TransformerGroup
 
-SOURCE = "https://esri.ciren.cl/server/rest/services/IDEMINAGRI/INFRAESTRUCTURA_RIEGO_DESCARGA/MapServer"
+SOURCE = sections.BASE
 # Use the transformation covering central Chile, not the South America fallback.
 GROUP = TransformerGroup(24879, 32719, always_xy=True,
                          area_of_interest=AreaOfInterest(-71.4, -33.9, -70.3, -33.2))
@@ -85,18 +86,26 @@ def work(row,layer,canals,grid,step):
 def load(layer,download):
     key,kind = LAYERS[layer]
     def fetch(tag, **options):
-        params = dict(f="json",where=f"{key} LIKE '05753010001%'",**options)
+        params = dict(f="json",where=sections.where(key),**options)
         url = f"{SOURCE}/{layer}/query?"+urlencode(params)
-        path = download(f"cnr-map-{layer}-{tag}.json",url)
+        path = download(f"cnr-sections-{layer}-{tag}.json",url)
         return json.loads(path.read_text())
     count = fetch("count",returnCountOnly="true")["count"]
-    result = fetch("points",outFields=f"{key},nom_can,{kind},datum,huso,norte,este",
-                   orderByFields=key,outSR=32719,returnGeometry="true",geometryPrecision=2)
-    return checked(result,count)
+    if not count:
+        raise ValueError("Empty CNR works inventory")
+    rows = []
+    for start in range(0,count,1000):
+        page = fetch(start,outFields=f"{key},nom_can,{kind},datum,huso,norte,este",
+                     orderByFields=key,outSR=32719,returnGeometry="true",geometryPrecision=2,
+                     resultOffset=start,resultRecordCount=1000)
+        if page["spatialReference"]["wkid"] != 32719:
+            raise ValueError("Unexpected geometry reference")
+        rows.extend(page["features"])
+    return checked({**page,"features":rows},count)
 
 
 def build(download,basin,grid,step):
-    canals = {c["id"]:c for c in basin["canals"]}
+    canals = {c["id"]:c for c in basin["canals"]+basin["unresolved"]}
     rows = [work(row,layer,canals,grid,step) for layer in LAYERS for row in load(layer,download)]
     if len({(r["layer"],r["code"]) for r in rows})!=len(rows):
         raise ValueError("Duplicate CNR work")

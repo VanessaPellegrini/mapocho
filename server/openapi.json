@@ -1089,10 +1089,10 @@
               }
             },
             "minItems": 1,
-            "maxItems": 128
+            "maxItems": 512
           }
         },
-        "description": "Acyclic network of up to 96 nodes. Supply every root. Provide exactly one always-open remainder link at each split. Sum of shares at a node must not exceed one. Lag and gate schedules use step indices."
+        "description": "Acyclic network of up to 512 nodes and 512 links. Nodes times steps must be at most 69120 and links times steps at most 92160. Supply every root. Provide exactly one always-open remainder link at each split. Sum of shares at a node must not exceed one. Lag and gate schedules use step indices."
       },
       "RoutingRun": {
         "type": "object",

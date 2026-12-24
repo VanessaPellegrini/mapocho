@@ -41,6 +41,11 @@ assert.equal(trace("sf", true).dolores, "open");
 const { monitoring, canals } = basin;
 const rows = inventory(monitoring, canals, monitoring.date);
 assert.equal(rows.filter((r) => r.station).length, 3);
+const disputed = rows.find((r) => r.id === "05700010031010300000000");
+assert.equal(disputed.supply, "bajo");
+assert.equal(disputed.source, "rio maipo 3a seccion");
+assert.ok(disputed.gapMeters > 40000);
+assert.equal(disputed.station, null);
 assert.equal(rows.filter((r) => r.reportedStopAt).length, 20);
 assert.equal(rows.filter((r) => r.parent === "mapocho").length, 24);
 assert.equal(
@@ -59,7 +64,7 @@ for (const reach of canals) {
 assert.equal(Object.keys(monitoring.stations).length, 4);
 const downstream = trace("sf", false);
 const plan = routingPlan(basin, "sf", downstream);
-assert.equal(plan.query.links.length, 89);
+assert.equal(plan.query.links.length, 144);
 assert.equal(plan.release, basin.release);
 assert.equal(plan.query.sources.length, 3);
 assert.equal(routingPlan(basin, first, descendants).query.links.length, 19);
@@ -69,7 +74,13 @@ assert.equal(downstream.bajo, "open");
 assert.equal(downstream.molina, undefined);
 assert.equal(downstream.maipo, undefined);
 for (const c of basin.canals) {
-  assert.equal(downstream[c.id], "unknown", c.name);
+  const included = ["sf", "mapocho", "bajo"].includes(c.supply);
+  assert.equal(downstream[c.id], included ? "unknown" : undefined, c.name);
+  assert.equal(trace(c.id, true)[c.supply], "unknown", c.name);
+  if (!included) {
+    assert.equal(trace(c.id, true).sf, undefined);
+    continue;
+  }
   assert.equal(trace(c.id, true).sf, "unknown", c.name);
   const query = pathQuery(basin.canals, basin.release, c.id, true);
   const report = JSON.parse(run(JSON.stringify(query)));
@@ -93,7 +104,36 @@ console.log(
 
 const rootQuery = pathQuery(canals, basin.release, "sf", false);
 const blank = downstreamTemplate(rootQuery, downstream, monitoring.date);
-assert.equal(blank.edges.length, 89);
+assert.equal(blank.edges.length, 144);
+assert.equal(canals.filter((c) => downstream[c.id]).length, 142);
+assert.equal(
+  canals.filter((c) => downstream[c.id] && c.supply === "mapocho").length,
+  87,
+);
+assert.equal(
+  canals.filter((c) => downstream[c.id] && !descendants[c.id]).length,
+  122,
+);
+for (const start of ["sf", "maipo"]) {
+  const full = routingPlan(basin, start, trace(start, false));
+  assert.ok(JSON.stringify(full, null, 2).length < 262144);
+  const q = full.query;
+  Object.assign(q, { seconds: 60, steps: 10 });
+  for (const source of q.sources)
+    Object.assign(source, { m3_s: 1, kg_s: 0.01, pulse: [0, 1] });
+  const seen = new Set();
+  for (const edge of q.links) {
+    Object.assign(edge, {
+      lag: 1,
+      allocation: seen.has(edge.from) ? { share: 0.01 } : "remainder",
+      closed: [],
+    });
+    seen.add(edge.from);
+  }
+  const runAll = JSON.parse(run(JSON.stringify(q)));
+  assert.equal(Object.keys(runAll.nodes).length, full.reaches.length);
+  assert.ok(Math.abs(runAll.balance.error.kg) < 1e-9);
+}
 const log = structuredClone(blank);
 log.window = [560, 570];
 log.revision = "local";
@@ -120,7 +160,7 @@ const assess = () => {
 const closed = assess();
 assert.deepEqual(
   canals
-    .filter((c) => closed.get(c.id).status === "closed")
+    .filter((c) => closed.get(c.id)?.status === "closed")
     .map((c) => c.id)
     .sort(),
   Object.keys(descendants).sort(),
@@ -140,5 +180,5 @@ log.edges.find((e) => e.to === "mapocho").travel = null;
 mercedes.records = [entry("closed", 570, 581)];
 assert.equal(assess().get(first).status, "unknown");
 console.log(
-  "89 links checked, 20 interrupted, 67 other canals retained, partial closure and missing-time cases passed",
+  "144 links checked, 20 interrupted, 122 other canals retained, partial closure and missing-time cases passed",
 );

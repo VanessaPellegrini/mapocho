@@ -31,6 +31,13 @@ class API(unittest.TestCase):
         with self.assertRaises(HTTPError) as err:
             load("api/trace/no-such-reach?upstream=true")
         self.assertEqual(err.exception.code,404)
+    def test_upstream_and_downstream_intakes(self):
+        for start,count in [("sf",142),("mapocho",136),("bajo",49),("maipo",300),("molina",138)]:
+            routes=load("api/trace/"+start+"?upstream=false")["reachable"]
+            self.assertEqual(list(routes.values()).count("unknown"),count)
+        lower=load("api/trace/05700010031010000000000?upstream=true")["reachable"]
+        self.assertEqual(lower["maipo"],"unknown")
+        self.assertEqual(lower["sf"],"unknown")
     def test_run(self):
         with open("fixtures/transport.json","rb") as f:
             data=json.load(f)

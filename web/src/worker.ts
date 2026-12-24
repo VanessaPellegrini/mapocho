@@ -14,7 +14,7 @@ type Task =
   | { seq: number; kind: "routing"; scenario: object }
   | { seq: number; kind: "quality"; records: unknown[] }
   | { seq: number; kind: "paths"; links: unknown[] }
-  | { seq: number; kind: "closure"; id: string }
+  | { seq: number; kind: "closure"; id: string; start: string }
   | { seq: number; kind: "transport" }
   | { seq: number; kind: "load"; basin: Basin; samples: Int16Array }
   | { seq: number; kind: "trace"; start: string; upstream: boolean }
@@ -37,7 +37,7 @@ function calculate(task: Exclude<Task, { kind: "load" }>) {
   if (task.kind === "paths") return compute(task);
   if (task.kind === "trace") return compute({ ...task, links });
   if (task.kind === "closure") {
-    const trace = { kind: "trace", start: "mapocho", upstream: false };
+    const trace = { kind: "trace", start: task.start, upstream: false };
     return {
       before: compute({ ...trace, links }),
       after: compute({

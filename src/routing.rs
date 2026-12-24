@@ -136,11 +136,14 @@ fn valid_link(link: &Link, steps: usize) -> bool {
             .all(valid_label)
         && valid_control(link, steps)
 }
+fn fits_grid(count: usize, steps: usize, previous_limit: usize) -> bool {
+    (1..=512).contains(&count) && count * steps <= previous_limit * 720
+}
 fn check_dimensions(s: &Scenario) -> Check<()> {
     if s.solver != SOLVER || !(1..=3600).contains(&s.seconds) || !(1..=720).contains(&s.steps) {
         return Err("Unsupported routing solver or time grid");
     }
-    if !(1..=32).contains(&s.sources.len()) || !(1..=128).contains(&s.links.len()) {
+    if !(1..=32).contains(&s.sources.len()) || !fits_grid(s.links.len(), s.steps, 128) {
         return Err("Invalid routing dimensions");
     }
     Ok(())
@@ -195,7 +198,7 @@ fn network(s: &Scenario) -> Check<Network<'_>> {
         links.entry(&e.from).or_default().push(e);
         links.entry(&e.to).or_default();
     }
-    if links.len() > 96 || is_cyclic_directed(&graph) {
+    if !fits_grid(links.len(), s.steps, 96) || is_cyclic_directed(&graph) {
         return Err("Expected a bounded acyclic network");
     }
     validate_sources(s, &links)?;
