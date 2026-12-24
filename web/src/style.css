@@ -1445,3 +1445,20 @@ select {
   }
   .dayNote span { font-size: 10px; }
 }
+.maptools .flowButton {
+  color: var(--blue);
+  background: #eaf2ff;
+}
+.maptools .flowButton:hover {
+  background: #d6e6ff;
+}
+.flowButton svg {
+  width: 16px;
+  fill: currentColor;
+}
+@media (max-width: 780px) {
+  .scene:has(.flowButton) .offline {
+    max-width: calc(100% - 271px);
+    overflow-wrap: anywhere;
+  }
+}

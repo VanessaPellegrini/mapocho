@@ -1,3 +1,4 @@
+import { Pause, Play } from "lucide-react";
 import { useEffect, useMemo, useRef } from "react";
 import { measurement, route, type Basin, type Point } from "./model";
 import { sampled } from "./monitoring";
@@ -77,18 +78,41 @@ function observations(
   }
 }
 
+export function FlowButton({
+  paused,
+  toggle,
+}: {
+  paused: boolean;
+  toggle: () => void;
+}) {
+  const label = paused ? "Reanudar flujo" : "Pausar flujo";
+  return (
+    <button
+      className="flowButton"
+      title={label}
+      aria-label={label}
+      onClick={toggle}
+    >
+      {paused ? <Play /> : <Pause />}
+    </button>
+  );
+}
+
 export function Playback({
   terrain,
   view,
   date,
   channels,
+  paused,
 }: {
   terrain: Terrain;
   view: View;
   date: string;
   channels: boolean;
+  paused: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const elapsed = useRef(0);
   const { basin } = terrain;
   const course = useMemo(() => route(basin.rivers), [basin]);
   useEffect(() => {
@@ -111,7 +135,7 @@ export function Playback({
           for (const p of line) measured.lineTo(...screen(p));
         }
       }
-    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let previous = performance.now();
     let request = 0;
     function paint(now: number) {
       ctx.clearRect(0, 0, view.w, view.h);
@@ -119,11 +143,13 @@ export function Playback({
       ctx.lineWidth = 5;
       ctx.stroke(measured);
       observations(ctx, terrain, view, date);
-      directions(ctx, points, (now * 0.038) % 52);
-      if (!still) request = requestAnimationFrame(paint);
+      elapsed.current += Math.max(0, now - previous);
+      previous = now;
+      directions(ctx, points, (elapsed.current * 0.038) % 52);
+      if (!paused) request = requestAnimationFrame(paint);
     }
-    paint(still ? 0 : performance.now());
+    paint(previous);
     return () => cancelAnimationFrame(request);
-  }, [terrain, basin, view, course, date, channels]);
+  }, [terrain, basin, view, course, date, channels, paused]);
   return <canvas ref={canvas} aria-hidden="true" className="flowArrows" />;
 }

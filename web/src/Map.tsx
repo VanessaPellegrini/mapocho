@@ -1,4 +1,4 @@
-import { Playback } from "./Playback";
+import { FlowButton, Playback } from "./Playback";
 import type { Layers as LayerOptions } from "./session";
 import { fields, intakes, inspect } from "./fields";
 import type { Irrigation } from "./IrrigationView";
@@ -163,6 +163,8 @@ export function BasinMap({
   const hits = useRef(new Map<string, Path2D>());
   const { channels, labels, coverage } = options;
   const [menu, toggle] = useState(false);
+  const [flowPaused, setFlowPaused] = useState(false);
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const drag = useRef<{ x: number; y: number; cam: Camera }>(undefined);
   const scale = Math.min(w / 780, h / 570) * cam.k;
   const mode = gpu && cam.tilt > 0 ? gpu : undefined;
@@ -277,6 +279,7 @@ export function BasinMap({
       />
       {play && (
         <Playback
+          paused={flowPaused || reducedMotion}
           terrain={terrain}
           view={{ w, h, scale, cam: effective }}
           date={date}
@@ -310,6 +313,12 @@ export function BasinMap({
             }}
           />
         </button>
+        {play && !reducedMotion && (
+          <FlowButton
+            paused={flowPaused}
+            toggle={() => setFlowPaused((value) => !value)}
+          />
+        )}
         <button
           title="Capas"
           onClick={() => toggle(!menu)}

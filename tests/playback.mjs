@@ -33,6 +33,39 @@ async function expectPurpleMark(page) {
   );
 }
 
+async function pauseFlow(page) {
+  const toolbar = page.locator(".maptools");
+  const pause = toolbar.getByRole("button", { name: "Pausar flujo" });
+  const resume = toolbar.getByRole("button", { name: "Reanudar flujo" });
+  const arrows = () =>
+    page.locator(".flowArrows").evaluate((canvas) => canvas.toDataURL());
+  const lastMovingFrame = await arrows();
+  await pause.click();
+  const frozen = await arrows();
+  assert.ok(frozen === lastMovingFrame, "Pause holds the current position");
+  await page.clock.runFor(1800);
+  assert.equal(await page.getByLabel("Fecha de consulta").inputValue(), "1");
+  assert.ok(
+    (await arrows()) === frozen,
+    "Arrows must retain their positions across calendar updates",
+  );
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/paused" + page.viewportSize().width + ".png",
+    });
+  await resume.click();
+  assert.ok(
+    (await arrows()) === frozen,
+    "Resuming should start from the paused frame",
+  );
+  await page.clock.runFor(170);
+  assert.ok(
+    (await arrows()) !== frozen,
+    "Flow can resume without restarting the calendar",
+  );
+  await pause.waitFor();
+}
+
 async function timeline(page, reduced) {
   const button = (name) => page.getByRole("button", { name, exact: true });
   const slider = page.getByLabel("Fecha de consulta");
@@ -53,7 +86,10 @@ async function timeline(page, reduced) {
       path:
         process.env.SHOTS + "/playback" + page.viewportSize().width + ".png",
     });
-  await page.clock.runFor(1800);
+  if (reduced) {
+    assert.equal(await button("Pausar flujo").count(), 0);
+    await page.clock.runFor(1800);
+  } else await pauseFlow(page);
   assert.equal(await slider.inputValue(), "1");
   await page.getByText(/Sin muestras en la cronología/).waitFor();
   await button("Pausar").click();
@@ -95,8 +131,11 @@ async function replayFlight(page) {
   );
 }
 try {
-  for (const width of [1440, 390]) {
-    const reduced = width === 390;
+  for (const [width, reduced] of [
+    [1440, false],
+    [390, false],
+    [390, true],
+  ]) {
     const page = await browser.newPage({
       viewport: { width, height: 844 },
       reducedMotion: reduced ? "reduce" : "no-preference",
@@ -107,13 +146,13 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.clock.install({ time: new Date("2026-12-24T12:00:00Z") });
     await page.clock.pauseAt(new Date("2026-12-24T12:00:01Z"));
-    if (reduced && (await page.getByTitle("Cambiar relieve").count())) {
+    if (width === 390 && (await page.getByTitle("Cambiar relieve").count())) {
       await page.getByTitle("Cambiar relieve").click();
       await page.getByText("2D", { exact: true }).waitFor();
     }
     await timeline(page, reduced);
     await replayFlight(page);
-    console.log("Calendar and flight replay passed", width);
+    console.log("Calendar and flight replay passed", width, { reduced });
     await page.close();
   }
 } finally {
