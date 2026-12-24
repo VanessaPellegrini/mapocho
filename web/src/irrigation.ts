@@ -215,3 +215,28 @@ export function summarize(
     gates: channels.reduce((sum, c) => sum + c.gates, 0),
   };
 }
+
+export type Delivery = ReturnType<typeof supply>[number] & { area: number };
+export function canalDeliveries(areas: ReturnType<typeof branchAreas>) {
+  const byCanal = new Map<string, Delivery[]>();
+  for (const [area, routes] of areas) {
+    for (const route of routes) {
+      const rows = byCanal.get(route.canal) ?? [];
+      rows.push({ area, ...route });
+      byCanal.set(route.canal, rows);
+    }
+  }
+  return byCanal;
+}
+
+export function highlightedAreas(
+  areas: ReturnType<typeof branchAreas>,
+  canals: Pick<Basin["canals"][number], "id">[],
+) {
+  const ids = new Set(canals.map((c) => c.id));
+  const selected = new Set<number>();
+  for (const [area, routes] of areas) {
+    if (routes.some((r) => ids.has(r.canal))) selected.add(area);
+  }
+  return selected;
+}

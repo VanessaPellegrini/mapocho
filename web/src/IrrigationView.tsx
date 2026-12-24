@@ -4,6 +4,7 @@ import { useState, useRef, useEffect, useMemo } from "react";
 import { normalize, type Basin, type Reach, type Trace } from "./model";
 import {
   readRecords,
+  highlightedAreas,
   branchInventory,
   compatible,
   type Intake,
@@ -75,11 +76,29 @@ export function useBranch(
   date: string,
 ) {
   const { inventory, rows, enabled } = water;
-  const branch = useMemo(
+  const current = useMemo(
     () => branchInventory(inventory, rows, enabled && trace ? trace : {}, date),
     [inventory, rows, enabled, trace, date],
   );
-  return { ...water, branch };
+  const [selection, highlight] = useState<{
+    context: typeof current;
+    canals: Reach[];
+    areas: Set<number>;
+  }>();
+  const focus = selection?.context === current ? selection : undefined;
+  const branch = useMemo(() => ({ ...current, focus }), [current, focus]);
+  function mark(canals?: Reach[]) {
+    highlight(
+      canals
+        ? {
+            context: current,
+            canals,
+            areas: highlightedAreas(current.areas, canals),
+          }
+        : undefined,
+    );
+  }
+  return { ...water, branch, mark };
 }
 export type Irrigation = ReturnType<typeof useBranch>;
 type Props = {
@@ -314,12 +333,28 @@ export function IrrigationView(props: Props) {
   );
 }
 
+function FilterKey({
+  focus,
+}: {
+  focus: NonNullable<Irrigation["branch"]["focus"]>;
+}) {
+  const count = focus.canals.length;
+  const areas = focus.areas.size;
+  return (
+    <b role="status" className="filterKey">
+      Filtro local · {count} {count === 1 ? "canal" : "canales"} · {areas}{" "}
+      {areas === 1 ? "área" : "áreas"}
+    </b>
+  );
+}
 export function Legend({
+  focus,
   enabled,
   coverage,
   basin,
   date,
 }: {
+  focus: Irrigation["branch"]["focus"];
   enabled: boolean;
   coverage: boolean;
   basin: Basin;
@@ -338,6 +373,7 @@ export function Legend({
         >
           CIREN
         </a>
+        {focus && <FilterKey focus={focus} />}
       </div>
     );
   if (coverage) {

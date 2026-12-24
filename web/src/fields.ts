@@ -1,5 +1,5 @@
 import type { Irrigation } from "./IrrigationView";
-import type { Overlay } from "./overlay";
+import { pathFor, type Overlay } from "./overlay";
 import type { Feature, Area, Intake } from "./irrigation";
 import type { Point } from "./model";
 import { project, elevation } from "./terrain";
@@ -35,7 +35,8 @@ export function fields(ctx: Context, state: Overlay, layer: Irrigation) {
   ctx.save();
   for (const area of layer.inventory.zones) {
     drawArea(ctx, area, state, layer);
-    if (layer.branch.areas.has(area.id)) serviceOutline(ctx, area, state);
+    if (layer.branch.areas.has(area.id))
+      serviceOutline(ctx, area, state, layer.branch.focus?.areas);
   }
   ctx.restore();
 }
@@ -54,6 +55,16 @@ function intake(ctx: Context, state: Overlay, layer: Irrigation, item: Intake) {
 export function intakes(ctx: Context, state: Overlay, layer: Irrigation) {
   if (!layer.enabled || !layer.inventory) return;
   ctx.save();
+  layer.branch.focus?.canals.forEach((canal) => {
+    const path = pathFor(canal, state);
+    ctx.lineJoin = "round";
+    ctx.lineWidth = 8;
+    ctx.strokeStyle = "#fff";
+    ctx.stroke(path);
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = "#5324a3";
+    ctx.stroke(path);
+  });
   for (const item of layer.inventory.intakes) intake(ctx, state, layer, item);
   works(ctx, state, layer);
   ctx.restore();
@@ -68,10 +79,20 @@ export function inspect(ctx: Context, layer: Irrigation, x: number, y: number) {
   if (entry) layer.choose(entry[1]);
 }
 
-function serviceOutline(ctx: Context, area: Area, state: Overlay) {
+function serviceOutline(
+  ctx: Context,
+  area: Area,
+  state: Overlay,
+  focus?: Set<number>,
+) {
   ctx.save();
   ctx.lineWidth = 2;
   ctx.strokeStyle = "#1457b8";
+  if (focus?.has(area.id)) {
+    ctx.lineWidth = 3;
+    ctx.setLineDash([6, 4]);
+    ctx.strokeStyle = "#5324a3";
+  }
   ctx.stroke(boundary(area, state));
   ctx.restore();
 }

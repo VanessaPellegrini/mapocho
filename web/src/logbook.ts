@@ -1,4 +1,5 @@
-import type { pathQuery } from "./model";
+import type { pathQuery, Trace } from "./model";
+import type { Report, Step } from "./Paths";
 type Route = ReturnType<typeof pathQuery>;
 type Link = Route["links"][number];
 
@@ -9,14 +10,12 @@ function link(route: Route, from: string, to: string) {
 }
 export function template(route: Route, path: string[], date: string) {
   const { release, start, upstream } = route;
-  const edges = path
-    .slice(1)
-    .map((to, i) => ({
-      ...link(route, path[i], to),
-      travel: null,
-      source: "",
-      records: [],
-    }));
+  const edges = path.slice(1).map((to, i) => ({
+    ...link(route, path[i], to),
+    travel: null,
+    source: "",
+    records: [],
+  }));
   return { release, start, upstream, date, revision: "", window: null, edges };
 }
 type Template = ReturnType<typeof template>;
@@ -110,4 +109,95 @@ export function clockLabel(minutes: number) {
     .join(":");
   if (!days) return hhmm;
   return hhmm + " (" + (days > 0 ? "+" : "−") + Math.abs(days) + " d)";
+}
+
+function branches(links: Link[]) {
+  const children = new Map<string, number[]>();
+  links.forEach(({ from }, index) => {
+    const next = children.get(from) ?? [];
+    next.push(index);
+    children.set(from, next);
+  });
+  return children;
+}
+function checkTree(start: string, links: Link[], ids: Set<string>) {
+  const seen = new Set([start]);
+  const children = branches(links);
+  for (const node of seen) {
+    for (const index of children.get(node) ?? []) {
+      const child = links[index].to;
+      if (seen.has(child)) throw Error("Repeated downstream reach");
+      seen.add(child);
+    }
+  }
+  if (seen.size !== ids.size) throw Error("Disconnected network");
+}
+export function downstreamTemplate(
+  route: Route,
+  trace: Trace,
+  date: string,
+): Template {
+  const { release, start, upstream } = route;
+  const ids = new Set(
+    Object.keys(trace).filter((id) => trace[id] !== "closed"),
+  );
+  if (upstream || !ids.has(start)) throw Error("Missing downstream origin");
+  const links = route.links.filter(
+    (edge) => ids.has(edge.from) && ids.has(edge.to),
+  );
+  checkTree(start, links, ids);
+  return {
+    release,
+    start,
+    upstream,
+    date,
+    revision: "",
+    window: null,
+    edges: links.map((link) => ({
+      ...link,
+      travel: null,
+      source: "",
+      records: [],
+    })),
+  };
+}
+
+type Access = "origin" | "open" | "closed" | "partial" | "unknown" | "conflict";
+export type Passage = { steps: Step[]; status: Access; blockedAt?: string };
+function assessment(steps: Step[]): Access {
+  const conditions = new Set(
+    steps.flatMap((step) => step.intervals.map(([, , status]) => status)),
+  );
+  if (conditions.has("conflict")) return "conflict";
+  if (conditions.has("unknown") || steps.some((s) => s.intervals.length === 0))
+    return "unknown";
+  return conditions.has("closed") ? "partial" : "open";
+}
+function advance(
+  previous: Passage,
+  step: Step | undefined,
+  to: string,
+): Passage {
+  if (previous.blockedAt) return previous;
+  if (!step) throw Error("Missing passage");
+  const steps = previous.steps.concat(step);
+  if (step.intervals.length && step.intervals.every((s) => s[2] === "closed"))
+    return { steps, status: "closed", blockedAt: to };
+  return { steps, status: assessment(steps) };
+}
+export function passages(plan: Template, report: Report) {
+  if (report.truncated || report.cycles)
+    throw Error("Incomplete path calculation");
+  const visits = new Map(report.steps.map((step) => [step.link, step]));
+  const children = branches(plan.edges);
+  const access = new Map<string, Passage>([
+    [plan.start, { status: "origin", steps: [] }],
+  ]);
+  for (const [node, previous] of access) {
+    for (const index of children.get(node) ?? []) {
+      const to = plan.edges[index].to;
+      access.set(to, advance(previous, visits.get(index), to));
+    }
+  }
+  return access;
 }

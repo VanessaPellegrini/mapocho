@@ -209,6 +209,7 @@ try {
     await page.keyboard.press("Escape");
     await monitor(page, width);
     await inspectRouting(page, width);
+    await networkEvidence(page, width);
     await inspectBranch(page, width);
     await inspectIrrigation(page, width);
     assert.deepEqual(errors, []);
@@ -622,4 +623,153 @@ async function inspectRouting(page, width) {
   assert.equal(await dialog.getByLabel("Minuto de consulta").inputValue(), "7");
   await dialog.getByText("0,72 kg", { exact: true }).first().waitFor();
   await page.keyboard.press("Escape");
+}
+
+async function networkEvidence(page, width) {
+  const date = page.getByLabel("Fecha de consulta");
+  await date.fill("28");
+  await page.getByRole("button", { name: "Buscar tramo" }).click();
+  await page.getByRole("searchbox").fill("rio san francisco");
+  await page
+    .getByRole("dialog")
+    .getByRole("button", { name: "Río San Francisco", exact: true })
+    .click();
+  await page.getByRole("button", { name: "Ver riego aguas abajo" }).click();
+  await page.getByText("87 canales en la ruta").waitFor();
+  await page.getByText("Revisar ramales").click();
+  const panel = page.getByRole("region", { name: "Evidencia por ramal" });
+  const selection = panel.getByLabel("Canal de la consulta");
+  const group = panel.getByLabel("Filtrar ramales");
+  await group.selectOption("samples");
+  await panel.getByText("3 de 87 canales").waitFor();
+  const blank = panel.getByRole("link", { name: "Plantilla de los ramales" });
+  const log = await blank.evaluate(async (a) => (await fetch(a.href)).json());
+  assert.equal(log.edges.length, 89);
+  assert.equal(log.date, "2026-12-21");
+  assert.equal(log.start, "sf");
+  const gate = log.edges.find((e) => e.toName === "Las Mercedes");
+  const child = log.edges.find((e) => e.from === gate.to);
+  await selection.selectOption(gate.to);
+  await panel.getByText(/BC7 · 05:45 y 17:20/).waitFor();
+  await panel.getByText("4,032", { exact: true }).waitFor();
+  await panel.getByLabel("Parámetro del canal").selectOption("Cu");
+  await panel.getByText("0,930", { exact: true }).waitFor();
+  log.window = [560, 570];
+  log.revision = "private-shift";
+  const river = log.edges.find((e) => e.to === "mapocho");
+  river.travel = [10, 10];
+  river.source = "private-travel";
+  gate.records = [
+    { action: "closed", start: 570, end: 581, source: "private-gate" },
+  ];
+  const load = (data) =>
+    panel.getByLabel("Cargar bitácora de ramales").setInputFiles({
+      name: "local.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON.stringify(data)),
+    });
+  await load(log);
+  await panel.getByText(/private-shift/).waitFor();
+  await group.selectOption("closed");
+  await panel.getByText("20 de 87 canales").waitFor();
+  await panel.getByRole("button", { name: "Ver grupo en el mapa" }).click();
+  await page.getByText("Filtro local · 20 canales · 0 áreas").waitFor();
+  await visibleCanals(page);
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/group" + width + ".png",
+    });
+  await selection.selectOption(child.to);
+  assert.equal(await page.getByText(/Filtro local ·/).count(), 0);
+  await panel.getByText(/Interrupción en Las Mercedes/).waitFor();
+  await panel.getByText(/Sin muestra asignada/).waitFor();
+  await panel.getByText(/private-gate/).waitFor();
+  await panel.getByRole("button", { name: "Centrar ramal" }).click();
+  await panel.getByText(/Trazo destacado/).waitFor();
+  await visibleCanals(page);
+  assert.ok(await panel.evaluate((el) => el.scrollWidth <= el.clientWidth + 1));
+  if (process.env.SHOTS)
+    await page.screenshot({
+      path: process.env.SHOTS + "/network" + width + ".png",
+    });
+  await page.getByText("Registros de riego locales").click();
+  const version = await page.evaluate(
+    async () => (await (await fetch("./data/irrigation.json")).json()).version,
+  );
+  const row = {
+    canal: child.to,
+    area: 1,
+    from: log.date,
+    until: log.date,
+    source: "https://example.org/private-service",
+  };
+  await page.getByLabel("Cargar registros locales").setInputFiles({
+    name: "service.json",
+    mimeType: "application/json",
+    buffer: Buffer.from(
+      JSON.stringify({
+        version,
+        release: log.release,
+        records: ["connection", "delivered"].map((kind) => ({
+          ...row,
+          kind,
+        })),
+      }),
+    ),
+  });
+  await panel.getByText(/Área 1 · Entrega declarada/).waitFor();
+  await panel.getByRole("button", { name: "Ver grupo en el mapa" }).click();
+  await page
+    .getByText("Filtro local · 20 canales · 1 área", { exact: true })
+    .waitFor();
+  await panel.getByText(/Interrupción en Las Mercedes/).waitFor();
+  await page.getByRole("button", { name: "Compartir" }).click();
+  assert.doesNotMatch(
+    await page.getByLabel("Enlace a esta vista").inputValue(),
+    /private-|area=|example.org/,
+  );
+  await page.keyboard.press("Escape");
+  assert.doesNotMatch(await blank.getAttribute("href"), /private-/);
+  await load({ ...log, date: "2026-12-20" });
+  await panel.getByRole("alert").waitFor();
+  assert.equal(await page.getByText(/Filtro local ·/).count(), 0);
+  assert.doesNotMatch(await panel.innerText(), /private-gate|private-shift/);
+  await load(log);
+  await panel.getByText(/private-shift/).waitFor();
+  await date.fill("30");
+  assert.doesNotMatch(
+    await panel.innerText(),
+    /private-gate|private-shift|Entrega declarada/,
+  );
+  await page.getByRole("button", { name: "Descartar 2 registros" }).click();
+  await page.getByRole("button", { name: /Volver a los tramos/ }).click();
+}
+
+async function visibleCanals(page) {
+  await page.waitForFunction(
+    () => {
+      const canvas = document.querySelector("canvas[aria-label]");
+      const box = canvas.getBoundingClientRect();
+      const y1 = document
+        .querySelector(".terrain")
+        .getBoundingClientRect().bottom;
+      const y2 = document.querySelector(".legend").getBoundingClientRect().top;
+      const pixels = canvas
+        .getContext("2d")
+        .getImageData(0, 0, canvas.width, canvas.height).data;
+      let count = 0;
+      for (let p = 0; p < pixels.length; p += 4) {
+        if (pixels[p] !== 83 || pixels[p + 1] !== 36 || pixels[p + 2] !== 163)
+          continue;
+        const y =
+          box.top +
+          (Math.floor(p / 4 / canvas.width) * box.height) / canvas.height;
+        if (y < y1 || y > y2) return false;
+        count++;
+      }
+      return count > 5;
+    },
+    null,
+    { timeout: 3200 },
+  );
 }

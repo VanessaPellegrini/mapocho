@@ -318,6 +318,7 @@ function App({ terrain }: { terrain: Terrain }) {
             </button>
           )}
           <Legend
+            focus={layer.branch.focus}
             enabled={layer.enabled}
             coverage={options.coverage}
             basin={basin}

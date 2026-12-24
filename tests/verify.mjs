@@ -1,3 +1,4 @@
+import { downstreamTemplate, timed, passages } from "../web/src/logbook.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { routingPlan, route, graph, pathQuery } from "../web/src/model.ts";
@@ -88,4 +89,56 @@ console.log(
   basin.canals.length,
   "canals, release",
   basin.release,
+);
+
+const rootQuery = pathQuery(canals, basin.release, "sf", false);
+const blank = downstreamTemplate(rootQuery, downstream, monitoring.date);
+assert.equal(blank.edges.length, 89);
+const log = structuredClone(blank);
+log.window = [560, 570];
+log.revision = "local";
+for (const edge of log.edges) {
+  edge.travel = [10, 10];
+  edge.source = "synthetic";
+}
+const mercedes = log.edges.find((e) => e.to === first);
+const entry = (action, start, end) => ({
+  start,
+  end,
+  action,
+  source: "example",
+});
+mercedes.records.push(entry("closed", 570, 581));
+const lo = monitoring.stations.LAG.canal;
+log.edges
+  .find((e) => e.to === lo)
+  .records.push(entry("open", 570, 583), entry("closed", 574, 580));
+const assess = () => {
+  const query = timed(log, blank, rootQuery);
+  return passages(blank, JSON.parse(run(JSON.stringify(query))));
+};
+const closed = assess();
+assert.deepEqual(
+  canals
+    .filter((c) => closed.get(c.id).status === "closed")
+    .map((c) => c.id)
+    .sort(),
+  Object.keys(descendants).sort(),
+);
+assert.equal(closed.get(lo).status, "conflict");
+assert.equal(closed.get(monitoring.stations.EBA.canal).status, "unknown");
+mercedes.records = [entry("open", 570, 575), entry("closed", 575, 581)];
+const split = assess();
+assert.equal(split.get(first).status, "partial");
+const child = canals.find((c) => c.parent === first);
+assert.deepEqual(split.get(child.id).steps.at(-1).intervals, [
+  [580, 584, "unknown"],
+]);
+mercedes.records = [entry("order", 570, 581)];
+assert.equal(assess().get(first).status, "unknown");
+log.edges.find((e) => e.to === "mapocho").travel = null;
+mercedes.records = [entry("closed", 570, 581)];
+assert.equal(assess().get(first).status, "unknown");
+console.log(
+  "89 links checked, 20 interrupted, 67 other canals retained, partial closure and missing-time cases passed",
 );

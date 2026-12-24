@@ -32,7 +32,7 @@ type Context = CanvasRenderingContext2D;
 function locate({ view, terrain }: Overlay, p: Point) {
   return project(view, p[0], p[1], elevation(terrain, p));
 }
-function pathFor(reach: Reach, state: Overlay) {
+export function pathFor(reach: Reach, state: Overlay) {
   const path = new Path2D();
   for (const line of reach.lines) {
     path.moveTo(...locate(state, line[0]));
