@@ -1,12 +1,31 @@
 const assets = BUILD_FILES;
-const prefix = "mapocho-" + self.registration.scope + "-";
+const scope = self.registration.scope;
+const prefix = "mapocho-" + scope + "-";
 const cacheName = prefix + "BUILD_RELEASE";
-const files = new Set(
-  assets.map((path) => new URL(path, self.registration.scope).href),
-);
-self.addEventListener("install", (event) =>
-  event.waitUntil(caches.open(cacheName).then((cache) => cache.addAll(assets))),
-);
+function requests(entries) {
+  return new Map(
+    Object.entries(entries).map(([path, { integrity }]) => {
+      const url = new URL(path, scope).href;
+      return [
+        url,
+        new Request(url, { integrity, cache: "no-store", redirect: "error" }),
+      ];
+    }),
+  );
+}
+const core = requests(assets.core);
+const tiles = requests(assets.tiles);
+
+self.addEventListener("install", (event) => event.waitUntil(install()));
+async function install() {
+  const cache = await caches.open(cacheName);
+  try {
+    await cache.addAll([...core.values()].map((request) => request.clone()));
+  } catch (error) {
+    await caches.delete(cacheName);
+    throw error;
+  }
+}
 self.addEventListener("activate", (event) =>
   event.waitUntil(
     (async () => {
@@ -21,31 +40,22 @@ self.addEventListener("activate", (event) =>
   ),
 );
 self.addEventListener("fetch", (event) => {
-  const request = new URL(event.request.url);
-  request.hash = "";
-  const url =
-    request.href === self.registration.scope
-      ? new URL("index.html", self.registration.scope).href
-      : request.href;
   if (event.request.method !== "GET") return;
-  if (url.startsWith(self.registration.scope + "data/tiles/")) {
-    event.respondWith(contextTile(url));
-    return;
-  }
-  if (!files.has(url)) return;
-  event.respondWith(
-    caches
-      .open(cacheName)
-      .then((cache) => cache.match(url))
-      .then((response) => response || fetch(event.request)),
-  );
+  const url = new URL(event.request.url);
+  url.hash = "";
+  const path = url.href === scope ? scope + "index.html" : url.href;
+  const request = core.get(path) ?? tiles.get(path);
+  if (request) event.respondWith(verified(request));
+  else if (path.startsWith(scope + "data/tiles/"))
+    event.respondWith(Response.error());
 });
 
-async function contextTile(url) {
+async function verified(request) {
   const cache = await caches.open(cacheName);
-  const saved = await cache.match(url);
+  const saved = await cache.match(request.url);
   if (saved) return saved;
-  const res = await fetch(url);
-  if (res.ok) await cache.put(url, res.clone());
-  return res;
+  const response = await fetch(request.clone());
+  if (!response.ok) return Response.error();
+  await cache.put(request.url, response.clone());
+  return response;
 }
