@@ -17,6 +17,12 @@ El [informe de fiscalización de la SMA DFZ-2026-3207-XIII-RCA](https://snifa.sm
 
 La lista es parcial. El evento de Los Piches del 3 dic se consignó sobre suelo en la [pág. 25](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=25). El rebalse a la quebrada Valenzuela del 11 dic figura en la cronología de Diario Financiero sin intervalo horario suficiente. No se propagaron por el cauce.
 
+## Laboratorio · San Enrique, 25 de noviembre
+
+La [SMA, pág. 92](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=92), resume los autocontroles del operador. A las 06:00, 10:00 y 14:00 se registraron 0,132, 0,158 y 1,824 mg/L de manganeso disuelto, respectivamente. A las 14:00 se informó un pH de 4,4. Los otros dos valores individuales de pH no se especifican en ese resumen.
+
+La [SMA, pág. 107](https://snifa.sma.gob.cl/General/Descargar/1104458097#page=107), sitúa los cambios observados aproximadamente 8 a 10 horas después del incidente. El laboratorio suma ese intervalo a las 03:40 para mostrar una referencia aproximada de 11:40 a 13:40. Esta referencia no determina la hora de llegada ni la velocidad del agua. El margen de diez minutos del selector solo filtra los ceses registrados.
+
 ## Captaciones
 
 | Lugar | Cese de captación informado | Fuente |

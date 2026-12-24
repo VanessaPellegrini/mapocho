@@ -6,9 +6,16 @@ import { selection, type Monitoring } from "./monitoring";
 import { Inspection, type InspectionProps } from "./Inspection";
 import { Quality, DocumentHistory } from "./Quality";
 import { Paths, WindowLab } from "./Paths";
+import {
+  EvidenceMode,
+  SyntheticNotice,
+  PassageRecords,
+  GateRecords,
+  WaterRecords,
+} from "./Records";
 import { Branch } from "./Branch";
 import { Experiment } from "./Experiment";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Fragment, useEffect, useRef, useState, type ReactNode } from "react";
 import {
   X,
   ArrowUpRight,
@@ -17,7 +24,6 @@ import {
   Search,
   ArrowUp,
   ArrowDown,
-  FlaskConical,
   Link2,
   Play,
   Pause,
@@ -207,21 +213,61 @@ const gateLabel = {
   unknown: "Sin confirmar",
 };
 export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
-  const [tab, show] = useState("Compuerta y transporte");
+  const [tab, show] = useState("Ventana de paso");
+  const panels = new Map([
+    [
+      "Ventana de paso",
+      <EvidenceMode records={<PassageRecords />}>
+        <WindowLab />
+      </EvidenceMode>,
+    ],
+    [
+      "Compuerta y transporte",
+      <EvidenceMode records={<GateRecords />}>
+        <Gate />
+      </EvidenceMode>,
+    ],
+    [
+      "Calidad por uso",
+      <EvidenceMode records={<WaterRecords record={basin.monitoring} />}>
+        <Quality />
+      </EvidenceMode>,
+    ],
+    [
+      "Ramal de prueba",
+      <>
+        <strong className="warning">
+          Cierre hipotético · Red de la{" "}
+          <a
+            href="https://ide.minagri.gob.cl/descarga-de-capas-shp/aguas-continentales/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            CNR ↗
+          </a>
+        </strong>
+        <Branch basin={basin} reach={reach} />
+      </>,
+    ],
+    [
+      "Balance de masa",
+      <>
+        <SyntheticNotice />
+        <Experiment />
+      </>,
+    ],
+    [
+      "Mezcla y desvíos",
+      <>
+        <SyntheticNotice />
+        <Routing reach={reach} basin={basin} />
+      </>,
+    ],
+  ]);
   return (
     <>
-      <strong className="warning">
-        <FlaskConical /> Experimental · Datos sintéticos
-      </strong>
-      <div className="directions">
-        {[
-          "Compuerta y transporte",
-          "Balance de masa",
-          "Mezcla y desvíos",
-          "Ramal de prueba",
-          "Ventana de paso",
-          "Calidad por uso",
-        ].map((label) => (
+      <div className="directions labTabs">
+        {Array.from(panels.keys(), (label) => (
           <button
             key={label}
             aria-pressed={tab === label}
@@ -231,12 +277,7 @@ export function Lab({ basin, reach }: { basin: Basin; reach: Reach }) {
           </button>
         ))}
       </div>
-      {tab === "Mezcla y desvíos" && <Routing reach={reach} basin={basin} />}
-      {tab === "Calidad por uso" && <Quality />}
-      {tab === "Ventana de paso" && <WindowLab />}
-      {tab === "Balance de masa" && <Experiment />}
-      {tab === "Ramal de prueba" && <Branch basin={basin} reach={reach} />}
-      {tab === "Compuerta y transporte" && <Gate />}
+      <Fragment key={tab}>{panels.get(tab)}</Fragment>
     </>
   );
 }
