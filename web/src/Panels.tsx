@@ -1,3 +1,4 @@
+import { Baseline } from "./Baseline";
 import { Routing } from "./Routing";
 import { CanalEvidence } from "./MonitoringView";
 import { selection, type Monitoring } from "./monitoring";
@@ -517,6 +518,12 @@ export function Detail({
             <br />
             Versión {release}
           </p>
+          <Baseline
+            key={release + reach.id}
+            release={release}
+            reach={reach.id}
+            date={date}
+          />
           <Export
             data={{
               release,
