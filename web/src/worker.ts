@@ -10,6 +10,7 @@ const ready = init();
 let links: ReturnType<typeof graph> = [];
 let canals: Basin["canals"] = [];
 type Task =
+  | { seq: number; kind: "paths"; links: unknown[] }
   | { seq: number; kind: "closure"; id: string }
   | { seq: number; kind: "transport" }
   | { seq: number; kind: "load"; basin: Basin; samples: Int16Array }
@@ -25,6 +26,7 @@ type Task =
 function calculate(task: Exclude<Task, { kind: "load" }>) {
   const compute = (query: object) =>
     JSON.parse(run(JSON.stringify(query))) as unknown;
+  if (task.kind === "paths") return compute(task);
   if (task.kind === "trace") return compute({ ...task, links });
   if (task.kind === "closure") {
     const trace = { kind: "trace", start: "mapocho", upstream: false };

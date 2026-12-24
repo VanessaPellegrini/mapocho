@@ -216,3 +216,24 @@ export function visibleTiles(
     .sort((a, b) => distance(a) - distance(b))
     .slice(0, 25);
 }
+
+export function pathQuery(
+  canals: Reach[],
+  release: string,
+  start: string,
+  upstream: boolean,
+) {
+  const links = graph(canals).map(({ from, to, state }) => ({
+    from,
+    to,
+    control: state === "unknown" ? to : null,
+  }));
+  return {
+    kind: "paths",
+    start,
+    upstream,
+    release,
+    revision: "structural-v1",
+    links,
+  };
+}

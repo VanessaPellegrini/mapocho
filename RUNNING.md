@@ -28,6 +28,7 @@ After fetching Rust dependencies, run any fixture through standard input. The CL
 ```sh
 cargo run --locked --quiet < fixtures/trace.json
 cargo run --locked --quiet < fixtures/gate.json
+cargo run --locked --quiet < fixtures/paths.json
 cargo run --locked --quiet < fixtures/pulse.json
 cargo run --locked --quiet < fixtures/transport.json
 ```
@@ -43,6 +44,16 @@ The pulse uses equal cells with an outflow collector. In the transport experimen
 3. Choose the Mapocho and compare the dissolved manganese observations from 3 and 10 December. The 23 December report omits the analytical fraction, so comparison is unavailable. The timeline uses sample dates for measurements and issuance dates for document links.
 4. Search **Avenida Andrés Bello**. Street matching uses the first indexed segment of a name inside the local corridor. Verify the location visually. The selected water reach is unchanged. A shared camera can disclose a location even though query text is omitted.
 5. Choose **Recorrer la cuenca** to follow the mapped watercourse. The flight speed is illustrative. The initial San Francisco point falls downstream of the mine. No missing reach has been interpolated.
+
+## Explain a route
+
+Select **Las Mercedes → Aguas arriba → Explicar recorrido**. Choose **Río San Francisco** as the endpoint. The arrows follow physical flow. The link into the canal is a declared origin with unresolved operation. Download the paths to inspect the input and the per-edge steps. The export contains the query, result, date and chosen endpoint. Send its `query` member to the CLI for replay.
+
+**Laboratorio → Ventana de paso** uses [the synthetic fixture](fixtures/paths.json). At 09:50 through 10:10, the first gate admits water through 09:59. Adding ten minutes makes the next possible window 10:00 through 10:09. Enable **Solo orden de cierre** and compare both routes. The download in this tab is a direct CLI input.
+
+For custom `paths` queries, supply a release and operations revision, a start node, direction and links. Use a common integer minute origin. Each link has a physical `from` and `to`. A control sits at its upstream end. The optional `travel` pair gives minimum and maximum minutes after that control. A missing travel time stops temporal propagation. Missing `window` means structural search only. Passage windows are inclusive. Each record uses a half-open interval and an action of `open`, `closed` or `order` with a source identifier. The CLI echoes the revision labels. It cannot independently authenticate a file.
+
+Each step references a zero-based input link and an optional parent step. Empty intervals mean unresolved timing. Closed intervals end that portion of the path. Unknown and conflicting intervals remain possible. Inspect `cycles` and `truncated` before drawing conclusions. See [ADR 0018](docs/adr/0018-timed-paths.md).
 
 ## Inspect irrigation evidence
 

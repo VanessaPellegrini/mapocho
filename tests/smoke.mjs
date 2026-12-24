@@ -61,6 +61,12 @@ try {
       .getByText("Río San Francisco", { exact: true })
       .first()
       .waitFor();
+    await page.getByText("Explicar recorrido").click();
+    await page.getByLabel("Extremo de la ruta").selectOption("sf");
+    await page
+      .getByText(/Río San Francisco → Río Mapocho → Las Mercedes/)
+      .waitFor();
+    await page.getByText(/Sin horario de paso/).waitFor();
     await page.getByRole("button", { name: "Compartir" }).click();
     const link = await page.getByLabel("Enlace a esta vista").inputValue();
     await page.keyboard.press("Escape");
@@ -71,6 +77,16 @@ try {
     await page.getByRole("button", { name: "Ramal de prueba" }).click();
     await page.getByText("Las Mercedes", { exact: true }).last().waitFor();
     await page.getByText("Rutas interrumpidas", { exact: true }).waitFor();
+    await page.getByRole("button", { name: "Ventana de paso" }).click();
+    await page.getByText("09:50 a 09:59 · Abierta").waitFor();
+    await page.getByText("10:00 a 10:10 · Cerrada").waitFor();
+    await page.getByText("10:00 a 10:09 · Sin registro").waitFor();
+    await page.getByLabel("Solo orden de cierre").check();
+    await page
+      .locator(".passage")
+      .filter({ hasText: "Control G" })
+      .getByText("09:50 a 10:10 · Sin registro")
+      .waitFor();
     await page.getByRole("button", { name: "Balance de masa" }).click();
     await page.getByText("Masa en el lecho").waitFor();
     await page.getByRole("button", { name: "Compuerta y transporte" }).click();

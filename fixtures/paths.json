@@ -1,0 +1,20 @@
+{
+  "kind":"paths",
+  "release":"fixture-1",
+  "revision":"log-1",
+  "start":"A",
+  "upstream":false,
+  "window":[590,610],
+  "links":[
+    {"from":"A","to":"C","travel":[10,10],"control":"G","records":[
+      {"action":"order","start":540,"end":720,"source":"notice"},
+      {"action":"open","start":480,"end":600,"source":"log-1"},
+      {"action":"closed","start":600,"end":720,"source":"log-2"}
+    ]},
+    {"from":"C","to":"F","travel":[5,5],"control":"H","records":[
+      {"action":"closed","start":610,"end":630,"source":"log-3"}
+    ]},
+    {"from":"A","to":"F","travel":[0,30],"control":"J","records":[]},
+    {"from":"T","to":"A","travel":[5,5]}
+  ]
+}
