@@ -25,6 +25,17 @@ try {
       .getByRole("button", { name: "Buscar tramo" })
       .waitFor({ timeout: 12000 });
     await page.waitForSelector("[data-ready=true]");
+    assert.equal(
+      await page
+        .getByRole("button", {
+          name: "Aportes",
+          exact: true,
+          includeHidden: true,
+        })
+        .count(),
+      0,
+      "Aportes should be absent from the default viewer",
+    );
     await page.waitForFunction(() => document.fonts.status === "loaded");
     await page.getByRole("button", { name: "Acerca del mapa" }).click();
     await page.getByText("Mapa base guardado", { exact: false }).waitFor();

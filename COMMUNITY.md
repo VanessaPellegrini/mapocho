@@ -2,11 +2,14 @@
 
 The [explorer](RUNNING.md) works without this service. Enabling **Aportes** adds a private queue and a public history on the local installation. A reviewed observation stays separate from a sample or a verified hydraulic connection.
 
+The default viewer hides **Aportes**. To display it, build with `VITE_SHOW_COMMUNITY=true` as shown below. A regular `pnpm build` hides it again. Visibility and API access are independent. Existing data and accounts are preserved. See [ADR 0031](docs/adr/0031-community-visibility.md).
+
 ## Local operator setup
 
 Use Docker Compose v2 or newer, Python 3.9 or newer and the [regular web build](RUNNING.md#quick-start). Run from the implementation worktree. Stop the ordinary explorer before using the same port.
 
 ```sh
+VITE_SHOW_COMMUNITY=true pnpm build
 cargo build --locked --features server --bin explorer
 python3 scripts/review.py init
 python3 scripts/review.py invite contributor community
@@ -52,7 +55,9 @@ The [OpenAPI description](server/openapi.json) lists the endpoints. `GET /api/re
 
 ```sh
 python3 tests/review_setup_test.py
-COMMUNITY_BROWSER=1 python3 tests/community_test.py
+review_dist="$(mktemp -d)"
+VITE_SHOW_COMMUNITY=true pnpm exec vite build web --base ./ --outDir "$review_dist"
+MAPOCHO_DIST="$review_dist" COMMUNITY_BROWSER=1 python3 tests/community_test.py
 ```
 
 The integration suite creates its own disposable PostGIS container and starts a separate explorer on a free loopback port. It uses test credentials, Chrome and the built web assets. It does not use the operator's database. See [ADR 0021](docs/adr/0021-local-community-review.md).
