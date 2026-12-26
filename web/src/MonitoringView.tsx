@@ -1,6 +1,8 @@
 import { useState, type ReactNode } from "react";
 import {
-  byDocument,
+  surveyOn,
+  closestSurvey,
+  type Survey,
   display,
   evidence,
   order,
@@ -9,6 +11,7 @@ import {
   type Station,
 } from "./monitoring";
 import { format } from "./session";
+import { update25 } from "./incident";
 import type { Reach } from "./model";
 
 type Context = { record: Monitoring; date: string; reach: Reach };
@@ -44,23 +47,12 @@ export function CanalEvidence({
   items,
   openMonitor,
 }: Props) {
-  const { code, cessation } = evidence(record, items, reach.id, date);
+  const { cessation } = evidence(record, items, reach.id, date);
+  const day = surveyOn(record, date);
+  const code = stationCode(record, reach.id);
   return (
     <section className="sample">
-      {code ? (
-        <>
-          <strong>
-            {code} ·{" "}
-            {record.stations[code].samples.map((s) => s.time).join(" y ")}
-          </strong>
-          <p>
-            Dos muestras del 21 dic asociadas por nombre. La minuta es del 22
-            dic.
-          </p>
-        </>
-      ) : (
-        <p>Sin mediciones asignadas a este canal para la fecha elegida.</p>
-      )}
+      <DailyEvidence day={day} code={code} />
       <button className="compare" onClick={openMonitor}>
         Comparar muestras de canales
       </button>
@@ -81,6 +73,78 @@ export function CanalEvidence({
     </section>
   );
 }
+function DailyEvidence({ day, code }: { day?: Survey; code?: string }) {
+  if (!day || !code)
+    return <p>Sin mediciones asignadas a este canal para la fecha elegida.</p>;
+  const station = day.stations[code];
+  if (station.dry) return <DryVisit visit={station.dry} />;
+  return (
+    <>
+      <strong>
+        {code} · {station.samples.map((s) => s.time).join(" y ")}
+      </strong>
+      <p>Asociación por nombre. Informe del {format(day.issued)}.</p>
+    </>
+  );
+}
+
+function DryVisit({ visit }: { visit: NonNullable<Station["dry"]> }) {
+  return (
+    <p>
+      Canal seco a las {visit.time}. Sin muestra de agua.{" "}
+      <a
+        href={visit.source + "#page=" + visit.page}
+        target="_blank"
+        rel="noreferrer"
+      >
+        ACHIPIA · Minuta {visit.report}
+      </a>
+    </p>
+  );
+}
+
+export function SurveyDate({
+  record,
+  day,
+  change,
+}: {
+  record: Monitoring;
+  day: Survey;
+  change: (value: string) => void;
+}) {
+  return (
+    <label>
+      Fecha de muestreo
+      <select value={day.date} onChange={(e) => change(e.target.value)}>
+        {[record, ...record.followups].map((d) => (
+          <option key={d.date} value={d.date}>
+            {format(d.date)}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+export function SurveyClock({
+  day,
+  date,
+}: {
+  day: Pick<Survey, "issued" | "published">;
+  date: string;
+}) {
+  return (
+    <div className="clock">
+      ACHIPIA · Fecha del informe {format(day.issued)}
+      {day.published && <div>Archivo publicado el {format(day.published)}</div>}
+      <p>
+        {day.issued <= date ? "Incluida en el corte" : "Posterior al corte"}{" "}
+        documental del {format(date)}. Consulta retrospectiva.
+      </p>
+    </div>
+  );
+}
+
 export const labels: Record<string, string> = {
   Mn: "Manganeso",
   Cu: "Cobre",
@@ -95,42 +159,67 @@ export const labels: Record<string, string> = {
 export function Results({
   station,
   record,
+  date,
 }: {
   station: Station;
   record: Monitoring;
+  date: string;
 }) {
+  if (station.dry) return <DryVisit visit={station.dry} />;
   return (
-    <table className="measurements">
-      <caption>Agua · ANAM · {format(record.date)}</caption>
-      <thead>
-        <tr>
-          <th>Parámetro</th>
-          {station.samples.map((s) => (
-            <th key={s.page}>
-              <a
-                href={record.source + "#page=" + s.page}
-                rel="noreferrer"
-                target="_blank"
-              >
-                {s.time}
-              </a>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {Object.entries(record.units).map(([key, unit]) => (
-          <tr key={key}>
-            <th scope="row">
-              {labels[key]} <small>{unit}</small>
-            </th>
+    <>
+      <table className="measurements">
+        <caption>Agua · ANAM · {format(date)}</caption>
+        <thead>
+          <tr>
+            <th>Parámetro</th>
             {station.samples.map((s) => (
-              <td key={s.page}>{display(s.values[key])}</td>
+              <th key={s.time}>
+                <a
+                  href={s.source + "#page=" + s.page}
+                  rel="noreferrer"
+                  target="_blank"
+                >
+                  {s.time}
+                  <br />
+                  <small>Minuta {s.report}</small>
+                </a>
+              </th>
             ))}
           </tr>
-        ))}
-      </tbody>
-    </table>
+        </thead>
+        <tbody>
+          {Object.entries(record.units)
+            .filter(([key]) => station.samples.some((s) => key in s.values))
+            .map(([key, unit]) => (
+              <tr key={key}>
+                <th scope="row">
+                  {labels[key]} <small>{unit}</small>
+                </th>
+                {station.samples.map((s) => (
+                  <td key={s.time}>{display(s.values[key])}</td>
+                ))}
+              </tr>
+            ))}
+        </tbody>
+      </table>
+      {station.samples.map(
+        (s) =>
+          s.review && (
+            <p key={s.time}>
+              ACHIPIA pidió revisar la conductividad de las {s.time} porque
+              difiere de las mediciones cercanas.{" "}
+              <a
+                href={s.source + "#page=" + s.review.page}
+                target="_blank"
+                rel="noreferrer"
+              >
+                Nota de la minuta {s.report}
+              </a>
+            </p>
+          ),
+      )}
+    </>
   );
 }
 function Comparison({ record }: { record: Monitoring }) {
@@ -176,15 +265,56 @@ function Comparison({ record }: { record: Monitoring }) {
     </details>
   );
 }
+function SurveyContext({
+  record,
+  day,
+  date,
+}: {
+  record: Monitoring;
+  day: Survey;
+  date: string;
+}) {
+  return (
+    <>
+      {date >= "2026-12-24" && (
+        <p>
+          Salud autorizó la reapertura de Mallarauco el 24 dic. Falta la hora de
+          operación.{" "}
+          <a
+            href="https://www.minsal.cl/minsal-prohibe-venta-de-lechugas-regadas-con-agua-del-rio-mapocho-como-medida-preventiva-y-autoriza-la-apertura-de-la-bocatoma-mallarauco/"
+            target="_blank"
+            rel="noreferrer"
+          >
+            Minsal
+          </a>
+        </p>
+      )}
+      {date >= "2026-12-25" && (
+        <p>
+          El 25 dic no se autorizaron otras reaperturas.{" "}
+          <a href={update25.url} target="_blank" rel="noreferrer">
+            {update25.name}
+          </a>
+        </p>
+      )}
+      {day.date === record.date && <Comparison record={record} />}
+    </>
+  );
+}
 export function MonitoringView({
   record,
   reach,
   date,
   visit,
   children,
-}: Context & { visit: (id: string) => void; children: ReactNode }) {
+}: Context & {
+  visit: (id: string, day: string) => void;
+  children: (day: string) => ReactNode;
+}) {
   const [code, choose] = useState(stationCode(record, reach.id) ?? "BC7");
-  const station = record.stations[code];
+  const [selected, change] = useState(date);
+  const day = closestSurvey(record, selected);
+  const station = day.stations[code];
   const canal = station.canal;
   return (
     <>
@@ -198,18 +328,9 @@ export function MonitoringView({
           ))}
         </select>
       </label>
-      <div className="clock">
-        <a href={record.source + "#page=9"} target="_blank" rel="noreferrer">
-          ACHIPIA · Minuta 12 · {format(record.issued)}
-        </a>
-        <p>
-          {byDocument(record, date).samples
-            ? "Incluida en el corte"
-            : "Posterior al corte"}{" "}
-          del {format(date)}. Consulta retrospectiva por fecha de muestra.
-        </p>
-      </div>
-      <Results station={station} record={record} />
+      <SurveyDate record={record} day={day} change={change} />
+      <SurveyClock day={day} date={date} />
+      <Results station={station} record={record} date={day.date} />
       {code === "MAL" && (
         <small>
           «&lt;» indica un valor inferior al informado como límite. Se conserva
@@ -220,9 +341,10 @@ export function MonitoringView({
         <>
           <p>
             Asociación por nombre, sin coordenadas de muestreo. El mapa mostrará
-            el canal el 21 dic. Los valores solo describen el punto de toma.
+            el canal el {format(day.date)}. Los valores solo describen el punto
+            de toma.
           </p>
-          <button className="primary" onClick={() => visit(canal)}>
+          <button className="primary" onClick={() => visit(canal, day.date)}>
             Ver canal {station.name}
           </button>
         </>
@@ -232,12 +354,12 @@ export function MonitoringView({
           Mallarauco. Falta confirmar cuál corresponde al punto MAL.
         </p>
       )}
-      <Comparison record={record} />
+      <SurveyContext record={record} day={day} date={date} />
       <small>
         Sin clasificación por uso. Las mediciones no determinan la apertura de
         compuertas ni la exposición de predios.
       </small>
-      {children}
+      {children(day.date)}
     </>
   );
 }

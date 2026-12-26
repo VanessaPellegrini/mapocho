@@ -1,3 +1,4 @@
+import { bulletins } from "./incident";
 import { Supply, waterSource } from "./Supply";
 import { Baseline } from "./Baseline";
 import { Routing } from "./Routing";
@@ -170,6 +171,55 @@ export function Finder({
     </>
   );
 }
+function OfficialUpdates({ date }: { date: string }) {
+  const rows = bulletins(date);
+  if (!rows.length) return null;
+  return (
+    <section className="sample">
+      <strong>Los Bronces · Informes oficiales</strong>
+      {rows.map((row) => (
+        <p key={row.issued}>
+          {row.summary}{" "}
+          <a href={row.url} target="_blank" rel="noreferrer">
+            {row.name}
+          </a>
+        </p>
+      ))}
+    </section>
+  );
+}
+function LowerMaipo({ date }: { date: string }) {
+  if (date < "2026-12-25") return null;
+  return (
+    <section className="sample">
+      <strong>Maipo inferior · Reportes de prensa del 25 dic</strong>
+      <p>
+        En tres puntos del río se comunicaron valores de manganeso entre 0,509 y
+        1,080 mg/L para el 20 dic. La DGA advirtió diferencias entre
+        laboratorios para el cobre. Una sola jornada no permite atribuir el
+        origen de los metales.
+      </p>
+      <p>
+        Faltan los informes originales para ubicar las muestras.{" "}
+        <a
+          href="https://www.meganoticias.cl/nacional/539459-informe-pucv-agua-riego-rio-maipo-manganeso-cobre-aluminio-hierro-valparaiso-25-12-2026.html"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Resumen PUCV y UPLA
+        </a>
+        {" · "}
+        <a
+          href="https://www.t13.cl/noticia/nacional/dga-responde-estudios-por-contaminacion-del-rio-maipo-advierte-diferencias-hast-25-12-2026"
+          target="_blank"
+          rel="noreferrer"
+        >
+          Respuesta de la DGA en T13
+        </a>
+      </p>
+    </section>
+  );
+}
 export function Reports({ basin, date }: { basin: Basin; date: string }) {
   const visible = basin.reports.filter((r) => permitted(r, date)).reverse();
   return (
@@ -179,6 +229,8 @@ export function Reports({ basin, date }: { basin: Basin; date: string }) {
         {format(date)}. La fecha indica cuándo se emitió el informe. Consulta el
         documento para identificar el lugar y la hora de cada muestra.
       </p>
+      <OfficialUpdates date={date} />
+      <LowerMaipo date={date} />
       <DocumentHistory date={date} />
       {!visible.length && (
         <p>No hay informes de incidencia en esta selección.</p>
@@ -425,10 +477,13 @@ function Observation(props: {
   const m = measurement(reach.id, date);
   if (!m)
     return (
-      <p className="empty">
-        Sin mediciones incorporadas para este tramo y fecha. La calidad del agua
-        queda sin determinar.
-      </p>
+      <>
+        <p className="empty">
+          Sin mediciones incorporadas para este tramo y fecha. La calidad del
+          agua queda sin determinar.
+        </p>
+        {reach.id === "bajo" && <LowerMaipo date={date} />}
+      </>
     );
   return (
     <section className="sample">
@@ -467,6 +522,7 @@ function History({
   );
   return (
     <section className="history">
+      <OfficialUpdates date={date} />
       <h3>San Enrique · Manganeso</h3>
       <p>
         Elige una observación para ver su fuente. Las fechas corresponden a las
@@ -676,7 +732,7 @@ export function Timeline({
           <span>1 dic</span>
           <span>8 dic</span>
           <span>16 dic</span>
-          <span>23 dic</span>
+          <span>25 dic</span>
         </div>
       </div>
     </div>

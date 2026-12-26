@@ -51,6 +51,10 @@ try {
     assert.match(await lab.innerText(), /1,824/);
     assert.equal(await lab.locator('a[href$="1104458097#page=92"]').count(), 1);
     assert.match(await lab.innerText(), /Manganeso disuelto/);
+    await lab.getByLabel("Fecha de muestreo").selectOption("2026-12-23");
+    await lab.getByLabel("Estación ACHIPIA").selectOption("EBA");
+    await lab.getByText(/Canal seco/).waitFor();
+    await lab.getByLabel("Fecha de muestreo").selectOption("2026-12-21");
     for (const code of ["BC7", "LAG", "EBA", "MAL"]) {
       await lab.getByLabel("Estación ACHIPIA").selectOption(code);
       for (const n of [9, 10]) {

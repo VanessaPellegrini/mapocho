@@ -434,6 +434,13 @@ export function CommunityPanel(context: Context) {
         Puedes seguir recorriendo el mapa y consultar las fuentes.
       </p>
     );
+  if (initial.scope.date > "2026-12-23")
+    return (
+      <p>
+        El piloto de aportes termina el 23 dic. Elige esa fecha o una anterior
+        en el calendario.
+      </p>
+    );
   return <Enabled {...initial} />;
 }
 function Enabled({ scope, items }: Context) {

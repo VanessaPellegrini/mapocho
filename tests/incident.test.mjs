@@ -100,3 +100,28 @@ test("Closure times include both passage boundaries and respect an unknown hour"
     "Cese anterior a la ventana",
   );
 });
+
+test("Residual flows stay documented outside the bounded replay", () => {
+  const last = episodes.at(-1);
+  assert.equal(last.end, "2026-12-20T23:51");
+  assert.match(last.note, /23 dic/);
+  assert.match(last.note, /25 dic/);
+  assert.equal(
+    last.sources.filter((s) => s.url.startsWith("https://www.gob.cl/")).length,
+    2,
+  );
+});
+
+test("Official bulletins only appear at their reporting cutoff", async () => {
+  const { bulletins } = await import("../web/src/incident.ts");
+  assert.deepEqual(bulletins("2026-12-23"), []);
+  assert.deepEqual(
+    bulletins("2026-12-24").map((row) => row.issued),
+    ["2026-12-24"],
+  );
+  assert.deepEqual(
+    bulletins("2026-12-25").map((row) => row.issued),
+    ["2026-12-25", "2026-12-24"],
+  );
+  assert.match(bulletins("2026-12-24")[0].summary, /0,83 mg\/L/);
+});

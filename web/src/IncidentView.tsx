@@ -8,6 +8,8 @@ import {
   clock,
   elapsed,
   delegation,
+  update24,
+  update25,
   firstDayClosure,
   episodes,
   operations,
@@ -223,6 +225,11 @@ function Closures({
         <Cite source={senate} />
       </p>
       <p>
+        Salud autorizó reabrir Mallarauco el 24 dic. El 25 dic el Gobierno
+        informó que no se autorizaron otras reaperturas. Falta la hora de la
+        maniobra. <Cite source={update24} /> <Cite source={update25} />
+      </p>
+      <p>
         Un cese histórico no determina el estado actual. El cálculo sigue por el
         río y no asigna flujo a canales o predios.
       </p>
@@ -397,6 +404,7 @@ function Replay({ terrain, path }: { terrain: Terrain; path: Profile }) {
     resolution,
     senate,
     delegation,
+    updates: [update24, update25],
     ciren,
     settings,
     origin: path.points[0],

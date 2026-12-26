@@ -1,26 +1,49 @@
 import type { Reach } from "./model";
+type Visit = {
+  report: number;
+  source: string;
+  sha256: string;
+  page: number;
+  time: string;
+};
 export type Station = {
   name: string;
   canal: string | null;
-  samples: { time: string; page: number; values: Record<string, string> }[];
+  samples: (Visit & {
+    review?: { parameter: "CE"; page: number };
+    values: Partial<Record<string, string>>;
+  })[];
+  dry?: Visit;
 };
-export type Monitoring = {
-  source: string;
+export type Survey = {
   date: string;
   issued: string;
+  published?: string;
+  stations: Record<string, Station>;
+};
+export type Monitoring = Survey & {
+  source: string;
   sha256: string;
   units: Record<string, string>;
-  stations: Record<string, Station>;
+  followups: Survey[];
   comparison: Record<string, { p50: string; MAL: string; LAG: string }>;
   cessation: { canal: string; date: string; issued: string; source: string };
 };
 export const order =
   "https://dga.mop.gob.cl/dga-ordena-el-cierre-de-bocatomas-del-rio-san-francisco-y-de-cauces-canales-o-sistemas-que-reciben-sus-aportes/";
 
-export function byDocument(record: Monitoring, date: string) {
+export function surveyOn(record: Monitoring, date: string): Survey | undefined {
+  return [record, ...record.followups].find((day) => day.date === date);
+}
+
+export function closestSurvey(record: Monitoring, date: string): Survey {
+  return record.followups.filter((day) => day.date <= date).at(-1) ?? record;
+}
+
+export function byDocument(record: Monitoring, date: string, cutoff = date) {
   return {
-    cessation: date >= record.cessation.issued,
-    samples: date >= record.issued,
+    cessation: cutoff >= record.cessation.issued,
+    samples: cutoff >= (surveyOn(record, date) ?? record).issued,
   };
 }
 function through(items: Reach[], id: string, control: string) {
@@ -34,26 +57,34 @@ function through(items: Reach[], id: string, control: string) {
   }
   return false;
 }
-export function stationCode(record: Monitoring, id: string) {
+export function stationCode(record: Survey, id: string) {
   return Object.keys(record.stations).find(
     (code) => record.stations[code].canal === id,
   );
+}
+export function sampledCode(record: Monitoring, id: string, date: string) {
+  const day = surveyOn(record, date);
+  if (!day) return;
+  const code = stationCode(day, id);
+  if (code && day.stations[code].samples.length) return code;
 }
 export function evidence(
   record: Monitoring,
   items: Reach[],
   id: string,
   date: string,
+  cutoff = date,
 ) {
   const reported =
-    byDocument(record, date).cessation &&
+    cutoff >= record.cessation.issued &&
     through(items, id, record.cessation.canal);
   return {
     cessation: reported ? record.cessation : undefined,
-    code: date === record.date ? stationCode(record, id) : undefined,
+    code: sampledCode(record, id, date),
   };
 }
-export function display(value: string) {
+export function display(value?: string) {
+  if (value === undefined) return "Sin dato";
   return value.replace(".", ",").replace("-", "−");
 }
 
@@ -64,23 +95,29 @@ export function selection(
   date: string,
 ) {
   const value = evidence(record, items, id, date);
-  if (!value.code) return value;
-  const { units, issued, source, sha256 } = record;
+  const day = surveyOn(record, date);
+  if (!value.code || !day) return value;
   return {
     ...value,
-    station: record.stations[value.code],
-    units,
-    issued,
-    source,
-    sha256,
+    ...(day === record && { source: record.source, sha256: record.sha256 }),
+    station: day.stations[value.code],
+    units: record.units,
+    issued: day.issued,
+    published: day.published,
+    date: day.date,
     match: "name only",
   };
 }
-export function inventory(record: Monitoring, items: Reach[], date: string) {
-  const cutoff = byDocument(record, date);
+export function inventory(
+  record: Monitoring,
+  items: Reach[],
+  date: string,
+  cutoff = date,
+) {
+  const included = byDocument(record, date, cutoff).samples;
   return items.map(
     ({ id, name, parent, supply, source, origin, gapMeters }) => {
-      const { code, cessation } = evidence(record, items, id, date);
+      const { code, cessation } = evidence(record, items, id, date, cutoff);
       return {
         id,
         name,
@@ -90,7 +127,7 @@ export function inventory(record: Monitoring, items: Reach[], date: string) {
         origin,
         gapMeters,
         station: code ?? null,
-        documentInCutoff: code ? cutoff.samples : null,
+        documentInCutoff: code ? included : null,
         reportedStopAt: cessation?.canal ?? null,
         operation: "unknown",
       };
@@ -99,9 +136,9 @@ export function inventory(record: Monitoring, items: Reach[], date: string) {
 }
 export function sampled(record: Monitoring, date: string) {
   const matches = new Set<string>();
-  if (date === record.date) {
-    for (const site of Object.values(record.stations))
-      if (site.canal) matches.add(site.canal);
-  }
+  const day = surveyOn(record, date);
+  if (!day) return matches;
+  for (const site of Object.values(day.stations))
+    if (site.canal && site.samples.length) matches.add(site.canal);
   return matches;
 }

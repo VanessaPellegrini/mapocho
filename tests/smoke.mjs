@@ -46,6 +46,11 @@ try {
       "Aportes should be absent from the default viewer",
     );
     await page.waitForFunction(() => document.fonts.status === "loaded");
+    await page.getByRole("button", { name: "Informes DGA" }).click();
+    const reports = page.getByRole("dialog");
+    await reports.getByText(/0,83 mg\/L/).waitFor();
+    await reports.getByText(/Maipo inferior/).waitFor();
+    await page.keyboard.press("Escape");
     await page.getByRole("button", { name: "Acerca del mapa" }).click();
     await page.getByText("Mapa base guardado", { exact: false }).waitFor();
     await page.evaluate(async () => {
@@ -410,6 +415,10 @@ async function monitor(page, width) {
   await page.reload();
   await page.getByText("3 con muestra").waitFor();
   await date.fill("29");
+  await page.getByText("3 con muestra").waitFor();
+  await date.fill("30");
+  await page.getByText("2 con muestra").waitFor();
+  await date.fill("31");
   await page.getByText("395 sin muestra").waitFor();
   await page.getByTitle("Capas", { exact: true }).click();
   await page.getByLabel("Muestras por canal").uncheck();
@@ -421,6 +430,10 @@ async function monitor(page, width) {
     .getByRole("button", { name: "Muestras de canales · ACHIPIA" })
     .click();
   await dialog.getByText(/Incluida en el corte/).waitFor();
+  await dialog.getByText("0,308", { exact: true }).waitFor();
+  await dialog.getByLabel("Fecha de muestreo").selectOption("2026-12-22");
+  await dialog.getByText("0,575", { exact: true }).waitFor();
+  await dialog.getByText("0,4215", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
 }
 async function verifyLogbook(page) {

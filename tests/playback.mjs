@@ -126,6 +126,8 @@ async function sampleControls(page) {
   const dialog = page.getByRole("dialog", { name: "Muestras de la cuenca" });
   const layer = page.locator(".flowArrows");
   assert.equal(await mode.inputValue(), "cumulative");
+  await slider.fill("17");
+  await page.clock.runFor(80);
   const historicalInk = await layer.evaluate((c) => {
     const data = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
     let max = 0;
@@ -134,12 +136,19 @@ async function sampleControls(page) {
   });
   assert.ok(
     historicalInk > 0 && historicalInk < 255,
-    "Older mapped samples stay visible but fade when the latest reading is unmapped",
+    "Earlier map marks fade when an unmapped reading is the latest",
   );
+  await slider.fill("32");
+  await page.clock.runFor(80);
   await button.click();
-  await dialog.getByText("Mallarauco", { exact: true }).waitFor();
-  await dialog.getByText("Hace 22 días", { exact: true }).first().waitFor();
-  await dialog.getByText("Las Mercedes", { exact: true }).click();
+  assert.equal(
+    await dialog.getByText("Mallarauco", { exact: true }).count(),
+    3,
+  );
+  await dialog.getByText("Hace 24 días", { exact: true }).first().waitFor();
+  await dialog.getByText("Las Mercedes", { exact: true }).first().click();
+  await dialog.getByText("0,564", { exact: true }).waitFor();
+  await dialog.getByText("Las Mercedes", { exact: true }).last().click();
   await dialog.getByText("4,032", { exact: true }).waitFor();
   await dialog.getByText("2,495", { exact: true }).waitFor();
   await page.keyboard.press("Escape");
@@ -204,7 +213,7 @@ async function sampleControls(page) {
   );
   await restored.close();
   await mode.selectOption("cumulative");
-  await slider.fill("30");
+  await slider.fill("32");
 }
 
 async function timeline(page, reduced) {
@@ -258,10 +267,10 @@ async function timeline(page, reduced) {
   await page.clock.runFor(1000);
   assert.equal(await slider.inputValue(), "29");
   await button("Reproducir").click();
-  await page.clock.runFor(900);
+  await page.clock.runFor(2200);
   await page.getByText(/San Enrique · Mn sin fracción indicada/).waitFor();
-  await page.clock.runFor(2150);
-  assert.equal(await slider.inputValue(), "30");
+  await page.clock.runFor(4200);
+  assert.equal(await slider.inputValue(), "32");
   await button("Reproducir").waitFor();
 }
 

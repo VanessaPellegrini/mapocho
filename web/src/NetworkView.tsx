@@ -10,7 +10,7 @@ import {
 } from "./logbook";
 import { canalDeliveries, type Delivery } from "./irrigation";
 import type { Irrigation } from "./IrrigationView";
-import { display, stationCode } from "./monitoring";
+import { display, sampledCode, surveyOn } from "./monitoring";
 import { labels } from "./MonitoringView";
 import { LocalStep, type Report } from "./Paths";
 import { format, useRequest } from "./session";
@@ -45,11 +45,21 @@ function namesFor(basin: Basin) {
   return new Map([...basin.rivers, ...basin.canals].map((c) => [c.id, c.name]));
 }
 
-function Sample({ row, basin }: { row: Row; basin: Basin }) {
+function Sample({
+  row,
+  basin,
+  date,
+}: {
+  row: Row;
+  basin: Basin;
+  date: string;
+}) {
   const [key, choose] = useState("Mn");
   const { monitoring: m } = basin;
-  if (!row.code) return <p>Sin muestra asignada a este canal ese día.</p>;
-  const { samples } = m.stations[row.code];
+  const day = surveyOn(m, date);
+  if (!row.code || !day)
+    return <p>Sin muestra asignada a este canal ese día.</p>;
+  const { samples } = day.stations[row.code];
   return (
     <section className="localSample">
       <b>
@@ -59,11 +69,13 @@ function Sample({ row, basin }: { row: Row; basin: Basin }) {
       <label>
         Parámetro del canal
         <select value={key} onChange={(e) => choose(e.target.value)}>
-          {Object.keys(m.units).map((k) => (
-            <option key={k} value={k}>
-              {labels[k]}
-            </option>
-          ))}
+          {Object.keys(m.units)
+            .filter((k) => samples.some((s) => k in s.values))
+            .map((k) => (
+              <option key={k} value={k}>
+                {labels[k]}
+              </option>
+            ))}
         </select>
       </label>
       <div className="localReadings">
@@ -72,19 +84,20 @@ function Sample({ row, basin }: { row: Row; basin: Basin }) {
             <a
               target="_blank"
               rel="noreferrer"
-              href={m.source + "#page=" + s.page}
+              href={s.source + "#page=" + s.page}
             >
-              {s.time}
+              {s.time} · Minuta {s.report}
             </a>
             <div>
-              <b>{display(s.values[key])}</b> {m.units[key]}
+              <b>{display(s.values[key])}</b>{" "}
+              {s.values[key] !== undefined && m.units[key]}
             </div>
           </div>
         ))}
       </div>
       <small>
-        ACHIPIA · {format(m.issued)} · Documento posterior al muestreo. Sin
-        ubicación precisa ni evaluación del área.
+        ACHIPIA · {format(day.issued)}. Sin ubicación precisa ni evaluación del
+        área.
       </small>
     </section>
   );
@@ -268,7 +281,12 @@ function Browse({
               controles.
             </small>
           )}
-          <Sample row={row} basin={props.basin} />
+          <Sample
+            key={props.date}
+            row={row}
+            basin={props.basin}
+            date={props.date}
+          />
           <b>Riego · {row.deliveries.length} áreas vinculadas</b>
           {row.deliveries.map((d) => (
             <div key={d.area}>
@@ -297,10 +315,7 @@ function rowsFor(
       canal,
       passage: access?.get(canal.id),
       deliveries: byCanal.get(canal.id) ?? [],
-      code:
-        date === basin.monitoring.date
-          ? stationCode(basin.monitoring, canal.id)
-          : undefined,
+      code: sampledCode(basin.monitoring, canal.id, date),
     }));
 }
 function Evaluated({ query, ...props }: Network & { query: Log }) {

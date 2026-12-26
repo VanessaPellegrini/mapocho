@@ -82,6 +82,7 @@ try {
     await panel
       .getByText("El día del cese coincide. Falta la hora.", { exact: true })
       .waitFor();
+    await panel.getByText(/Salud autorizó reabrir Mallarauco/).waitFor();
     await shot("intakes");
     await panel
       .getByRole("button", { name: "Ir al cierre de San Enrique" })
@@ -126,7 +127,7 @@ try {
     );
     await page.keyboard.press("Escape");
     await panel.waitFor({ state: "detached" });
-    assert.equal(await page.getByLabel("Fecha de consulta").inputValue(), "30");
+    assert.equal(await page.getByLabel("Fecha de consulta").inputValue(), "32");
     assert.deepEqual(errors, []);
     await page.close();
     console.log(

@@ -441,8 +441,8 @@ function App({ terrain }: { terrain: Terrain }) {
               record={basin.monitoring}
               reach={reach}
               date={date}
-              visit={(id) => {
-                setDate(basin.monitoring.date);
+              visit={(id, day) => {
+                setDate(day);
                 setOptions({
                   ...options,
                   channels: true,
@@ -453,22 +453,30 @@ function App({ terrain }: { terrain: Terrain }) {
                 pick(id);
               }}
             >
-              <Export
-                data={{
-                  release: basin.release,
-                  date,
-                  monitoring: basin.monitoring,
-                  unresolved: basin.unresolved.map(
-                    ({ id, name, source, origin }) => ({
-                      id,
-                      name,
-                      source,
-                      origin,
-                    }),
-                  ),
-                  coverage: inventory(basin.monitoring, basin.canals, date),
-                }}
-              />
+              {(sampleDate) => (
+                <Export
+                  data={{
+                    release: basin.release,
+                    date: sampleDate,
+                    documentCutoff: date,
+                    monitoring: basin.monitoring,
+                    unresolved: basin.unresolved.map(
+                      ({ id, name, source, origin }) => ({
+                        id,
+                        name,
+                        source,
+                        origin,
+                      }),
+                    ),
+                    coverage: inventory(
+                      basin.monitoring,
+                      basin.canals,
+                      sampleDate,
+                      date,
+                    ),
+                  }}
+                />
+              )}
             </MonitoringView>
           )}
           {panel === "tour" && (

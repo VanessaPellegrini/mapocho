@@ -19,6 +19,10 @@ try {
     await page.goto(site);
     await page.locator("[data-ready=true]").waitFor();
     await open();
+    await page.getByText(/El piloto de aportes termina el 23 dic/).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByLabel("Fecha de consulta").fill("30");
+    await open();
     await login(process.env.TEST_CONTRIBUTOR);
     await role("Enviar aporte").click();
     await page.getByLabel("Descripción privada").fill(note);

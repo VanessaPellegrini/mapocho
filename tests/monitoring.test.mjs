@@ -1,6 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
+  sampled,
   inventory,
   selection,
   evidence,
@@ -9,9 +10,14 @@ import {
 } from "../web/src/monitoring.ts";
 
 const record = {
+  source: "original",
   issued: "2026-12-22",
   date: "2026-12-21",
-  stations: { BC7: { canal: "root" }, MAL: { canal: null } },
+  followups: [],
+  stations: {
+    BC7: { canal: "root", samples: [{}] },
+    MAL: { canal: null, samples: [{}] },
+  },
   cessation: { issued: "2026-12-21", date: "2026-12-19", canal: "root" },
 };
 const items = [
@@ -77,9 +83,62 @@ test("A selected canal exports source, units and observations only for its stati
   const data = selection(record, items, "root", record.date);
   assert.equal(data.station.canal, "root");
   assert.equal(data.code, "BC7");
+  assert.equal(data.source, "original");
   assert.equal(selection(record, items, "b", record.date).station, undefined);
   assert.equal(
     selection(record, items, "root", "2026-12-22").station,
     undefined,
   );
+});
+
+test("Daily coverage and export exclude dry visits and keep later evidence at the station", () => {
+  const day = {
+    date: "2026-12-23",
+    issued: "2026-12-23",
+    published: "2026-12-24",
+    stations: {
+      BC7: { canal: "root", samples: [{ values: { Mn: "0.564" } }] },
+      EBA: { canal: "a", samples: [], dry: { time: "05:43" } },
+      MAL: { canal: null, samples: [{}] },
+    },
+  };
+  const series = { ...record, followups: [day] };
+  assert.deepEqual([...sampled(series, day.date)], ["root"]);
+  assert.equal(sampled(series, day.published).size, 0);
+  assert.equal(
+    selection(series, items, "root", day.date).station,
+    day.stations.BC7,
+  );
+  assert.equal(selection(series, items, "a", day.date).station, undefined);
+  assert.equal(inventory(series, items, day.date)[0].documentInCutoff, true);
+  assert.equal(inventory(series, items, day.date)[1].operation, "unknown");
+  assert.equal(selection(series, items, "b", day.date).code, undefined);
+});
+
+test("Document cutoff follows the query date even while inspecting a different sample day", () => {
+  const day = { ...record, date: "2026-12-22", issued: "2026-12-23" };
+  const series = { ...record, followups: [day] };
+  assert.equal(
+    inventory(series, items, day.date, "2026-12-21")[0].documentInCutoff,
+    false,
+  );
+  assert.equal(
+    inventory(series, items, day.date, "2026-12-25")[0].documentInCutoff,
+    true,
+  );
+  assert.equal(
+    inventory(series, items, day.date, "2026-12-20")[0].reportedStopAt,
+    null,
+  );
+  assert.equal(display(undefined), "Sin dato");
+});
+
+test("The latest survey through the cutoff is selected without inventing a new sample", async () => {
+  const { closestSurvey } = await import("../web/src/monitoring.ts");
+  const series = {
+    ...record,
+    followups: [{ date: "2026-12-22" }, { date: "2026-12-23" }],
+  };
+  assert.equal(closestSurvey(series, "2026-12-22").date, "2026-12-22");
+  assert.equal(closestSurvey(series, "2026-12-25").date, "2026-12-23");
 });

@@ -273,7 +273,11 @@ const sampleBasin = {
   },
   monitoring: {
     date: "2026-12-21",
-    stations: { BC7: { canal: "root" }, MAL: { canal: null } },
+    followups: [],
+    stations: {
+      BC7: { canal: "root", samples: [{}] },
+      MAL: { canal: null, samples: [{}] },
+    },
   },
 };
 test("Cumulative playback keeps original dates, including unmapped samples, and rewinds by collection day", () => {
@@ -282,7 +286,14 @@ test("Cumulative playback keeps original dates, including unmapped samples, and 
   const history = sampleHistory(sampleBasin, "2026-12-22", "cumulative");
   assert.deepEqual(
     history.map((r) => r.id),
-    ["BC7", "MAL", "2026-12-10", "2026-12-03", "P1", "2026-11-23"],
+    [
+      "BC7-2026-12-21",
+      "MAL-2026-12-21",
+      "2026-12-10",
+      "2026-12-03",
+      "P1",
+      "2026-11-23",
+    ],
   );
   assert.equal(history[1].station.canal, null);
   assert.equal(ageInDays(history.at(-1).date, "2026-12-22"), 29);
@@ -301,4 +312,26 @@ test("Daily and hidden overlays never carry earlier or future samples", () => {
     sampleHistory(sampleBasin, "2026-12-01", "daily").map((r) => r.id),
     ["P1"],
   );
+});
+
+test("Canal history retains each dated visit with water, never a dry visit or an undated report", () => {
+  const day = {
+    date: "2026-12-23",
+    stations: {
+      BC7: { canal: "root", samples: [{}] },
+      EBA: { canal: "a", samples: [], dry: { time: "05:43" } },
+    },
+  };
+  const basin = {
+    ...sampleBasin,
+    monitoring: { ...sampleBasin.monitoring, followups: [day] },
+  };
+  const entries = sampleHistory(basin, "2026-12-25", "cumulative");
+  assert.deepEqual(
+    entries.filter((e) => e.kind === "canal").map((e) => e.date),
+    ["2026-12-23", "2026-12-21", "2026-12-21"],
+  );
+  assert.equal(new Set(entries.map((e) => e.id)).size, entries.length);
+  assert.deepEqual(sampleHistory(basin, "2026-12-24", "daily"), []);
+  assert.equal(observations.measurement("mapocho", "2026-12-24"), undefined);
 });

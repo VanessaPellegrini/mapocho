@@ -33,6 +33,38 @@ class Monitoring(unittest.TestCase):
         self.assertEqual(self.data["issued"], "2026-12-22")
         self.assertEqual(self.data["date"], "2026-12-21")
 
+    def test_later_rounds_keep_individual_sources_and_dry_visit(self):
+        series = monitoring.series(Path("target/sources"), self.canals)
+        second, third = series["followups"]
+        self.assertEqual([second["date"], third["date"]], ["2026-12-22", "2026-12-23"])
+        self.assertEqual(third["issued"], "2026-12-23")
+        self.assertEqual(third["published"], "2026-12-24")
+        early, late = second["stations"]["BC7"]["samples"]
+        self.assertEqual((early["time"],early["values"]["Cu"]), ("05:25","0.625"))
+        self.assertEqual((late["time"],late["values"]["Mn"]), ("17:15","0.490"))
+        self.assertNotIn("pH", late["values"])
+        self.assertNotIn("Al", early["values"])
+        self.assertIn("013_", early["source"])
+        self.assertIn("014_", late["source"])
+        self.assertEqual(second["stations"]["LAG"]["samples"][0]["page"],10)
+        flagged = second["stations"]["MAL"]["samples"][1]
+        self.assertEqual(flagged["values"]["Al"], "<0.062")
+        self.assertEqual(flagged["values"]["CE"], "870")
+        self.assertEqual(flagged["review"]["page"], 9)
+        stations = third["stations"]
+        self.assertEqual(stations["EBA"]["samples"], [])
+        self.assertEqual(stations["EBA"]["dry"]["time"], "05:43")
+        self.assertEqual(stations["MAL"]["samples"][0]["values"]["Cd"], "<0.00004")
+        self.assertEqual(stations["MAL"]["samples"][0]["values"]["CE"], "2000")
+        self.assertIsNone(stations["MAL"]["canal"])
+        self.assertEqual(stations["LAG"]["samples"][0]["values"]["Cu"],"0.308")
+        self.assertEqual(sum(len(site["samples"]) for day in (series,second,third)
+                             for site in day["stations"].values()),19)
+
+    def test_reject_new_revision(self):
+        with self.assertRaisesRegex(ValueError, "revision"):
+            monitoring.reviewed(14, self.raw)
+
     def test_model_check(self):
         rows = self.data["comparison"]
         self.assertEqual(len(rows),5)

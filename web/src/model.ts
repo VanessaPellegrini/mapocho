@@ -1,4 +1,4 @@
-import type { Monitoring } from "./monitoring";
+import type { Monitoring, Survey } from "./monitoring";
 export type Point = [number, number];
 export interface Reach {
   id: string;
@@ -377,8 +377,32 @@ export function ageInDays(sample: string, date: string) {
 export type SampleEntry = { id: string; date: string } & (
   | { kind: "river"; reading: Reading }
   | { kind: "field"; site: Inspection["sites"][number] }
-  | { kind: "canal"; station: Monitoring["stations"][string] }
+  | {
+      kind: "canal";
+      station: Survey["stations"][string];
+      issued: string;
+      published?: string;
+    }
 );
+
+function canalHistory(monitoring: Monitoring): SampleEntry[] {
+  const rows: SampleEntry[] = [];
+  for (const day of [monitoring, ...monitoring.followups]) {
+    for (const [code, station] of Object.entries(day.stations)) {
+      if (!station.samples.length) continue;
+      const { date, issued, published } = day;
+      rows.push({
+        kind: "canal",
+        id: code + "-" + date,
+        date,
+        issued,
+        published,
+        station,
+      });
+    }
+  }
+  return rows;
+}
 
 export function sampleHistory(
   { inspection, monitoring }: Pick<Basin, "inspection" | "monitoring">,
@@ -396,9 +420,7 @@ export function sampleHistory(
     if (site.ph !== null)
       rows.push({ kind: "field", id: site.id, date: inspection.date, site });
   }
-  for (const [id, station] of Object.entries(monitoring.stations)) {
-    rows.push({ kind: "canal", id, date: monitoring.date, station });
-  }
+  rows.push(...canalHistory(monitoring));
   return rows
     .filter((r) => (mode === "daily" ? r.date === date : r.date <= date))
     .sort((a, b) => b.date.localeCompare(a.date));
