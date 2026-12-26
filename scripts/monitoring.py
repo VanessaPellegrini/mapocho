@@ -81,3 +81,67 @@ def snapshot(raw, canals):
                 stations=stations, comparison=compare(table(pdf,37,MODEL,5),stations),
                 cessation=dict(canal=stations["BC7"]["canal"], date="2026-12-19",
                                issued="2026-12-21", source="https://diarioellabrador.cl/index.php/2026/12/21/tras-cierre-de-la-bocatoma-del-canal-las-mercedes-gobierno-anuncia-monitoreo-de-aguas-de-riego-y-cultivos/"))
+
+
+PDF_ROOT = "https://www.achipia.gob.cl/wp-content/uploads/2026/12/"
+REPORTS = {
+    13: dict(source=PDF_ROOT + "Minuta-Tecnica-N%C2%B013_-seguimiento-del-riesgo-en-inocuidad-evento-Los-Bronces.pdf",
+             sha256="cadeab7770579a12a595c4543789cec476ece879a9d5bbb87d82ca10e2e3b5b5"),
+    14: dict(source=PDF_ROOT + "Minuta-Tecnica-N%C2%B014_-seguimiento-de-los-riesgos-agronomicos-y-de-inocuidad-evento-Los-Bronces.pdf",
+             sha256="7b1f5308d832e50b6987f05febcba96683f592ca0fa9896040ec8e7a96be34ee"),
+}
+COLUMNS = {13: "Mn Cu Cd SO4 CE pH", 14: "Mn Cu Cd SO4 Al Fe CE"}
+
+
+def reviewed(report, raw):
+    if sha256(raw).hexdigest() != REPORTS[report]["sha256"]:
+        raise ValueError("Unreviewed ACHIPIA revision")
+    return PdfReader(BytesIO(raw))
+
+
+def page_text(pdf, page):
+    text = " ".join(pdf.pages[page-1].extract_text().split())
+    return re.sub(r" \((?:cumple|[\d,]+×)\)", "", text).replace("< ", "<")
+
+
+def result(raw):
+    return ("<" if raw.startswith("<") else "") + number(raw.removeprefix("<"))
+
+
+def read_visit(stations, code, text, report, page):
+    site = stations[code]
+    match = re.search(re.escape(site["name"]) + r"(?:, BC7)? \((\d\d:\d\d)\) (.+)", text)
+    if not match:
+        raise ValueError(f"Missing station {code} in ACHIPIA {report}")
+    time, raw = match.groups()
+    visit = dict(report=report, page=page, time=time, **REPORTS[report])
+    if raw.startswith("canal seco"):
+        site["dry"] = visit
+        return
+    columns = COLUMNS[report].split()
+    values = dict(zip(columns, map(result, raw.split()[:len(columns)]), strict=True))
+    site["samples"].append(dict(**visit, values=values))
+
+
+def survey(record, date):
+    sites = {code: dict(site, samples=[]) for code, site in record["stations"].items()}
+    return dict(date=date, issued="2026-12-23", published="2026-12-24", stations=sites)
+
+
+def series(root, canals):
+    record = snapshot((root/"achipia-12.pdf").read_bytes(), canals)
+    for site in record["stations"].values():
+        for row in site["samples"]:
+            row.update(report=12, source=URL, sha256=DIGEST)
+    second = survey(record, "2026-12-22")
+    third = survey(record, "2026-12-23")
+    morning = reviewed(13, (root/"achipia-13.pdf").read_bytes())
+    pages = {9: page_text(morning, 9), 10: page_text(morning, 10)}
+    later = reviewed(14, (root/"achipia-14.pdf").read_bytes())
+    evening, last = page_text(later, 8).split("23-12 mañana")
+    for code, page in (("BC7", 9), ("EBA", 9), ("MAL", 9), ("LAG", 10)):
+        read_visit(second["stations"], code, pages[page], 13, page)
+        read_visit(second["stations"], code, evening, 14, 8)
+        read_visit(third["stations"], code, last, 14, 8)
+    second["stations"]["MAL"]["samples"][1]["review"] = dict(parameter="CE", page=9)
+    return dict(record, followups=[second, third])

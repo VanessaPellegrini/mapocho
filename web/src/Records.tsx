@@ -9,8 +9,8 @@ import {
   resolution,
   stopsNear,
 } from "./incident";
-import { Results } from "./MonitoringView";
-import type { Monitoring } from "./monitoring";
+import { Results, SurveyDate } from "./MonitoringView";
+import { surveyOn, type Monitoring } from "./monitoring";
 import "./records.css";
 
 const { discharge, detection, samples, stops } = caseFile;
@@ -215,6 +215,8 @@ export function PassageRecords() {
 
 export function WaterRecords({ record }: { record: Monitoring }) {
   const [code, select] = useState(Object.keys(record.stations)[0]);
+  const [date, change] = useState(record.followups.at(-1)?.date ?? record.date);
+  const day = surveyOn(record, date)!;
   return (
     <>
       <section className="labRecords">
@@ -258,7 +260,8 @@ export function WaterRecords({ record }: { record: Monitoring }) {
             ))}
           </select>
         </label>
-        <Results station={record.stations[code]} record={record} />
+        <SurveyDate record={record} day={day} change={change} />
+        <Results station={day.stations[code]} record={record} date={date} />
         <small>
           Selecciona una hora para abrir la tabla original. «&lt;» indica un
           resultado inferior al límite informado.

@@ -25,6 +25,7 @@ WEST, NORTH, STEP = 222000, 6368000, 200
 PROJECT = Transformer.from_crs(4326, 32719, always_xy=True)
 SOURCES = {
     "achipia-12.pdf": monitoring.URL,
+    **{f"achipia-{n}.pdf": doc["source"] for n, doc in monitoring.REPORTS.items()},
     "dga.json": "https://sniaqa.mop.gob.cl/informes-laboratorio-ambiental/api/datos/informes.json",
     "chile.pbf": "https://download.geofabrik.de/south-america/chile-latest.osm.pbf",
 }
@@ -167,7 +168,7 @@ def main(root):
                 rivers=rivers(root/"chile.pbf"))
     channels = canals(sections.inventory(lambda key,url:fetch(root,key,url)))
     data.update(sections.partition(channels,data["rivers"],STEP))
-    data["monitoring"] = monitoring.snapshot((root/"achipia-12.pdf").read_bytes(), data["canals"])
+    data["monitoring"] = monitoring.series(root, data["canals"])
     data["release"] = sha256(json.dumps(data).encode()+elevation).hexdigest()[:16]
     OUT.mkdir(parents=True,exist_ok=True)
     (OUT/"height.bin").write_bytes(elevation)

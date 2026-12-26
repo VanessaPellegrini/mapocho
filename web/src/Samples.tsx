@@ -7,7 +7,7 @@ import {
   type SampleMode,
 } from "./model";
 import { dayNote, showRiverFlow } from "./Playback";
-import { Results } from "./MonitoringView";
+import { Results, SurveyClock } from "./MonitoringView";
 import { format } from "./session";
 
 type Context = { basin: Basin; date: string; entries: SampleEntry[] };
@@ -164,13 +164,8 @@ function SampleData({
               ? "Coincidencia por nombre con el canal. Sin coordenadas de muestreo."
               : "Sin canal asignado. No se ubicó en el mapa."}
           </p>
-          <Results station={station} record={monitoring} />
-          <Source
-            name="ACHIPIA · Minuta 12"
-            source={monitoring.source}
-            issued={monitoring.issued}
-            date={date}
-          />
+          <Results station={station} record={monitoring} date={entry.date} />
+          <SurveyClock day={entry} date={date} />
           {canal && (
             <button className="compare" onClick={() => pick(canal)}>
               Explorar canal

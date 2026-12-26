@@ -49,10 +49,18 @@ assert.equal(disputed.station, null);
 assert.equal(rows.filter((r) => r.reportedStopAt).length, 20);
 assert.equal(rows.filter((r) => r.parent === "mapocho").length, 24);
 assert.equal(
-  inventory(monitoring, canals, monitoring.issued).filter((r) => r.station)
-    .length,
+  inventory(monitoring, canals, "2026-12-24").filter((r) => r.station).length,
   0,
 );
+for (const [day, count] of [
+  ["2026-12-22", 3],
+  ["2026-12-23", 2],
+]) {
+  assert.equal(
+    inventory(monitoring, canals, day).filter((r) => r.station).length,
+    count,
+  );
+}
 const first = monitoring.cessation.canal;
 const descendants = trace(first, false);
 assert.equal(Object.keys(descendants).length, 20);

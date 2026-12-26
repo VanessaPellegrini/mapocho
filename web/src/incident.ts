@@ -26,6 +26,32 @@ export const delegation = {
   name: "Delegación RM",
   url: "https://dprmetropolitana.dpr.gob.cl/2026/12/21/delegacion-presidencial-rm-gestiona-emergencia-agricola-regional-por-restriccion-de-riego-en-el-rio-san-francisco/",
 };
+export const update24 = {
+  name: "Gobierno de Chile · 24 dic",
+  url: "https://www.gob.cl/noticias/los-bronces-gobierno-presenta-querella-contra-anglo-american-y-o/",
+};
+export const update25 = {
+  name: "Gobierno de Chile · 25 dic",
+  url: "https://www.gob.cl/noticias/actualizacion-los-bronces-avanzan-las-medidas-de-seguridad-en-la/",
+};
+const reports = [
+  {
+    ...update25,
+    issued: "2026-12-25",
+    summary:
+      "El Gobierno informó escurrimientos menores de remanentes sin nuevas descargas. No autorizó otras reaperturas de bocatomas.",
+  },
+  {
+    ...update24,
+    issued: "2026-12-24",
+    summary:
+      "El Gobierno informó 0,83 mg/L de manganeso en San Enrique sin indicar fecha de toma ni fracción. Salud autorizó reabrir Mallarauco. Falta la hora efectiva.",
+  },
+];
+export function bulletins(date: string) {
+  return reports.filter((report) => report.issued <= date);
+}
+
 export const episodes = [
   {
     name: "Rebalse de solución PLS",
@@ -66,9 +92,11 @@ export const episodes = [
     name: "Descarga de PLS sin neutralizar",
     start: "2026-12-19T00:15",
     end: "2026-12-20T23:51",
-    note: "Fin en disputa. Se usa el cese declarado por la empresa. La SMA informó que observó flujo el 21 dic. La simulación puede omitir aportes posteriores.",
+    note: "Fin en disputa. Se usa el cese declarado por la empresa. La SMA informó flujo el 21 dic y remanentes el 23 dic. El 25 dic el Gobierno informó escurrimientos menores sin nuevas descargas. El recorrido omite esos aportes sin horario.",
     sources: [
       delegation,
+      update24,
+      update25,
       {
         name: "24 Horas · versiones del cese",
         url: "https://www.24horas.cl/actualidad/nacional/anglo-american-desmiente-a-la-sma-sobre-la-fecha-de-termino-descargas",

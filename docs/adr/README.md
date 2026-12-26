@@ -4,6 +4,8 @@ These records capture decisions about the intended system. **Accepted** means th
 
 For the distinction between field records and optional exercises in the lab, see [0037 · Open the lab on sourced observations](0037-lab-records.md).
 
+For collection days and publication dates, see [0039 · Keep successive canal surveys separate](0039-monitoring-rounds.md).
+
 | ID | Decision |
 | --- | --- |
 | 0001 | [Trace the Mapocho as a directed water network](0001-river-network.md) |

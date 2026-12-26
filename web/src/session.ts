@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { overview } from "./Map";
 import { readView, sampleMode, type SampleMode, type Basin } from "./model";
 import type { Camera } from "./terrain";
-export const dates = Array.from({ length: 31 }, (_, index) =>
+export const dates = Array.from({ length: 33 }, (_, index) =>
   new Date(Date.UTC(2026, 10, 23 + index)).toISOString().slice(0, 10),
 );
 export const format = (iso: string) =>
